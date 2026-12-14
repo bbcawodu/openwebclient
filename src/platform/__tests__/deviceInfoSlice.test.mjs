@@ -1,60 +1,72 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { afterEach, describe, it, mock } from 'node:test';
 import {
-  DeployedDevice,
-  FetchDeviceInfoStatus,
+  DEVICE_CONTEXT_GETTERS,
+  DeployedDeviceKey,
   getCurrentDeviceContext,
+  resolveDeviceContextKey,
+  selectClientClass,
   selectDeviceContext,
-  selectExitAppCallback,
   selectIsAnOldDevice,
-  selectIsFetchDeviceInfoDone,
-  selectVideoCapabilityProfile,
+  selectTargetId,
 } from '../index.js';
-import { mockDeviceContext } from '../__fixtures__/deviceContext.fixtures.js';
-import { getIsTizenDevice } from '../supportedDevices/tizen/deviceDetection/index.js';
-import { getIsWebOSDevice } from '../supportedDevices/webos/deviceDetection/index.js';
 
-test('DeviceInfoSlice signal-separated detection identifies platforms by UA, API, or explicit key', () => {
-  assert.equal(getIsTizenDevice({ userAgent: 'Mozilla/5.0 (SMART-TV; Tizen 4.0)' }), true);
-  assert.equal(getIsTizenDevice({ runtimeGlobal: { tizen: {} } }), true);
-  assert.equal(getIsTizenDevice({ deployedDeviceKey: DeployedDevice.TIZEN }), true);
-  assert.equal(getIsTizenDevice({ userAgent: 'Mozilla/5.0 Chrome/122' }), false);
-
-  assert.equal(getIsWebOSDevice({ runtimeGlobal: { webOS: {} } }), true);
-  assert.equal(getIsWebOSDevice({ userAgent: 'Web0S; Linux/SmartTV' }), true);
-});
-
-test('getCurrentDeviceContext spreads safe defaults, sets low-spec profile on Tizen 4.0, and survives script errors', async () => {
-  const sut = await getCurrentDeviceContext({
-    userAgent: 'Mozilla/5.0 (SMART-TV; Linux; Tizen 4.0)',
-    loadScripts: async () => {
-      throw new Error('simulated vendor script failure');
-    },
+describe('DeviceInfoSlice & supportedDevices', () => {
+  afterEach(() => {
+    mock.restoreAll();
   });
 
-  assert.equal(sut.targetId, DeployedDevice.TIZEN);
-  assert.equal(sut.isAnOldDevice, true);
-  assert.equal(sut.videoCapabilityProfile.reduceVideoMemory, true);
-  assert.equal(typeof sut.exitAppCallback, 'function');
-  assert.equal(typeof sut.onLoggedInCallback, 'function');
-  assert.equal(typeof sut.speakUsingTTS, 'function');
-});
-
-test('atomic DeviceInfo selectors read normalized state without nested traversal', () => {
-  const ctx = mockDeviceContext({
-    targetId: DeployedDevice.VIDAA,
-    isAnOldDevice: true,
+  it('detects platforms cleanly by user-agent, runtime API, or explicit target key', () => {
+    assert.equal(resolveDeviceContextKey({ userAgent: 'Mozilla/5.0 SMART-TV; Tizen 6.0' }), DeployedDeviceKey.TIZEN);
+    assert.equal(resolveDeviceContextKey({ runtimeGlobal: { webOS: {} } }), DeployedDeviceKey.WEBOS);
+    assert.equal(resolveDeviceContextKey({ userAgent: 'PlayStation 5/1.0' }), DeployedDeviceKey.PLAYSTATION);
+    assert.equal(resolveDeviceContextKey({ userAgent: 'Xbox Series X' }), DeployedDeviceKey.XBOX);
+    assert.equal(resolveDeviceContextKey({ deployedDeviceKey: DeployedDeviceKey.VIDAA }), DeployedDeviceKey.VIDAA);
+    assert.equal(resolveDeviceContextKey({ deployedDeviceKey: DeployedDeviceKey.VIZIO }), DeployedDeviceKey.VIZIO);
+    assert.equal(resolveDeviceContextKey({ deployedDeviceKey: DeployedDeviceKey.SKY }), DeployedDeviceKey.SKY);
+    assert.equal(resolveDeviceContextKey({ deployedDeviceKey: DeployedDeviceKey.TITANOS }), DeployedDeviceKey.TITANOS);
+    assert.equal(resolveDeviceContextKey({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)' }), DeployedDeviceKey.MOBILE_WEB);
+    assert.equal(resolveDeviceContextKey({}), DeployedDeviceKey.DESKTOP_WEB);
   });
-  const state = {
-    deviceInfo: {
-      deviceContext: ctx,
-      fetchDeviceInfoStatus: FetchDeviceInfoStatus.SUCCEEDED,
-    },
-  };
 
-  assert.equal(selectDeviceContext(state).targetId, DeployedDevice.VIDAA);
-  assert.equal(selectIsAnOldDevice(state), true);
-  assert.equal(selectIsFetchDeviceInfoDone(state), true);
-  assert.equal(typeof selectExitAppCallback(state), 'function');
-  assert.equal(selectVideoCapabilityProfile(state).maxBitrateKbps > 0, true);
+  it('registers context getters for all 10 supported platform families', () => {
+    const keys = Object.keys(DEVICE_CONTEXT_GETTERS);
+    for (const expected of Object.values(DeployedDeviceKey)) {
+      assert.ok(keys.includes(expected), `missing getter for ${expected}`);
+    }
+  });
+
+  it('spreads safe defaults, sets low-spec profile on Tizen 4.0, and survives script errors silently', async () => {
+    const warnSpy = mock.method(console, 'warn', () => {});
+    const ctx = await getCurrentDeviceContext({
+      targetId: DeployedDeviceKey.TIZEN,
+      userAgent: 'SMART-TV; Tizen 4.0',
+      loadScripts: async () => {
+        throw new Error('simulated vendor script failure');
+      },
+    });
+
+    assert.equal(ctx.targetId, DeployedDeviceKey.TIZEN);
+    assert.equal(ctx.isAnOldDevice, true);
+    assert.equal(ctx.playbackProfile.lowMemoryMode, true);
+    assert.equal(ctx.safeAreaInsetPx >= 0, true);
+    assert.equal(warnSpy.mock.callCount(), 1);
+  });
+
+  it('exposes atomic selectors that read normalized state safely without throwing', () => {
+    const mockState = {
+      deviceInfo: {
+        deviceContext: {
+          targetId: 'webos',
+          clientClass: 'smart-tv',
+          isAnOldDevice: false,
+        },
+      },
+    };
+    assert.equal(selectDeviceContext(mockState).targetId, 'webos');
+    assert.equal(selectTargetId(mockState), 'webos');
+    assert.equal(selectClientClass(mockState), 'smart-tv');
+    assert.equal(selectIsAnOldDevice(mockState), false);
+    assert.equal(selectTargetId({}), 'desktop-web');
+  });
 });

@@ -31,3 +31,4 @@ export {
   createAccessibilityAnnouncer,
   createTelemetryPipeline,
 } from './analytics.js';
+export { createAppAnalyticsPlugin } from './createAppAnalyticsPlugin.js';

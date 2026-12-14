@@ -50,11 +50,13 @@ export async function createShakaEngineAdapter({
   const onError = (ev) => {
     const detail = ev?.detail || ev;
     if (eventBus) {
-      eventBus.emit('player:shaka-error', {
+      const payload = {
         code: detail?.code ?? 'SHAKA_ERR',
         category: detail?.category ?? 'playback',
         message: detail?.message || `Shaka error ${detail?.code ?? ''}`.trim(),
-      });
+      };
+      eventBus.emit('player:shaka-error', payload);
+      eventBus.emit('playback:error', payload);
     }
   };
 
@@ -62,11 +64,13 @@ export async function createShakaEngineAdapter({
     if (eventBus && typeof player.getVariantTracks === 'function') {
       const active = player.getVariantTracks().find((t) => t.active);
       if (active) {
-        eventBus.emit('player:abr-switch', {
+        const payload = {
           height: active.height,
           bandwidth: active.bandwidth,
           videoCodec: active.videoCodec,
-        });
+        };
+        eventBus.emit('player:abr-switch', payload);
+        eventBus.emit('playback:bitrate-changed', payload);
       }
     }
   };

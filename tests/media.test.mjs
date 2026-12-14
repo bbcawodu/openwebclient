@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
@@ -27,7 +27,8 @@ import {
   parseSubtitles,
 } from '../src/index.js';
 
-test('Binary BIF parser round-trips JPEG frame slices and rejects malformed headers', () => {
+describe('Media Pipeline Integration Suite', () => {
+  it('Binary BIF parser round-trips JPEG frame slices and rejects malformed headers', () => {
   const frame0 = new Uint8Array([0xff, 0xd8, 0x01, 0x02]);
   const frame1 = new Uint8Array([0xff, 0xd8, 0x03, 0x04, 0x05]);
   const frame2 = new Uint8Array([0xff, 0xd8, 0x06, 0x07]);
@@ -55,7 +56,7 @@ test('Binary BIF parser round-trips JPEG frame slices and rejects malformed head
   assert.throws(() => parseBif(badMagic), /magic header mismatch/);
 });
 
-test('Subtitle parser handles WebVTT, SRT, and ASS/SSA, strips XSS/override tags, and matches active cues', () => {
+  it('Subtitle parser handles WebVTT, SRT, and ASS/SSA, strips XSS/override tags, and matches active cues', () => {
   const vtt = `WEBVTT
 
 00:00:01.000 --> 00:00:04.500 align:center
@@ -93,7 +94,7 @@ Dialogue: 0,0:00:05.00,0:00:08.50,Default,,0,0,0,,{\\pos(320,240)\\i1}Line One\\
   assert.match(css.textShadow, /-1px -1px/);
 });
 
-test('EME DrmController negotiates fallback key systems, acquires licenses, and flags HDCP output-restricted errors', async () => {
+  it('EME DrmController negotiates fallback key systems, acquires licenses, and flags HDCP output-restricted errors', async () => {
   const bus = createEventBus();
   const drmErrors = [];
   bus.on('drm:error', (e) => drmErrors.push(e));
@@ -158,7 +159,7 @@ test('EME DrmController negotiates fallback key systems, acquires licenses, and 
   await handle.dispose();
 });
 
-test('VideoElementDriver recovers MSE buffer micro-gaps on Smart TVs and tracks QoS telemetry', async () => {
+  it('VideoElementDriver recovers MSE buffer micro-gaps on Smart TVs and tracks QoS telemetry', async () => {
   const bus = createEventBus();
   const ranges = [
     [0, 10.0],
@@ -211,7 +212,7 @@ test('VideoElementDriver recovers MSE buffer micro-gaps on Smart TVs and tracks 
   driver.destroy();
 });
 
-test('AdBreakManager fires VAST quartile beacons and enforces skip-offset countdown across multi-ad pods', () => {
+  it('AdBreakManager fires VAST quartile beacons and enforces skip-offset countdown across multi-ad pods', () => {
   const bus = createEventBus();
   const mgr = createAdBreakManager({ eventBus: bus });
 
@@ -240,7 +241,7 @@ test('AdBreakManager fires VAST quartile beacons and enforces skip-offset countd
   assert.equal(mgr.getState().active, false);
 });
 
-test('PlaybackEngine, TrickplayIndex, AudioQueue, SyncPlay, DownloadManager, and CastController operate reactively', async () => {
+  it('PlaybackEngine, TrickplayIndex, AudioQueue, SyncPlay, DownloadManager, and CastController operate reactively', async () => {
   const bus = createEventBus();
   const vidaaCtx = createDeviceContext({ targetId: 'vidaa' });
   const player = createPlaybackEngine({ deviceContext: vidaaCtx, eventBus: bus, maxConcurrentStreams: 2 });
@@ -288,7 +289,7 @@ test('PlaybackEngine, TrickplayIndex, AudioQueue, SyncPlay, DownloadManager, and
   assert.equal((await cast.castItem('feature-001')).ok, true);
 });
 
-test('ShakaEngineAdapter configures ABR/buffer/gap/DRM from DeviceContext, handles DASH & HLS, and integrates into VideoElementDriver', async () => {
+  it('ShakaEngineAdapter configures ABR/buffer/gap/DRM from DeviceContext, handles DASH & HLS, and integrates into VideoElementDriver', async () => {
   const tizenProfile = createDeviceContext({ targetId: 'tizen' }).playbackProfile;
   const cfg = buildShakaConfig(tizenProfile, {
     widevineUrl: 'https://drm.example.com/wv',
@@ -380,4 +381,6 @@ test('ShakaEngineAdapter configures ABR/buffer/gap/DRM from DeviceContext, handl
 
   await driver.destroy();
   assert.equal(destroyed, true);
+});
+
 });

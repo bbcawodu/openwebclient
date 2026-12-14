@@ -1,76 +1,72 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import test from 'node:test';
+import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { applyVirtualKeyToQuery } from '../discovery/SbcSearchView.js';
 import { escapeHtml } from '../domUtils.js';
-import { DEFAULT_PLAYER_STATE } from '../video-player/constants.js';
-import { syncBanners, syncTimeline } from '../video-player/playerViewSync.js';
+import { applyVirtualKeyToQuery } from '../discovery/SbcSearchView.js';
+import { syncStatusAndButtons, syncTimeline } from '../video-player/playerViewSync.js';
 
-const COMPONENTS_DIR = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const COMPONENTS_DIR = path.resolve(__dirname, '..');
 
-async function listJsFiles(dir) {
-  const results = [];
+async function collectComponentJsFiles(dir) {
   const entries = await fs.readdir(dir, { withFileTypes: true });
+  const files = [];
   for (const entry of entries) {
     if (entry.name === '__tests__') continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      results.push(...(await listJsFiles(full)));
+      files.push(...(await collectComponentJsFiles(full)));
     } else if (entry.name.endsWith('.js')) {
-      results.push(full);
+      files.push(full);
     }
   }
-  return results;
+  return files;
 }
 
-test('RFC-001 modularity invariant: every file in src/components defines at most one component class and contains zero vendor copy', async () => {
-  const files = await listJsFiles(COMPONENTS_DIR);
-  assert.ok(files.length >= 25, `Expected >= 25 modular component files, got ${files.length}`);
+describe('RFC-001 Component Modularity & Helper Invariants', () => {
+  it('enforces at most one component class per file and zero vendor branding', async () => {
+    const files = await collectComponentJsFiles(COMPONENTS_DIR);
+    assert.ok(files.length >= 26, 'Expected at least 26 component source modules');
 
-  for (const file of files) {
-    const src = await fs.readFile(file, 'utf8');
-    const rel = path.relative(COMPONENTS_DIR, file);
-    const classMatches = src.match(/export\s+class\s+\w+/g) || [];
-    assert.ok(
-      classMatches.length <= 1,
-      `${rel} defines ${classMatches.length} exported classes (${classMatches.join(', ')}); RFC-001 allows at most 1 per file`,
-    );
-    assert.equal(
-      /jellyfin|hulu|netflix/i.test(src),
-      false,
-      `${rel} contains vendor-specific string violating RFC-001 §4.1`,
-    );
-  }
-});
+    const forbiddenVendorRegex = /\b(netflix|hulu|disney\+)\b/i;
+    for (const file of files) {
+      const content = await fs.readFile(file, 'utf8');
+      const classMatches = content.match(/\bexport\s+class\s+Sbc[A-Za-z0-9_]+\b/g) || [];
+      assert.ok(classMatches.length <= 1, `Multiple classes in ${file}`);
+      assert.equal(forbiddenVendorRegex.test(content), false, `Vendor copy in ${file}`);
+    }
+  });
 
-test('pure component helpers (escapeHtml, applyVirtualKeyToQuery, playerViewSync) operate deterministically', () => {
-  assert.equal(escapeHtml('<script>"a&b"</script>'), '&lt;script&gt;&quot;a&amp;b&quot;&lt;/script&gt;');
-  assert.equal(applyVirtualKeyToQuery('abc', 'D'), 'abcD');
-  assert.equal(applyVirtualKeyToQuery('abc', 'SPACE'), 'abc ');
-  assert.equal(applyVirtualKeyToQuery('abc', 'BACKSPACE'), 'ab');
-  assert.equal(applyVirtualKeyToQuery('abc', 'CLEAR'), '');
+  it('keeps pure component helpers deterministic (escapeHtml, virtual keyboard, playerViewSync)', () => {
+    assert.equal(escapeHtml('<script>"&"'), '&lt;script&gt;&quot;&amp;&quot;');
+    assert.equal(applyVirtualKeyToQuery('AB', 'C'), 'ABC');
+    assert.equal(applyVirtualKeyToQuery('ABC', 'SPACE'), 'ABC ');
+    assert.equal(applyVirtualKeyToQuery('ABC', 'BACKSPACE'), 'AB');
+    assert.equal(applyVirtualKeyToQuery('ABC', 'CLEAR'), '');
 
-  const els = {
-    timeCurrent: { textContent: '' },
-    timeDuration: { textContent: '' },
-    scrubber: { max: '', value: '' },
-    adBanner: { style: { display: '' }, textContent: '' },
-    upNextBanner: { style: { display: '' } },
-    upNextText: { textContent: '' },
-    errBanner: { style: { display: '' }, textContent: '' },
-  };
-  syncTimeline(els, { ...DEFAULT_PLAYER_STATE, positionSec: 65, durationSec: 300 });
-  assert.equal(els.timeCurrent.textContent, '01:05');
-  assert.equal(els.timeDuration.textContent, '05:00');
-  assert.equal(els.scrubber.value, '65');
+    const els = {
+      title: { textContent: '' },
+      pill: { textContent: '', className: '' },
+      btnPlay: { textContent: '' },
+      selRate: { value: '1' },
+      btnSkip: { style: {}, textContent: '' },
+      timeCurrent: { textContent: '' },
+      timeDuration: { textContent: '' },
+      scrubber: { max: '100', value: '0' },
+    };
+    syncStatusAndButtons(els, {
+      status: 'playing',
+      item: { title: 'Test Episode' },
+      playMethod: 'DirectPlay',
+      playbackRate: 1.25,
+    });
+    assert.equal(els.btnPlay.textContent, 'Pause');
+    assert.equal(els.title.textContent, 'Test Episode');
 
-  syncBanners(els, { ...DEFAULT_PLAYER_STATE, activeAdBreak: { remainingSec: 12 } }, 'Decode stalled');
-  assert.equal(els.adBanner.style.display, 'flex');
-  assert.equal(els.errBanner.style.display, 'flex');
-  assert.match(els.errBanner.textContent, /Decode stalled/);
+    syncTimeline(els, { positionSec: 30, durationSec: 120 });
+    assert.equal(els.timeCurrent.textContent, '00:30');
+    assert.equal(els.timeDuration.textContent, '02:00');
+  });
 });

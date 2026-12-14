@@ -66,7 +66,7 @@ export class SbcLiveTvGuide extends BaseElement {
             `;
           })
           .join('')}
-        ${timers.length > 0 ? `<div class="row"><strong>Scheduled DVR Timers (${timers.length})</strong>${timers.map((t) => `<div>${escapeHtml(t.name)} — ${escapeHtml(t.status || 'Scheduled')}</div>`).join('')}</div>` : ''}
+        ${timers.length > 0 ? `<div class="row"><strong>Scheduled DVR Timers (${timers.length})</strong>${timers.map((t) => `<div class="head"><span>${escapeHtml(t.name)} — ${escapeHtml(t.status || 'Scheduled')}</span><button type="button" data-action="cancel-timer" data-timer="${escapeHtml(t.id)}" data-name="${escapeHtml(t.name)}">Cancel</button></div>`).join('')}</div>` : ''}
       </div>
     `;
 
@@ -76,6 +76,7 @@ export class SbcLiveTvGuide extends BaseElement {
           action: btn.getAttribute('data-action'),
           channelId: btn.getAttribute('data-channel'),
           programId: btn.getAttribute('data-program'),
+          timerId: btn.getAttribute('data-timer'),
           name: btn.getAttribute('data-name'),
         });
       });

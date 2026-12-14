@@ -27,6 +27,20 @@ export function createDefaultClientState() {
 export const BUILT_IN_REDUCERS = Object.freeze({
   'STATE/PATCH': (prev, payload) =>
     payload && typeof payload === 'object' ? { ...prev, ...payload } : prev,
+  'AUTH/SET_SESSION': (prev, payload) =>
+    payload && typeof payload === 'object'
+      ? {
+          ...prev,
+          session: {
+            ...prev.session,
+            authenticated: payload.authenticated ?? payload.status === 'authenticated',
+            userId: payload.userId ?? payload.user?.id ?? prev.session.userId,
+            user: payload.user ?? prev.session.user ?? null,
+            token: payload.token ?? prev.session.token ?? null,
+            expired: Boolean(payload.expired),
+          },
+        }
+      : prev,
   'WATCHLIST/TOGGLE': (prev, payload) => {
     if (!payload?.id) return prev;
     const exists = prev.watchlist.some((item) => item.id === payload.id);

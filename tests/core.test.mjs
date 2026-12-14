@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
@@ -17,7 +17,8 @@ import {
   renderQrSvg,
 } from '../src/index.js';
 
-test('EventBus supports on, once, wildcard *, bounded history, and rejects invalid event names', () => {
+describe('Core Primitives Integration Suite', () => {
+  it('EventBus supports on, once, wildcard *, bounded history, and rejects invalid event names', () => {
   const bus = createEventBus({ maxHistory: 2 });
   const received = [];
   const offAll = bus.on('*', (ev) => received.push(ev.type));
@@ -42,7 +43,7 @@ test('EventBus supports on, once, wildcard *, bounded history, and rejects inval
   offAll();
 });
 
-test('Signals, Computed, and ReactiveStore handle all client slices and memoized selectors', () => {
+  it('Signals, Computed, and ReactiveStore handle all client slices and memoized selectors', () => {
   const a = createSignal(3);
   const b = createSignal(4);
   let computeCount = 0;
@@ -95,7 +96,7 @@ test('Signals, Computed, and ReactiveStore handle all client slices and memoized
   unsub();
 });
 
-test('I18n supports 7 built-in locales, RTL Arabic direction, pluralization, and fallback chains', () => {
+  it('I18n supports 7 built-in locales, RTL Arabic direction, pluralization, and fallback chains', () => {
   assert.ok(Object.keys(DEFAULT_LOCALES).length >= 7);
   const i18n = createI18n({ locale: 'en-US' });
   assert.equal(i18n.t('nav.home'), 'Home');
@@ -112,7 +113,7 @@ test('I18n supports 7 built-in locales, RTL Arabic direction, pluralization, and
   assert.equal(i18n.t('nav.plans'), 'Plans'); // Falls back cleanly to en-US
 });
 
-test('ErrorManager classifies all error categories and Telemetry isolates failing sinks', () => {
+  it('ErrorManager classifies all error categories and Telemetry isolates failing sinks', () => {
   const bus = createEventBus();
   const store = createReactiveStore({ eventBus: bus });
   const errMgr = createErrorManager({ eventBus: bus, store });
@@ -153,7 +154,7 @@ test('ErrorManager classifies all error categories and Telemetry isolates failin
   assert.deepEqual(announced, ['Playback started']);
 });
 
-test('QR SVG generator produces deterministic 25x25 matrix with corner finder patterns and crisp SVG', () => {
+  it('QR SVG generator produces deterministic 25x25 matrix with corner finder patterns and crisp SVG', () => {
   const m1 = generateQrMatrix('https://activate.example.com/?code=1234', 25);
   const m2 = generateQrMatrix('https://activate.example.com/?code=1234', 25);
   assert.equal(m1.length, 25);
@@ -168,4 +169,6 @@ test('QR SVG generator produces deterministic 25x25 matrix with corner finder pa
   assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   assert.match(svg, /width="120" height="120"/);
   assert.match(svg, /<rect /);
+});
+
 });

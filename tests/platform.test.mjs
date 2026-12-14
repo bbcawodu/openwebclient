@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
@@ -14,7 +14,8 @@ import {
   findNearestRectInDirection,
 } from '../src/index.js';
 
-test('DeviceContext covers all 10 client targets across Browser, Smart TV, and Console classes', () => {
+describe('Platform & Spatial Navigation Integration Suite', () => {
+  it('DeviceContext covers all 10 client targets across Browser, Smart TV, and Console classes', () => {
   const ids = Object.keys(PLATFORM_PROFILES);
   assert.equal(ids.length, 10);
 
@@ -38,7 +39,7 @@ test('DeviceContext covers all 10 client targets across Browser, Smart TV, and C
   assert.equal(packagedTizen.requiresVirtualKeyboard, true);
 });
 
-test('InputManager handles TV remote keycodes, text-input Backspace guard, pointer switch, and W3C Gamepad polling', () => {
+  it('InputManager handles TV remote keycodes, text-input Backspace guard, pointer switch, and W3C Gamepad polling', () => {
   const bus = createEventBus();
   const psCtx = createDeviceContext({ targetId: 'playstation' });
   const input = createInputManager({ eventBus: bus, deviceContext: psCtx });
@@ -83,7 +84,7 @@ test('InputManager handles TV remote keycodes, text-input Backspace guard, point
   assert.equal(input.getMode(), 'pointer');
 });
 
-test('SpatialDomNavigator measures bounding rects, traps focus inside modals, and scrolls focused items into view', () => {
+  it('SpatialDomNavigator measures bounding rects, traps focus inside modals, and scrolls focused items into view', () => {
   let focusedEl = null;
   let scrolledEl = null;
   const makeEl = (id, rect) => ({
@@ -127,7 +128,7 @@ test('SpatialDomNavigator measures bounding rects, traps focus inside modals, an
   assert.equal(focusedEl.id, 'modal-confirm');
 });
 
-test('TVRecycler virtual window keeps mounted DOM count tiny for 10,000-item catalogs', () => {
+  it('TVRecycler virtual window keeps mounted DOM count tiny for 10,000-item catalogs', () => {
   const empty = computeVirtualWindow({ totalItems: 0 });
   assert.equal(empty.visibleCount, 0);
 
@@ -154,4 +155,6 @@ test('TVRecycler virtual window keeps mounted DOM count tiny for 10,000-item cat
   assert.equal(midWin.endIndex, 257);
   assert.equal(midWin.visibleCount, 10);
   assert.equal(midWin.offsetPx, 248 * 200);
+});
+
 });

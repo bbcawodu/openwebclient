@@ -17,8 +17,10 @@ export function createPlayerQoSPlugin(config) {
       if (!eventBus) return;
       const qosEvents = [
         'playback:stall',
+        'playback:recovered',
         'playback:gap-jumped',
         'playback:bitrate-changed',
+        'drm:error',
         'error:reported',
       ];
       for (const eventName of qosEvents) {

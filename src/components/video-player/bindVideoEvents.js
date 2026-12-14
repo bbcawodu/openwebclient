@@ -37,6 +37,15 @@ export function bindVideoEvents({ host, video }) {
     }
   }
 
+  function onEnded() {
+    host._state = { ...host._state, status: 'ended' };
+    host.updateStatusAndButtons();
+    emitComponentEvent(host, 'sbc-player-ended', {
+      positionSec: host._state.positionSec,
+      durationSec: host._state.durationSec,
+    });
+  }
+
   function onError() {
     host._errorMessage =
       video.error?.message ||
@@ -48,6 +57,7 @@ export function bindVideoEvents({ host, video }) {
   video.addEventListener('loadedmetadata', onLoadedMetadata);
   video.addEventListener('play', onPlay);
   video.addEventListener('pause', onPause);
+  video.addEventListener('ended', onEnded);
   video.addEventListener('error', onError);
 
   return function unbindVideoEvents() {
@@ -55,6 +65,7 @@ export function bindVideoEvents({ host, video }) {
     video.removeEventListener('loadedmetadata', onLoadedMetadata);
     video.removeEventListener('play', onPlay);
     video.removeEventListener('pause', onPause);
+    video.removeEventListener('ended', onEnded);
     video.removeEventListener('error', onError);
   };
 }

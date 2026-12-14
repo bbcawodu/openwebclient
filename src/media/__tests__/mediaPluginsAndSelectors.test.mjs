@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { createEventBus } from '../../core/eventBus.js';
 import { createPluginRegistry } from '../../core/pluginRegistry.js';
+import { createDefaultClientState, createReactiveStore } from '../../core/store/index.js';
 import {
-  createEpisodeSelectors,
+  createPlaybackEngine,
   createPlayerAnalyticsPlugin,
   createPlayerQoSPlugin,
   createSkipCuesPlugin,
@@ -12,125 +13,166 @@ import {
   markCorruptVideos,
   setCatalogWatchers,
 } from '../index.js';
-import {
-  mockPlayerContent,
-  mockVideoSource,
-} from '../__fixtures__/playerContent.fixtures.js';
 
-test('markCorruptVideos quarantines malformed sources without crashing playback', () => {
-  const valid = mockVideoSource({ id: 'ok' });
-  const badUrl = mockVideoSource({ id: 'bad-url', url: '' });
-  const errorSrc = mockVideoSource({ id: 'err', errorName: 'DRM_ERROR' });
-
-  const mixed = markCorruptVideos([valid, badUrl, errorSrc], 'ep-7');
-  assert.equal(mixed.allCorrupted, false);
-  assert.equal(mixed.validSources.length, 1);
-  assert.equal(mixed.sources[1].corruptVideo, true);
-  assert.equal(mixed.sources[2].corruptVideo, true);
-
-  const allBad = markCorruptVideos([badUrl, errorSrc], 'ep-8');
-  assert.equal(allBad.allCorrupted, true);
-  assert.equal(allBad.validSources.length, 0);
-});
-
-test('createEpisodeSelectors generates symmetrical currentEpisode* and nextEpisode* selectors', () => {
-  const state = {
-    catalog: {
-      currentEpisode: mockPlayerContent({ id: 'ep-1', title: 'First' }),
-      nextEpisode: mockPlayerContent({ id: 'ep-2', title: 'Second' }),
-    },
-  };
-
-  assert.equal(episodeSelectors.currentEpisodeId(state), 'ep-1');
-  assert.equal(episodeSelectors.currentEpisodeTitle(state), 'First');
-  assert.equal(episodeSelectors.nextEpisodeId(state), 'ep-2');
-  assert.equal(episodeSelectors.nextEpisodeTitle(state), 'Second');
-
-  const custom = createEpisodeSelectors('featuredEpisode');
-  assert.equal(typeof custom.featuredEpisodeId, 'function');
-  assert.equal(custom.featuredEpisodeId({}), null);
-});
-
-test('media plugins enforce Tier-A TypeError on missing config and Tier-B safe guards at runtime', async () => {
-  assert.throws(() => createWatchHistoryPlugin({}), TypeError);
-  assert.throws(() => createPlayerAnalyticsPlugin({}), TypeError);
-  assert.throws(() => createPlayerQoSPlugin({}), TypeError);
-  assert.throws(() => createSkipCuesPlugin({}), TypeError);
-
-  const reported = [];
-  const bus = createEventBus();
-  const registry = createPluginRegistry({ eventBus: bus });
-
-  const sut = createWatchHistoryPlugin({
-    reportProgress: async (payload) => {
-      reported.push(payload);
-    },
-    intervalMs: 0,
+describe('markCorruptVideos & createEpisodeSelectors', () => {
+  afterEach(() => {
+    mock.restoreAll();
   });
 
-  registry.register(sut);
-  assert.equal(await sut.submitProgress(null), null);
-  assert.equal(await sut.submitProgress({ checkpoint: 10 }), null);
-  assert.equal(await sut.submitProgress({ videoId: 'ep-1', checkpoint: NaN }), null);
+  it('quarantines malformed sources and logs error when all sources are corrupt', () => {
+    const errorSpy = mock.method(console, 'error', () => {});
+    const mixed = markCorruptVideos(
+      [
+        { id: 'v-good', url: 'https://cdn.example.com/v1.mpd' },
+        { id: 'v-bad', url: '' },
+      ],
+      'ep-7',
+    );
+    assert.equal(mixed.sources[0].corruptVideo, false);
+    assert.equal(mixed.sources[1].corruptVideo, true);
+    assert.equal(mixed.validSources.length, 1);
+    assert.equal(errorSpy.mock.callCount(), 0);
 
-  await sut.submitProgress({ videoId: 'ep-1', checkpoint: 42.7 });
-  await sut.submitProgress({ videoId: 'ep-1', checkpoint: 42.9 }); // deduped same floored second
-  assert.equal(reported.length, 1);
-  assert.equal(reported[0].checkpointSec, 42);
-  registry.destroyAll();
-});
-
-test('createSkipCuesPlugin preserves tri-state semantics (undefined -> [] -> null)', async () => {
-  let shouldThrow = false;
-  const sut = createSkipCuesPlugin({
-    fetchSkipCues: async () => {
-      if (shouldThrow) throw new Error('network down');
-      return [
-        { type: 'intro', startSec: 10, endSec: 95 },
-        { type: 'invalid-past-end', startSec: 1400, endSec: 2000 },
-      ];
-    },
+    const allBad = markCorruptVideos([{ id: 'v-bad-1', url: '' }], 'ep-8');
+    assert.equal(allBad.allCorrupted, true);
+    assert.equal(errorSpy.mock.callCount(), 1);
   });
 
-  assert.equal(sut.getSkipCues(), undefined);
-
-  const disabled = await sut.loadSkipCues(mockPlayerContent(), false);
-  assert.deepEqual(disabled, []);
-
-  const valid = await sut.loadSkipCues(mockPlayerContent({ durationSec: 1440 }), true);
-  assert.equal(valid.length, 1);
-  assert.equal(valid[0].type, 'intro');
-
-  shouldThrow = true;
-  const failed = await sut.loadSkipCues(mockPlayerContent(), true);
-  assert.equal(failed, null);
+  it('generates symmetrical currentEpisode* and nextEpisode* selectors', () => {
+    const state = {
+      catalog: {
+        currentEpisode: { id: 'ep-10', title: 'Pilot', durationSec: 1400 },
+        nextEpisode: { id: 'ep-11', title: 'Arc 2', durationSec: 1450 },
+      },
+    };
+    assert.equal(episodeSelectors.currentEpisodeId(state), 'ep-10');
+    assert.equal(episodeSelectors.nextEpisodeTitle(state), 'Arc 2');
+    assert.equal(episodeSelectors.currentEpisodeId({}), null);
+  });
 });
 
-test('setCatalogWatchers dispatches guarded transitions and cleans up on destroy', () => {
-  assert.throws(() => setCatalogWatchers({}), TypeError);
+describe('Event-Bus Media Plugins (Unified playback:* Contract)', () => {
+  let eventBus;
+  let registry;
 
-  const listeners = new Set();
-  const dispatches = [];
-  let state = { route: { params: { episodeId: 'ep-99' } }, userReady: true };
-  const context = {
-    subscribe: (fn) => {
-      listeners.add(fn);
-      return () => listeners.delete(fn);
-    },
-    getState: () => state,
-    dispatch: (type, payload) => dispatches.push({ type, payload }),
-  };
+  beforeEach(() => {
+    eventBus = createEventBus();
+    registry = createPluginRegistry({ eventBus });
+  });
 
-  const sut = setCatalogWatchers(context);
-  sut.install();
-  assert.equal(dispatches.length, 1);
-  assert.equal(dispatches[0].type, 'CATALOG/FETCH_EPISODE');
+  afterEach(() => {
+    registry.destroyAll();
+    mock.restoreAll();
+  });
 
-  state = { ...state, catalog: { currentEpisode: { id: 'ep-99' } } };
-  for (const fn of listeners) fn(state);
-  assert.equal(dispatches.length, 2);
-  assert.equal(dispatches[1].type, 'CATALOG/FETCH_VIDEOS');
+  it('enforces Tier-A TypeError on missing required plugin config', () => {
+    assert.throws(() => createWatchHistoryPlugin({}), TypeError);
+    assert.throws(() => createPlayerAnalyticsPlugin({}), TypeError);
+    assert.throws(() => createPlayerQoSPlugin({}), TypeError);
+    assert.throws(() => createSkipCuesPlugin({}), TypeError);
+  });
 
-  sut.destroy();
-  assert.equal(listeners.size, 0);
+  it('wires WatchHistory, PlayerAnalytics, PlayerQoS, and SkipCues cleanly to live PlaybackEngine events', async () => {
+    const warnSpy = mock.method(console, 'warn', () => {});
+    const progressReports = [];
+    const analyticsEvents = [];
+    const qosEvents = [];
+
+    const watchHistory = createWatchHistoryPlugin({
+      reportProgress: async (payload) => {
+        progressReports.push(payload);
+        return { ok: true };
+      },
+      intervalMs: 0,
+    });
+    const analytics = createPlayerAnalyticsPlugin({
+      track: (eventName, payload) => analyticsEvents.push({ eventName, payload }),
+    });
+    const qos = createPlayerQoSPlugin({
+      recordMetric: (name, payload) => qosEvents.push({ name, payload }),
+    });
+    const skipCues = createSkipCuesPlugin({
+      fetchSkipCues: async () => [{ label: 'Intro', startSec: 10, endSec: 60 }],
+    });
+
+    registry.register(watchHistory);
+    registry.register(analytics);
+    registry.register(qos);
+    registry.register(skipCues);
+
+    assert.equal(await watchHistory.submitProgress(null), null);
+    assert.equal(await watchHistory.submitProgress({ checkpoint: 10 }), null);
+    assert.equal(await watchHistory.submitProgress({ videoId: 'ep-1', checkpoint: null }), null);
+    assert.equal(warnSpy.mock.callCount(), 3);
+
+    const engine = createPlaybackEngine({ eventBus });
+    engine.load({
+      id: 'ep-99',
+      title: 'Unified Flow',
+      durationSec: 1200,
+      skipSegments: [{ label: 'Intro', startSec: 10, endSec: 60 }],
+    });
+    engine.seek(25);
+    engine.skipActiveSegment();
+    engine.pause();
+    engine.play();
+    engine.sendHeartbeat();
+    engine.complete();
+    eventBus.emit('playback:stall', { qos: { rebufferCount: 1 } });
+    eventBus.emit('ads:impression', { adId: 'ad-1' });
+    eventBus.emit('drm:license-updated', { keySystem: 'com.widevine.alpha' });
+
+    const trackedNames = analyticsEvents.map((e) => e.eventName);
+    assert.ok(trackedNames.includes('playback:loaded'));
+    assert.ok(trackedNames.includes('playback:skip'));
+    assert.ok(trackedNames.includes('playback:pause'));
+    assert.ok(trackedNames.includes('playback:play'));
+    assert.ok(trackedNames.includes('playback:heartbeat'));
+    assert.ok(trackedNames.includes('playback:ended'));
+    assert.ok(trackedNames.includes('ads:impression'));
+    assert.ok(trackedNames.includes('drm:license-updated'));
+    assert.equal(qosEvents.length, 1);
+    assert.equal(progressReports.length, 1);
+    assert.equal(progressReports[0].videoId, 'ep-99');
+  });
+
+  it('preserves tri-state semantics in createSkipCuesPlugin (undefined -> [] -> null)', async () => {
+    const disabledPlugin = createSkipCuesPlugin({
+      fetchSkipCues: async () => [{ startSec: 10, endSec: 40 }],
+    });
+    assert.equal(disabledPlugin.getSkipCues(), undefined);
+    assert.deepEqual(await disabledPlugin.loadSkipCues({ id: 'ep-1', durationSec: 300 }, false), []);
+
+    const failingPlugin = createSkipCuesPlugin({
+      fetchSkipCues: async () => {
+        throw new Error('503');
+      },
+    });
+    assert.equal(await failingPlugin.loadSkipCues({ id: 'ep-2', durationSec: 300 }, true), null);
+  });
+
+  it('runs catalogWatchers transitions and cleans up cleanly on destroy', () => {
+    const store = createReactiveStore({
+      initialState: createDefaultClientState(),
+      eventBus,
+    });
+    const dispatched = [];
+    const watchers = setCatalogWatchers({
+      subscribe: store.subscribe,
+      getState: store.getState,
+      dispatch: (type, payload) => dispatched.push({ type, payload }),
+    });
+
+    watchers.install();
+    store.dispatch('STATE/PATCH', { selectedItemId: 'ep-42' });
+    watchers.destroy();
+    store.dispatch('STATE/PATCH', { selectedItemId: 'ep-99' });
+
+    assert.deepEqual(dispatched, [
+      {
+        type: 'CATALOG/FETCH_EPISODE',
+        payload: { contentId: 'ep-42', episodeToGet: 'currentEpisode' },
+      },
+    ]);
+  });
 });

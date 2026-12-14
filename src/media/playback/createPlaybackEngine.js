@@ -1,4 +1,5 @@
 import { createInitialPlaybackState } from './initialState.js';
+import { computeSeekState, emitPlaybackEvent } from './playbackHelpers.js';
 
 export function createPlaybackEngine({
   deviceContext,
@@ -17,9 +18,7 @@ export function createPlaybackEngine({
         state: state.status,
       });
     }
-    if (eventBus && eventName) {
-      eventBus.emit(eventName, { state: { ...state }, ...extra });
-    }
+    emitPlaybackEvent(eventBus, eventName, state, extra);
     return { ...state };
   }
 
@@ -63,31 +62,8 @@ export function createPlaybackEngine({
     if (state.status === 'ad-break') {
       return sync('player:seek-blocked', { reason: 'ad-break-active' });
     }
-    const clamped = Math.max(
-      0,
-      Math.min(state.durationSec || targetSec, targetSec),
-    );
-    const segments = state.item?.skipSegments || [];
-    const activeSkipSegment =
-      segments.find((seg) => clamped >= seg.startSec && clamped < seg.endSec) ||
-      null;
-
-    let upNextCountdownSec = 0;
-    if (
-      state.upNextItem &&
-      state.durationSec > 0 &&
-      state.durationSec - clamped <= 15
-    ) {
-      upNextCountdownSec = Math.max(1, Math.ceil(state.durationSec - clamped));
-    }
-
-    state = {
-      ...state,
-      positionSec: clamped,
-      activeSkipSegment,
-      upNextCountdownSec,
-    };
-    return sync('player:timeupdate', { positionSec: clamped });
+    state = computeSeekState(state, targetSec);
+    return sync('player:timeupdate', { positionSec: state.positionSec });
   }
 
   return Object.freeze({
@@ -104,8 +80,25 @@ export function createPlaybackEngine({
       return sync('player:pause');
     },
     seek,
-    skipActiveSegment: () =>
-      state.activeSkipSegment ? seek(state.activeSkipSegment.endSec) : { ...state },
+    skipActiveSegment() {
+      if (!state.activeSkipSegment) return { ...state };
+      const skipped = state.activeSkipSegment;
+      const next = seek(skipped.endSec);
+      sync('player:skip', { segment: skipped, targetSec: skipped.endSec });
+      return next;
+    },
+    stop() {
+      const stoppedItemId = state.item?.id ?? null;
+      const stoppedAtSec = state.positionSec;
+      state = {
+        ...state,
+        status: 'idle',
+        activeSkipSegment: null,
+        activeAdBreak: null,
+        upNextCountdownSec: 0,
+      };
+      return sync('player:stopped', { stoppedItemId, stoppedAtSec });
+    },
     startAdBreak(adBreak) {
       state = { ...state, status: 'ad-break', activeAdBreak: adBreak };
       return sync('player:ad-start', { adBreak });

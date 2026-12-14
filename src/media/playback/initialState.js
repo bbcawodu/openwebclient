@@ -50,7 +50,7 @@ export function createInitialPlaybackState(deviceContext) {
       bufferGoalSec: profile.bufferGoalSec,
       gapJumpToleranceSec: profile.gapJumpToleranceSec,
       lowMemoryMode: profile.lowMemoryMode,
-      preferredDrm: profile.drmSystems[0] || null,
+      preferredDrm: profile.drmSystems?.[0] || null,
     },
   };
 }

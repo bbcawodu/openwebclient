@@ -50,6 +50,7 @@ export class SbcContentDetails extends BaseElement {
         <div class="actions">
           <button type="button" class="primary" data-action="play">Play</button>
           <button type="button" data-action="watchlist">Toggle Watchlist</button>
+          <button type="button" data-action="download">Download Offline</button>
         </div>
         <ul>
           ${episodes

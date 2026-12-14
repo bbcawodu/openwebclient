@@ -21,28 +21,35 @@ export function createQosTracker({ eventBus = null } = {}) {
     recordGapJump(from, to) {
       qos.gapJumpCount += 1;
       if (eventBus) {
-        eventBus.emit('player:gap-jumped', {
-          from,
-          to,
-          gapJumpCount: qos.gapJumpCount,
-        });
+        const payload = { from, to, gapJumpCount: qos.gapJumpCount };
+        eventBus.emit('player:gap-jumped', payload);
+        eventBus.emit('playback:gap-jumped', payload);
       }
     },
     recordPlaying() {
       const now = Date.now();
+      const wasRebuffering = rebufferStartedAt > 0;
       if (qos.startupTimeMs === null && loadStartedAt > 0) {
         qos.startupTimeMs = now - loadStartedAt;
       }
-      if (rebufferStartedAt > 0) {
+      if (wasRebuffering) {
         qos.rebufferDurationMs += now - rebufferStartedAt;
         rebufferStartedAt = 0;
       }
-      if (eventBus) eventBus.emit('video:playing', { qos: { ...qos } });
+      if (eventBus) {
+        const snap = { qos: { ...qos } };
+        eventBus.emit('video:playing', snap);
+        if (wasRebuffering) eventBus.emit('playback:recovered', snap);
+      }
     },
     recordWaiting() {
       qos.rebufferCount += 1;
       rebufferStartedAt = Date.now();
-      if (eventBus) eventBus.emit('video:waiting', { qos: { ...qos } });
+      if (eventBus) {
+        const snap = { qos: { ...qos } };
+        eventBus.emit('video:waiting', snap);
+        eventBus.emit('playback:stall', snap);
+      }
     },
     snapshot: () => ({ ...qos }),
   };

@@ -5,15 +5,18 @@ import {
 import { formatTimecode } from './template.js';
 
 export function syncSelectOptions(selectEl, list, selected, prefix) {
+  if (!selectEl) return;
   const signature = list.join('|');
   if (selectEl.getAttribute('data-sig') !== signature) {
     selectEl.setAttribute('data-sig', signature);
     selectEl.innerHTML = '';
-    for (const value of list) {
-      const opt = document.createElement('option');
-      opt.value = value;
-      opt.textContent = `${prefix}: ${value}`;
-      selectEl.appendChild(opt);
+    if (typeof document !== 'undefined') {
+      for (const value of list) {
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.textContent = `${prefix}: ${value}`;
+        selectEl.appendChild(opt);
+      }
     }
   }
   selectEl.value = selected;

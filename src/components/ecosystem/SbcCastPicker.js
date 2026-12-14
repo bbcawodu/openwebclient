@@ -30,7 +30,15 @@ export class SbcCastPicker extends BaseElement {
             ? '<div class="muted">Remote casting is not supported by the active backend adapter.</div>'
             : `<div class="row">${(st.sessions || [])
                 .map((s) => `<button type="button" class="${s.id === st.selectedSessionId ? 'active' : ''}" data-session="${escapeHtml(s.id)}">${escapeHtml(s.deviceName)}${s.nowPlaying ? ` [Playing: ${escapeHtml(s.nowPlaying)}]` : ''}</button>`)
-                .join('')}</div>`
+                .join('')}</div>${
+                st.selectedSessionId
+                  ? `<div class="row">
+                      <button type="button" data-cmd="Play">Remote Play</button>
+                      <button type="button" data-cmd="Pause">Remote Pause</button>
+                      <button type="button" data-cmd="Stop">Remote Stop</button>
+                    </div>`
+                  : ''
+              }`
         }
       </div>
     `;
@@ -40,6 +48,16 @@ export class SbcCastPicker extends BaseElement {
         emitComponentEvent(this, 'sbc-cast-action', {
           action: 'select',
           sessionId: btn.getAttribute('data-session'),
+        });
+      });
+    });
+
+    root.querySelectorAll('button[data-cmd]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        emitComponentEvent(this, 'sbc-cast-action', {
+          action: 'command',
+          sessionId: st.selectedSessionId,
+          command: btn.getAttribute('data-cmd'),
         });
       });
     });

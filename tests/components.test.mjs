@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -20,7 +20,8 @@ import { createLocalEdgeServer } from '../../build-once-spa-platform/tools/local
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-test('framework-agnostic & build-once delegation invariants hold (zero React, zero Vue, 26 Web Components)', async () => {
+describe('Workbench & Build-Once Component Integration Suite', () => {
+  it('framework-agnostic & build-once delegation invariants hold (zero React, zero Vue, 26 Web Components)', async () => {
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
   const allDeps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
   assert.equal('react' in allDeps, false);
@@ -37,7 +38,7 @@ test('framework-agnostic & build-once delegation invariants hold (zero React, ze
   assert.deepEqual(registerAllComponents(null), []);
 });
 
-test('ClientRouter delegates hosted subpath & packaged file:// routing directly to @build-once-spa/runtime-base-path', () => {
+  it('ClientRouter delegates hosted subpath & packaged file:// routing directly to @build-once-spa/runtime-base-path', () => {
   const hostedRouter = createClientRouter({
     routes: [
       { path: '/', view: 'home' },
@@ -66,7 +67,7 @@ test('ClientRouter delegates hosted subpath & packaged file:// routing directly 
   assert.equal(packagedRouter.resolveHref('/settings'), '#/settings');
 });
 
-test('built Workbench SPA runs cleanly on local CloudFront+S3 edge simulator with headless Chromium smoke check', async (t) => {
+  it('built Workbench SPA runs cleanly on local CloudFront+S3 edge simulator with headless Chromium smoke check', async (t) => {
   const distDir = path.join(REPO_ROOT, 'dist');
   const server = createLocalEdgeServer({
     stableRoot: distDir,
@@ -98,4 +99,6 @@ test('built Workbench SPA runs cleanly on local CloudFront+S3 edge simulator wit
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
 });

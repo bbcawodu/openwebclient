@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
@@ -10,7 +10,8 @@ import {
   normalizeMediaItem,
 } from '../src/index.js';
 
-test('MediaBackendContract validates shape strictly and normalizeMediaItem unifies OTT & Jellyfin DTOs', () => {
+describe('Backend Adapters Integration Suite', () => {
+  it('MediaBackendContract validates shape strictly and normalizeMediaItem unifies OTT & Jellyfin DTOs', () => {
   assert.throws(() => assertMediaBackendContract(null), /must be an object/);
   assert.throws(() => assertMediaBackendContract({}), /string "id"/);
   assert.throws(() => assertMediaBackendContract({ id: 'bad', capabilities: {} }), /missing required domain/);
@@ -32,7 +33,7 @@ test('MediaBackendContract validates shape strictly and normalizeMediaItem unifi
   assert.equal(fromJf.isFavorite, true);
 });
 
-test('StreamingOttBackendAdapter covers full OTT REST surface and surfaces HTTP errors', async () => {
+  it('StreamingOttBackendAdapter covers full OTT REST surface and surfaces HTTP errors', async () => {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     calls.push({ url, method: init.method || 'GET', headers: init.headers || {}, body: init.body });
@@ -89,7 +90,7 @@ test('StreamingOttBackendAdapter covers full OTT REST surface and surfaces HTTP 
   assert.equal(ott.auth.getSession().authenticated, false);
 });
 
-test('JellyfinBackendAdapter covers full Jellyfin REST API parity including Quick Connect, PlaybackInfo, LiveTV, SyncPlay, Cast, and Admin', async () => {
+  it('JellyfinBackendAdapter covers full Jellyfin REST API parity including Quick Connect, PlaybackInfo, LiveTV, SyncPlay, Cast, and Admin', async () => {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     calls.push({ url, method: init.method || 'GET', headers: init.headers || {}, body: init.body });
@@ -165,11 +166,13 @@ test('JellyfinBackendAdapter covers full Jellyfin REST API parity including Quic
   await assert.rejects(() => failingJf.auth.discoverServer(), /JELLYFIN_HTTP_403|403/);
 });
 
-test('InMemoryBackendAdapter switches cleanly between Jellyfin and OTT capability profiles', async () => {
+  it('InMemoryBackendAdapter switches cleanly between Jellyfin and OTT capability profiles', async () => {
   const jf = createInMemoryBackendAdapter({ flavor: 'jellyfin' });
   const ott = createInMemoryBackendAdapter({ flavor: 'ott' });
   assert.equal(jf.capabilities.syncPlay, true);
   assert.equal(jf.capabilities.serverAdmin, true);
   assert.equal(ott.capabilities.multiProfile, true);
   assert.equal(ott.capabilities.adBreaks, true);
+});
+
 });

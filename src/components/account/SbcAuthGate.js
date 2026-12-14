@@ -11,6 +11,11 @@ export class SbcAuthGate extends BaseElement {
     return ['mode', 'device-code', 'activation-url'];
   }
 
+  set statusMessage(msg) {
+    this._statusMessage = msg ? String(msg) : '';
+    this.render();
+  }
+
   connectedCallback() {
     this.render();
   }
@@ -61,10 +66,12 @@ export class SbcAuthGate extends BaseElement {
       </style>
       <div class="box">
         <h3>${escapeHtml(heading)}</h3>
+        ${this._statusMessage ? `<div class="status" role="status" style="margin-bottom:0.65rem;color:#7dd3fc;font-size:0.85rem;">${escapeHtml(this._statusMessage)}</div>` : ''}
         ${
           mode === 'email'
             ? `<form>
                  <input name="email" type="email" placeholder="user@example.com" required />
+                 <input name="password" type="password" placeholder="Password (optional for demo)" />
                  <button type="submit">Continue</button>
                </form>`
             : `<p>${escapeHtml(instructions)}</p>
@@ -78,7 +85,8 @@ export class SbcAuthGate extends BaseElement {
     root.querySelector('form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const email = root.querySelector('input[name="email"]')?.value || '';
-      emitComponentEvent(this, 'sbc-auth-submit', { mode: 'email', email });
+      const password = root.querySelector('input[name="password"]')?.value || '';
+      emitComponentEvent(this, 'sbc-auth-submit', { mode: 'email', email, password });
     });
 
     root
