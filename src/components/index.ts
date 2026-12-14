@@ -61,11 +61,16 @@ export {
 export {
   SbcAppVersion,
   SbcButton,
+  SbcDevToolsOverlay,
   SbcModal,
   SbcNotificationCenter,
+  SbcResponsiveImage,
   SbcSideNav,
   SbcVirtualKeyboard,
+  buildSrcSet,
+  type DevToolsSnapshot,
   type NotificationItem,
+  type ResponsiveImageSource,
   type SideNavItem,
 } from './primitives/index.ts';
 export { SbcRecyclerRail, computeVirtualWindow } from './recycler/index.ts';

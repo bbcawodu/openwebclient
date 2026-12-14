@@ -15,9 +15,9 @@ import {
 } from '../dist-lib/index.js';
 
 describe('Platform & Spatial Navigation Integration Suite', () => {
-  it('DeviceContext covers all 10 client targets across Browser, Smart TV, and Console classes', () => {
+  it('DeviceContext covers all 14 client targets across Browser, Smart TV, and Console classes', () => {
   const ids = Object.keys(PLATFORM_PROFILES);
-  assert.equal(ids.length, 10);
+  assert.equal(ids.length, 14);
 
   assert.equal(detectTargetPlatform({ userAgent: 'Mozilla/5.0 (SMART-TV; Tizen 6.0)' }), 'tizen');
   assert.equal(detectTargetPlatform({ userAgent: 'Web0S; Linux/SmartTV' }), 'webos');

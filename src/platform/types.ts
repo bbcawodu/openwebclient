@@ -9,6 +9,10 @@ export type DeployedDeviceValue =
   | 'vizio'
   | 'sky'
   | 'titanos'
+  | 'firebolt'
+  | 'vewd'
+  | 'fetchtv'
+  | 'claro'
   | 'playstation'
   | 'xbox';
 

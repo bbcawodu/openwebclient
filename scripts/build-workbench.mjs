@@ -34,20 +34,20 @@ async function main() {
   const html = rawHtml.replace('<!-- __BUILD_ONCE_BOOTSTRAP__ -->', bootstrapScript);
   await fs.writeFile(path.join(DIST, 'index.html'), html, 'utf8');
 
-  // Copy compiled TypeScript workbench app + compiled library + @build-once-spa/runtime-base-path dist
-  const compiledApp = await fs.readFile(
-    path.join(ROOT, 'dist-workbench', 'workbench', 'app.js'),
-    'utf8',
-  );
-  await fs.writeFile(
-    path.join(DIST, 'app.js'),
-    compiledApp.replaceAll("'../src/index.js'", "'./src/index.js'").replaceAll('"../src/index.js"', '"./src/index.js"'),
-    'utf8',
-  );
-  await fs.copyFile(
-    path.join(ROOT, 'dist-workbench', 'workbench', 'sampleItems.js'),
-    path.join(DIST, 'sampleItems.js'),
-  );
+  // Copy all compiled TypeScript workbench modules + compiled library + @build-once-spa/runtime-base-path dist
+  const workbenchOutDir = path.join(ROOT, 'dist-workbench', 'workbench');
+  const wbEntries = await fs.readdir(workbenchOutDir, { withFileTypes: true });
+  for (const entry of wbEntries) {
+    if (!entry.isFile() || !entry.name.endsWith('.js')) continue;
+    const rawJs = await fs.readFile(path.join(workbenchOutDir, entry.name), 'utf8');
+    await fs.writeFile(
+      path.join(DIST, entry.name),
+      rawJs
+        .replaceAll("'../src/index.js'", "'./src/index.js'")
+        .replaceAll('"../src/index.js"', '"./src/index.js"'),
+      'utf8',
+    );
+  }
   await copyDir(path.join(ROOT, 'dist-lib'), path.join(DIST, 'src'));
 
   const runtimeDist = path.join(

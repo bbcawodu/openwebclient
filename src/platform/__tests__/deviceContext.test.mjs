@@ -8,9 +8,9 @@ import {
 import { DeployedDeviceKey } from '../enums.ts';
 
 describe('createDeviceContext & PLATFORM_PROFILES', () => {
-  it('supports all 10 canonical client targets across browser, smart-tv, and console classes', () => {
+  it('supports all 14 canonical client targets across browser, smart-tv, and console classes', () => {
     const targets = Object.keys(PLATFORM_PROFILES);
-    assert.equal(targets.length, 10);
+    assert.equal(targets.length, 14);
 
     for (const targetId of targets) {
       const ctx = createDeviceContext({ targetId });

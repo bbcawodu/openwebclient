@@ -17,9 +17,12 @@ shared-browser-client-components/
 │   ├── core/                       # EventBus, reactive signals/store, i18n, complianceGate, networkMonitor,
 │   │   ├── errorManager/           #   error classification & recovery mapping
 │   │   ├── router/                 #   ClientRouter, deepLinkCoordinator, pageStateSaver
-│   │   └── store/                  #   ReactiveStore, defaultState, slice updates, selectors
-│   ├── platform/                   # DeviceContext, input, spatial nav & OEM IAP billing (isolated)
+│   │   ├── store/                  #   ReactiveStore, defaultState, slice updates, selectors
+│   │   └── web/                    #   PersistedStorage, PwaManager, SeoMetadataManager
+│   ├── platform/                   # DeviceContext (14 targets), input, spatial nav, OEM hooks & billing
+│   │   ├── automation/             #   Opt-in Suitest / Appium / Playwright automation bridge
 │   │   ├── billing/                #   DI OEM IAP checkout (Tizen/webOS/PS/Xbox/QR) & trial eligibility
+│   │   ├── oemHooks/               #   Tizen Preview, Samsung network, LG System UI, remote flags, TTS
 │   │   ├── constants/              #   TV remote & console keycode maps
 │   │   ├── input/                  #   Unified Pointer/Touch/LRUD/Gamepad InputManager
 │   │   ├── selectors/              #   Memoized platform state selectors
@@ -42,8 +45,8 @@ shared-browser-client-components/
 │   │   ├── shaka/                  #   Google Shaka Player DASH/HLS/DRM adapter
 │   │   ├── utils/                  #   Media helpers
 │   │   └── watchers/               #   Playback watchers
-│   └── components/                 # 31 framework-agnostic Custom Elements (sbc-*) + registry.ts
-│       ├── primitives/             #   sbc-button, sbc-modal, sbc-side-nav, keyboard, notifications, version
+│   └── components/                 # 33 framework-agnostic Custom Elements (sbc-*) + registry.ts
+│       ├── primitives/             #   button, modal, side-nav, keyboard, notifications, version, responsive-image, devtools-overlay
 │       ├── discovery/              #   sbc-hero, sbc-carousel, sbc-content-details, sbc-search-view
 │       ├── recycler/               #   sbc-recycler-rail (virtualized DOM window)
 │       ├── account/                #   auth-gate, profile-switcher, profile-customization, settings

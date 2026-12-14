@@ -69,3 +69,28 @@ export {
   type PurchaseReceipt,
   type TrialEligibilityResult,
 } from './billing/index.ts';
+export {
+  createLgSystemUiBridge,
+  createOemNetworkListener,
+  createRemoteFeatureFlagSync,
+  createTizenPreviewBridge,
+  createTtsEngine,
+  type LgSystemUiBridge,
+  type LgSystemUiState,
+  type OemNetworkListener,
+  type RemoteFeatureFlagSync,
+  type RemoteFlagFetchResult,
+  type SamsungNetworkApiLike,
+  type SpeechSynthesisLike,
+  type TizenPreviewApiLike,
+  type TizenPreviewBridge,
+  type TizenPreviewPayload,
+  type TizenPreviewSection,
+  type TizenPreviewTile,
+  type TtsEngine,
+} from './oemHooks/index.ts';
+export {
+  installAutomationBridge,
+  type AutomationBridgeApi,
+  type AutomationBridgeTarget,
+} from './automation/index.ts';

@@ -19,6 +19,7 @@ import {
   WORKBENCH_ROUTES,
   type WorkbenchSampleItem,
 } from './sampleItems.ts';
+import { mountWorkbenchDevTools } from './catalogAndDevTools.ts';
 
 registerAllComponents();
 
@@ -145,4 +146,5 @@ targetSelect?.addEventListener('change', () => {
 });
 
 window.addEventListener('keydown', (e) => { if (inputManager.handleKeyEvent(e)) renderState(); });
+mountWorkbenchDevTools({ getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player, router, eventBus });
 renderState();

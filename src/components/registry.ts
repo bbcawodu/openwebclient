@@ -32,8 +32,10 @@ import {
 import {
   SbcAppVersion,
   SbcButton,
+  SbcDevToolsOverlay,
   SbcModal,
   SbcNotificationCenter,
+  SbcResponsiveImage,
   SbcSideNav,
   SbcVirtualKeyboard,
 } from './primitives/index.ts';
@@ -47,6 +49,8 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-virtual-keyboard': SbcVirtualKeyboard,
   'sbc-notification-center': SbcNotificationCenter,
   'sbc-app-version': SbcAppVersion,
+  'sbc-responsive-image': SbcResponsiveImage,
+  'sbc-devtools-overlay': SbcDevToolsOverlay,
   'sbc-hero': SbcHero,
   'sbc-carousel': SbcCarousel,
   'sbc-recycler-rail': SbcRecyclerRail,

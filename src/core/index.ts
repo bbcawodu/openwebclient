@@ -86,3 +86,17 @@ export {
   type ComplianceGateKind,
   type ComplianceGateState,
 } from './complianceGate.ts';
+export {
+  createPersistedStorage,
+  createPwaManager,
+  createSeoMetadataManager,
+  type HeadDocumentLike,
+  type OfflineShellManifest,
+  type PersistedStorage,
+  type PwaManager,
+  type SeoMetadataInput,
+  type SeoMetadataManager,
+  type ServiceWorkerContainerLike,
+  type ServiceWorkerRegistrationLike,
+  type StorageBackendLike,
+} from './web/index.ts';

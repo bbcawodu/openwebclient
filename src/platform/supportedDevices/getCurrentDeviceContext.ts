@@ -6,11 +6,15 @@ import type {
   DeviceDetectionProbe,
 } from '../types.ts';
 import { DEVICE_CONTEXT_GETTERS } from './contextGetters.ts';
+import { getIsClaroDevice } from './claro/index.ts';
+import { getIsFetchTvDevice } from './fetchtv/index.ts';
+import { getIsFireboltDevice } from './firebolt/index.ts';
 import { getIsMobileWebDevice } from './mobileWeb/index.ts';
 import { getIsPlayStationDevice } from './playstation/index.ts';
 import { getIsSkyDevice } from './sky/index.ts';
 import { getIsTitanOSDevice } from './titanos/index.ts';
 import { getIsTizenDevice } from './tizen/index.ts';
+import { getIsVewdDevice } from './vewd/index.ts';
 import { getIsVidaaDevice } from './vidaa/index.ts';
 import { getIsVizioDevice } from './vizio/index.ts';
 import { getIsWebOSDevice } from './webos/index.ts';
@@ -23,6 +27,10 @@ export function resolveDeviceContextKey(probe: DeviceDetectionProbe = {}): Deplo
   if (getIsVizioDevice(probe)) return DeployedDeviceKey.VIZIO;
   if (getIsSkyDevice(probe)) return DeployedDeviceKey.SKY;
   if (getIsTitanOSDevice(probe)) return DeployedDeviceKey.TITANOS;
+  if (getIsFireboltDevice(probe)) return DeployedDeviceKey.FIREBOLT;
+  if (getIsVewdDevice(probe)) return DeployedDeviceKey.VEWD;
+  if (getIsFetchTvDevice(probe)) return DeployedDeviceKey.FETCHTV;
+  if (getIsClaroDevice(probe)) return DeployedDeviceKey.CLARO;
   if (getIsPlayStationDevice(probe)) return DeployedDeviceKey.PLAYSTATION;
   if (getIsXboxDevice(probe)) return DeployedDeviceKey.XBOX;
   if (getIsMobileWebDevice(probe)) return DeployedDeviceKey.MOBILE_WEB;
