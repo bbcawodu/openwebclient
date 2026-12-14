@@ -111,9 +111,20 @@ document.addEventListener('sbc-navigate', (e) => {
   renderState();
 });
 
-document.addEventListener('sbc-hero-action', (e) => {
+let streamLoaded = false;
+
+document.addEventListener('sbc-hero-action', async (e) => {
   if (e.detail.action === 'play') {
     player.load(e.detail.item, { upNextItem: SAMPLE_ITEMS[1] });
+    streamLoaded = true;
+    await playerEl.loadMedia({
+      streamUrl: 'https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd',
+      format: 'dash',
+      deviceContext,
+      eventBus,
+      subtitlesText: `WEBVTT\n\n00:00:00.500 --> 00:00:08.000\nPlaying ${e.detail.item.title} via Shaka Player (MPEG-DASH)`,
+      autoplay: true,
+    });
   } else if (e.detail.action === 'watchlist') {
     store.dispatch('WATCHLIST/TOGGLE', e.detail.item);
     store.dispatch('NOTIFICATION/PUSH', { message: `Updated watchlist: ${e.detail.item.title}` });
@@ -129,13 +140,28 @@ document.addEventListener('sbc-select-item', (e) => {
   }
 });
 
-document.addEventListener('sbc-player-action', (e) => {
+document.addEventListener('sbc-player-action', async (e) => {
   const cmd = e.detail.command;
   const cur = player.getState();
-  if (cmd === 'toggle-play') cur.status === 'playing' ? player.pause() : player.play();
-  else if (cmd === 'seek-back') player.seek(cur.positionSec - 10);
+  if (cmd === 'toggle-play') {
+    if (!streamLoaded) {
+      streamLoaded = true;
+      await playerEl.loadMedia({
+        streamUrl: 'https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd',
+        format: 'dash',
+        deviceContext,
+        eventBus,
+        subtitlesText: `WEBVTT\n\n00:00:00.500 --> 00:00:08.000\nOpenClient Workbench — Live Shaka Player Stream`,
+        autoplay: true,
+      });
+    } else {
+      cur.status === 'playing' ? player.pause() : player.play();
+    }
+  } else if (cmd === 'seek-back') player.seek(cur.positionSec - 10);
   else if (cmd === 'seek-forward') player.seek(cur.positionSec + 10);
-  else if (cmd === 'toggle-cc') player.setSubtitleTrack(cur.subtitleTrack === 'off' ? 'en-US' : 'off');
+  else if (cmd === 'set-subtitle') player.setSubtitleTrack(e.detail.subtitleTrack);
+  else if (cmd === 'set-audio') player.setAudioTrack(e.detail.audioTrack);
+  else if (cmd === 'set-rate') player.setPlaybackRate(e.detail.rate);
   else if (cmd === 'skip') player.skipActiveSegment();
   renderState();
 });

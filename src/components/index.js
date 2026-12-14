@@ -17,7 +17,7 @@ import {
   SbcProfileSwitcher,
   SbcSettingsPanel,
 } from './account.js';
-import { SbcVideoPlayer } from './player.js';
+import { SbcVideoPlayer, formatTimecode } from './player.js';
 import {
   SbcAdminDashboard,
   SbcAudioMiniPlayer,
@@ -106,4 +106,5 @@ export {
   SbcVideoPlayer,
   SbcVirtualKeyboard,
   computeVirtualWindow,
+  formatTimecode,
 };

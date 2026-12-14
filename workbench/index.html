@@ -92,10 +92,15 @@
     </div>
     <script>
       (function () {
-        var s = document.createElement('script');
-        s.type = 'module';
-        s.src = window.__BUILD_ONCE_RESOLVE_ASSET__('app.js');
-        document.body.appendChild(s);
+        var shakaScript = document.createElement('script');
+        shakaScript.src = window.__BUILD_ONCE_RESOLVE_ASSET__('vendor/shaka-player/shaka-player.compiled.js');
+        shakaScript.onload = function () {
+          var appScript = document.createElement('script');
+          appScript.type = 'module';
+          appScript.src = window.__BUILD_ONCE_RESOLVE_ASSET__('app.js');
+          document.body.appendChild(appScript);
+        };
+        document.body.appendChild(shakaScript);
       })();
     </script>
   </body>

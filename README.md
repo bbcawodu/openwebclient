@@ -35,7 +35,8 @@ This repository **never re-implements** runtime base-path resolution, subpath de
 
 - **Client Classes (`src/platform/`):** General Browsers (`desktop-web`, `mobile-web`), Smart TVs (`tizen`, `webos`, `vidaa`, `vizio`, `sky`, `titanos`), and Game Consoles (`playstation`, `xbox`) with unified Pointer + Touch + Keyboard + TV Remote LRUD + W3C Gamepad API input, plus real DOM `getBoundingClientRect()` spatial navigation & modal focus trapping (`createSpatialDomNavigator`).
 - **Production Media, DRM & Ad Stack (`src/media/`):**
-  - `createVideoElementDriver` (real HTML5 `<video>`, pluggable DASH/HLS hooks, Smart TV MSE buffer gap-jump recovery, live QoS telemetry)
+  - `createShakaEngineAdapter` (**Google Shaka Player** unified default MSE/EME engine for **both MPEG-DASH `.mpd` and HLS `.m3u8`** + Widevine/PlayReady/FairPlay DRM, tuned to `DeviceContext.playbackProfile`)
+  - `createVideoElementDriver` (real HTML5 `<video>`, Shaka default + pluggable `dashFactory`/`hlsFactory` overrides, Smart TV MSE buffer gap-jump recovery, live QoS telemetry)
   - `createDrmController` (W3C EME Widevine/PlayReady/FairPlay negotiation, license exchange, HDCP `output-restricted` & `expired` error surfacing)
   - `parseBif` / `buildBifBuffer` (real binary `.bif` trickplay parser), `parseSubtitles` (WebVTT + SRT + ASS/SSA + XSS sanitization + style CSS), `createAdBreakManager` (VAST quartile beacons + skip-offset lockouts)
   - `createPlaybackEngine`, `createAudioQueue`, `createSyncPlayController`, `createDownloadManager`, `createCastController`

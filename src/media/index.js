@@ -15,4 +15,9 @@ export {
   createVideoElementDriver,
   findBufferedGapJumpTarget,
 } from './videoElementDriver.js';
+export {
+  buildShakaConfig,
+  createShakaEngineAdapter,
+  resolveShakaModule,
+} from './shakaEngineAdapter.js';
 export { createAdBreakManager } from './adBreakManager.js';

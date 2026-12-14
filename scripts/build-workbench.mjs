@@ -47,6 +47,11 @@ async function main() {
   );
   await copyDir(runtimeDist, path.join(DIST, 'vendor', 'runtime-base-path'));
 
+  // Bundle Google Shaka Player locally (zero external CDN dependency)
+  const shakaSrc = path.join(ROOT, 'node_modules', 'shaka-player', 'dist', 'shaka-player.compiled.js');
+  await fs.mkdir(path.join(DIST, 'vendor', 'shaka-player'), { recursive: true });
+  await fs.copyFile(shakaSrc, path.join(DIST, 'vendor', 'shaka-player', 'shaka-player.compiled.js'));
+
   // Stamp version.json via @build-once-spa/deploy-cli (never re-implemented locally)
   const commitSha = process.env.GITHUB_SHA || '1111aaaa2222bbbb';
   const ref = process.env.GITHUB_REF_NAME || 'main';

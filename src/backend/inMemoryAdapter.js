@@ -332,13 +332,30 @@ export function createInMemoryBackendAdapter({
     playback: {
       async resolvePlaybackInfo(itemId, { lowMemoryMode = false } = {}) {
         const item = catalogItems.find((i) => i.id === itemId) || liveChannels.find((c) => c.id === itemId) || catalogItems[0];
+        // Open CORS-enabled Google Shaka public reference streams (DASH & HLS)
+        // so hitting Play in a real browser immediately decodes real adaptive video + audio
+        const openDashUrl = 'https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd';
+        const openHlsUrl = 'https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8';
+        const useHls = isJellyfin;
+        const sampleVtt = `WEBVTT
+
+00:00:00.500 --> 00:00:05.000
+OpenClient Media — Adaptive Shaka Player (${useHls ? 'HLS' : 'MPEG-DASH'})
+
+00:00:05.500 --> 00:00:12.000
+Now playing: ${item.title}
+
+00:00:12.500 --> 00:00:22.000
+Live WebVTT captions synced directly to HTML5 video timeupdate.`;
+
         return {
           itemId: item.id,
-          streamUrl: `https://media.example.com/streams/${item.id}/master.m3u8`,
-          format: isJellyfin && !lowMemoryMode ? 'direct' : 'hls',
+          streamUrl: useHls ? openHlsUrl : openDashUrl,
+          format: useHls ? 'hls' : 'dash',
           playMethod: isJellyfin ? (lowMemoryMode ? 'Transcode' : 'DirectPlay') : 'DirectStream',
           audioTracks: ['en-US', 'ja-JP', 'es-419'],
           subtitleTracks: ['off', 'en-US', 'es-419', 'fr-FR'],
+          sampleSubtitlesVtt: sampleVtt,
           skipSegments: item.skipSegments || [],
           trickplayCues: [
             { startSec: 0, endSec: 60, spriteUrl: `./trickplay/${item.id}/0.jpg` },

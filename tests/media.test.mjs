@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   DRM_KEY_SYSTEMS,
   buildBifBuffer,
+  buildShakaConfig,
   createAdBreakManager,
   createAudioQueue,
   createCastController,
@@ -13,12 +14,14 @@ import {
   createEventBus,
   createInMemoryBackendAdapter,
   createPlaybackEngine,
+  createShakaEngineAdapter,
   createSyncPlayController,
   createTrickplayIndex,
   createVideoElementDriver,
   detectSubtitleFormat,
   findBufferedGapJumpTarget,
   formatSubtitleStyleCss,
+  formatTimecode,
   getActiveCues,
   parseBif,
   parseSubtitles,
@@ -283,4 +286,98 @@ test('PlaybackEngine, TrickplayIndex, AudioQueue, SyncPlay, DownloadManager, and
   const sessions = await cast.discoverSessions();
   cast.selectTarget(sessions[0].id);
   assert.equal((await cast.castItem('feature-001')).ok, true);
+});
+
+test('ShakaEngineAdapter configures ABR/buffer/gap/DRM from DeviceContext, handles DASH & HLS, and integrates into VideoElementDriver', async () => {
+  const tizenProfile = createDeviceContext({ targetId: 'tizen' }).playbackProfile;
+  const cfg = buildShakaConfig(tizenProfile, {
+    widevineUrl: 'https://drm.example.com/wv',
+    playreadyUrl: 'https://drm.example.com/pr',
+  });
+  assert.equal(cfg.abr.restrictions.maxBandwidth, 6_000_000);
+  assert.equal(cfg.streaming.bufferBehind, 12);
+  assert.equal(cfg.streaming.gapDetectionThreshold, 0.8);
+  assert.equal(cfg.drm.servers['com.widevine.alpha'], 'https://drm.example.com/wv');
+  assert.equal(cfg.drm.servers['com.microsoft.playready'], 'https://drm.example.com/pr');
+
+  const bus = createEventBus();
+  const shakaEvents = [];
+  bus.on('player:shaka-error', (e) => shakaEvents.push(e));
+
+  let loadedUrl = null;
+  let configuredObj = null;
+  let selectedAudio = null;
+  let destroyed = false;
+  const listeners = {};
+
+  class FakeShakaPlayer {
+    async attach() {}
+    configure(c) {
+      configuredObj = c;
+    }
+    addEventListener(type, fn) {
+      listeners[type] = fn;
+    }
+    removeEventListener() {}
+    async load(url) {
+      loadedUrl = url;
+    }
+    getAudioLanguages() {
+      return ['en-US', 'ja-JP'];
+    }
+    selectAudioLanguage(lang) {
+      selectedAudio = lang;
+    }
+    getStats() {
+      return { estimatedBandwidth: 5_200_000 };
+    }
+    async destroy() {
+      destroyed = true;
+    }
+  }
+  FakeShakaPlayer.isBrowserSupported = () => true;
+
+  const fakeShaka = {
+    polyfill: { installAll() {} },
+    Player: FakeShakaPlayer,
+  };
+
+  const mockVideo = {
+    src: '',
+    currentTime: 0,
+    duration: 120,
+    playbackRate: 1,
+    addEventListener() {},
+    removeEventListener() {},
+    async play() {},
+    load() {},
+  };
+
+  const driver = createVideoElementDriver({
+    videoElement: mockVideo,
+    deviceContext: createDeviceContext({ targetId: 'tizen' }),
+    eventBus: bus,
+    shakaModule: fakeShaka,
+  });
+
+  const res = await driver.loadStream({
+    streamUrl: 'https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd',
+    format: 'dash',
+  });
+  assert.equal(res.activeEngine, 'shaka');
+  assert.equal(loadedUrl, 'https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd');
+  assert.equal(configuredObj.abr.restrictions.maxBandwidth, 6_000_000);
+
+  driver.selectAudioTrack('ja-JP');
+  assert.equal(selectedAudio, 'ja-JP');
+
+  listeners.error({ detail: { code: 1001, message: 'Segment fetch failed' } });
+  assert.equal(shakaEvents[0].code, 1001);
+
+  assert.equal(formatTimecode(0), '00:00');
+  assert.equal(formatTimecode(75), '01:15');
+  assert.equal(formatTimecode(3661), '1:01:01');
+
+  await driver.destroy();
+  assert.equal(destroyed, true);
 });

@@ -1,5 +1,8 @@
+import { createShakaEngineAdapter } from './shakaEngineAdapter.js';
+
 /**
- * Real HTML5 `<video>` driver with pluggable DASH/HLS adapter hooks,
+ * Real HTML5 `<video>` driver with Google Shaka Player as the unified default
+ * MSE/DRM engine (DASH + HLS), optional `dashFactory` / `hlsFactory` overrides,
  * Smart TV MSE gap-jump / stall recovery (using `DeviceContext.playbackProfile`),
  * and live QoS telemetry metrics (`startupTimeMs`, `rebufferCount`, `gapJumpCount`).
  */
@@ -36,8 +39,11 @@ export function createVideoElementDriver({
   videoElement,
   deviceContext = null,
   eventBus = null,
+  shakaModule = null,
+  shakaFactory = null,
   dashFactory = null,
   hlsFactory = null,
+  useShakaByDefault = true,
 } = {}) {
   if (!videoElement) {
     throw new Error('createVideoElementDriver requires a videoElement.');
@@ -114,20 +120,51 @@ export function createVideoElementDriver({
   videoElement.addEventListener?.('waiting', onWaiting);
   videoElement.addEventListener?.('timeupdate', onTimeUpdate);
 
-  async function loadStream({ streamUrl, format = 'direct', autoplay = true } = {}) {
+  async function loadStream({
+    streamUrl,
+    format = 'direct',
+    drm = null,
+    autoplay = true,
+  } = {}) {
     loadStartedAt = Date.now();
     qos.startupTimeMs = null;
     if (externalAdapter && typeof externalAdapter.destroy === 'function') {
-      externalAdapter.destroy();
+      await externalAdapter.destroy();
       externalAdapter = null;
     }
 
+    const isAdaptive =
+      format === 'dash' ||
+      format === 'hls' ||
+      /\.mpd(?:$|\?)/i.test(streamUrl || '') ||
+      /\.m3u8(?:$|\?)/i.test(streamUrl || '');
+
     if (format === 'dash' && typeof dashFactory === 'function') {
       qos.activeEngine = 'dash';
-      externalAdapter = dashFactory({ videoElement, streamUrl, profile });
+      externalAdapter = await dashFactory({ videoElement, streamUrl, profile, drm });
     } else if (format === 'hls' && typeof hlsFactory === 'function') {
       qos.activeEngine = 'hls';
-      externalAdapter = hlsFactory({ videoElement, streamUrl, profile });
+      externalAdapter = await hlsFactory({ videoElement, streamUrl, profile, drm });
+    } else if (isAdaptive && (typeof shakaFactory === 'function' || useShakaByDefault)) {
+      try {
+        externalAdapter =
+          typeof shakaFactory === 'function'
+            ? await shakaFactory({ videoElement, streamUrl, profile, drm, eventBus })
+            : await createShakaEngineAdapter({
+                videoElement,
+                streamUrl,
+                profile,
+                drm,
+                shakaModule,
+                eventBus,
+              });
+        qos.activeEngine = 'shaka';
+      } catch {
+        // Graceful fallback to native HTML5 `<video>` (e.g. Safari native HLS or environments without MSE)
+        qos.activeEngine = 'native-html5';
+        videoElement.src = streamUrl;
+        videoElement.load?.();
+      }
     } else {
       qos.activeEngine = 'native-html5';
       videoElement.src = streamUrl;
@@ -137,7 +174,19 @@ export function createVideoElementDriver({
     if (autoplay && typeof videoElement.play === 'function') {
       await videoElement.play().catch(() => undefined);
     }
-    return { activeEngine: qos.activeEngine, streamUrl };
+    return { activeEngine: qos.activeEngine, streamUrl, adapter: externalAdapter };
+  }
+
+  function selectAudioTrack(lang) {
+    externalAdapter?.selectAudioLanguage?.(lang);
+  }
+
+  function selectTextTrack(lang) {
+    externalAdapter?.selectTextTrack?.(lang);
+  }
+
+  function getActiveAdapter() {
+    return externalAdapter;
   }
 
   function setRate(rate) {
@@ -173,6 +222,9 @@ export function createVideoElementDriver({
     checkAndRecoverGap,
     setRate,
     seekTo,
+    selectAudioTrack,
+    selectTextTrack,
+    getActiveAdapter,
     requestPictureInPicture,
     getQos: () => ({ ...qos }),
     destroy,
