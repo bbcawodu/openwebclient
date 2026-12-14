@@ -1,6 +1,12 @@
 export type * from './types.ts';
 export * from './contract.ts';
 export { createJsonHttpClient, type CreateJsonHttpClientOptions, type FetchLike, type HttpApiError, type HttpResponseLike } from './httpClient.ts';
+export {
+  RETRYABLE_HTTP_STATUSES,
+  computeBackoffDelayMs,
+  parseRetryAfterMs,
+  type BackoffOptions,
+} from './httpRetry.ts';
 export { createStreamingOttBackendAdapter } from './streamingOtt/index.ts';
 export { createJellyfinBackendAdapter } from './jellyfin/index.ts';
 export { createInMemoryBackendAdapter } from './inMemory/index.ts';

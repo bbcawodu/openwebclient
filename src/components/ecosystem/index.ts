@@ -3,6 +3,11 @@ export { SbcAudioMiniPlayer } from './SbcAudioMiniPlayer.ts';
 export { SbcCastPicker, type CastPickerState } from './SbcCastPicker.ts';
 export { SbcDownloadsPanel } from './SbcDownloadsPanel.ts';
 export {
+  SbcLiveCountdown,
+  computeLiveEventStatus,
+  type LiveEventInfo,
+} from './SbcLiveCountdown.ts';
+export {
   SbcLiveTvGuide,
   type LiveChannelLike,
   type LiveProgramLike,

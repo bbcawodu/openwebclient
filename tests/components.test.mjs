@@ -21,7 +21,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 describe('Workbench & Build-Once Component Integration Suite', () => {
-  it('framework-agnostic & build-once delegation invariants hold (zero React, zero Vue, 26 Web Components)', async () => {
+  it('framework-agnostic & build-once delegation invariants hold (zero React, zero Vue, 28 Web Components)', async () => {
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
   const allDeps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
   assert.equal('react' in allDeps, false);
@@ -33,8 +33,10 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
   const quality = await checkRepoQualityContract(REPO_ROOT);
   assert.equal(quality.ok, true, JSON.stringify(quality));
 
-  // All 26 plain-JS Web Components registered in COMPONENT_REGISTRY
-  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 26);
+  // All 28 framework-agnostic Web Components registered in COMPONENT_REGISTRY
+  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 28);
+  assert.ok('sbc-end-slate' in COMPONENT_REGISTRY);
+  assert.ok('sbc-live-countdown' in COMPONENT_REGISTRY);
   assert.deepEqual(registerAllComponents(null), []);
 });
 

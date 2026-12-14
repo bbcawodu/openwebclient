@@ -1,6 +1,7 @@
 import type { ParsedBif } from '../../media/bifParser.ts';
 import type { QosMetrics, SubtitleCue } from '../../media/types.ts';
 import { BaseElement, ensureShadowRoot } from '../domUtils.ts';
+import { createBifThumbPreview } from './bifThumbPreview.ts';
 import { bindControlEvents } from './bindControlEvents.ts';
 import { bindVideoEvents } from './bindVideoEvents.ts';
 import { DEFAULT_PLAYER_STATE, type PlayerViewState } from './constants.ts';
@@ -28,6 +29,7 @@ export class SbcVideoPlayer extends BaseElement {
   _state: PlayerViewState = { ...DEFAULT_PLAYER_STATE };
   _cues: SubtitleCue[] = [];
   _bif: ParsedBif | null = null;
+  _bifPreview = createBifThumbPreview();
   _manualCaption = '';
   _qos: QosMetrics | null = null;
   _errorMessage = '';
@@ -58,6 +60,7 @@ export class SbcVideoPlayer extends BaseElement {
   }
 
   disconnectedCallback(): void {
+    this._bifPreview.revoke();
     if (this._unbindVideo) {
       this._unbindVideo();
       this._unbindVideo = null;

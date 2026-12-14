@@ -65,3 +65,8 @@ export {
   createAppAnalyticsPlugin,
   type AppAnalyticsPluginConfig,
 } from './createAppAnalyticsPlugin.ts';
+export {
+  createNetworkMonitor,
+  type CreateNetworkMonitorOptions,
+  type NetworkMonitor,
+} from './networkMonitor.ts';

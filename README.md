@@ -1,56 +1,122 @@
 # Shared Browser Client Components (`shared-browser-client-components`)
 
-> **Framework-agnostic, plain-JavaScript, event-based/reactive UI library, Dependency-Injected Backend Abstraction (`MediaBackendContract`), unified input (Pointer + Touch + Smart TV LRUD + Gamepad), `DeviceContext` capability contracts, and media/SyncPlay/Live TV/Audio/Download/Cast controllers with parity across production Streaming OTT apps (Web, Mobile, Smart TV, Console) and [`jellyfin-web`](https://github.com/jellyfin/jellyfin-web).**
+> **Framework-agnostic, strictly typed TypeScript, event-driven/reactive Web Component library, Dependency-Injected Backend Contract (`MediaBackendContract`), unified Pointer + Touch + Smart TV LRUD + Gamepad input, `DeviceContext` capability profiles, and production MSE/EME/Ad/QoE media pipeline for Desktop/Mobile Browsers, Smart TVs, and Game Consoles.**
 
-MIT-licensed, boring unbranded ("OpenClient") library with **zero React and zero Vue** dependencies—built on plain ES Modules, `EventTarget`/`CustomEvent`, reactive signals, and 21 standard Web Components (`sbc-*`).
+MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—built on standard ES Modules, `EventTarget`/`CustomEvent`, reactive signals, and **28 Custom Elements (`sbc-*`)**.
+
+---
+
+## Problems Solved
+
+Multi-platform streaming clients routinely duplicate UI primitives, spatial navigation, DRM/MSE recovery, ad tracking, and API adapters across separate Web, Smart TV, and Console codebases:
+
+- **Framework lock-in & TV memory overhead:** Heavy virtual-DOM frameworks inflate bundle size and heap usage on low-RAM Smart TV WebViews (Tizen, webOS, VIDAA). This library ships **28 zero-framework Web Components** with a virtualized `sbc-recycler-rail` for 10,000+ item catalogs.
+- **Vendor-coupled backend calls:** Components hardcoding a single REST API cannot run against both commercial SVOD/OTT backends and self-hosted Jellyfin servers. Every controller consumes an injected `MediaBackendContract`.
+- **Fragmented playback, ad & QoE stacks:** Unifying DASH/HLS playback, Widevine/PlayReady/FairPlay EME, VAST/SSAI ad guardrails, BIF thumbnail scrubbing, concurrent-stream leases, and unload-safe QoE beacons prevents regressions across 10 target devices.
+- **Re-implemented deployment plumbing:** Rather than duplicating base-path routing, subpath deep links, or PR preview gates, all runtime and CI/CD platform concerns delegate directly to [`build-once-spa-platform`](https://github.com/bbcawodu/Build-Once-SPA-Platform).
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+    Core["Core Primitives (EventBus, Signals, Store, I18n, NetworkMonitor, Router)"] --> Media["Media & Ad Stack (Shaka MSE/EME, VAST, SSAI, PAL, BIF, QoE Beacons, Keep-Alive)"]
+    Platform["Platform Layer (DeviceContext, InputManager, SpatialDomNavigator)"] --> Components["28 Web Components (sbc-*)"]
+    Core --> Components
+    Media --> Components
+    Backend["Injected MediaBackendContract (OTT, Jellyfin, InMemory + Retry/401 Refresh)"] --> Components
+    BOSP["build-once-spa-platform (runtime-base-path, vite, deploy-cli)"] --> Core
+```
+
+---
+
+## Prerequisites
+
+- **Node.js** `>= 22.18.0` (native TypeScript type-stripping supported for scripts and tests)
+- **npm** `>= 10`
+- **Chromium / Google Chrome** *(optional)* — automatically detected by `@build-once-spa/deploy-cli` for live Workbench headless browser smoke verification
+
+---
+
+## Getting Started
+
+```bash
+npm install
+npm run typecheck       # Strict TypeScript check (library + Workbench)
+npm run build:lib       # Emits strict ESM + .d.ts declarations into dist-lib/
+npm run build           # Builds dist-lib/ + Workbench SPA + stamps version.json
+npm run quality:check   # Enforces PR template quality contract via @build-once-spa/deploy-cli
+npm test                # Runs unit, contract, P0 production, and headless Chromium smoke tests
+npm run dev:edge        # Serves Workbench SPA via build-once-spa-platform local edge simulator
+```
 
 ---
 
 ## Backend Dependency Injection (`src/backend/`)
 
-Every component, controller, and consuming app interacts with an injected **`MediaBackendContract`** (`assertMediaBackendContract()`) rather than hardcoding a single vendor API:
+Every component, plugin, and consuming application interacts with an injected **`MediaBackendContract`** validated by `assertMediaBackendContract()`:
 
-| Adapter | Export | Parity & Capabilities |
+| Adapter | Export | Capabilities & Parity |
 | :--- | :--- | :--- |
-| **Streaming OTT / SVOD API** | `createStreamingOttBackendAdapter` | OAuth2 password + Device PIN + QR pairing + token refresh, multi-profile CRUD, home/browse/series/seasons/episodes/similar/search, watchlist/history/ratings/playlists, adaptive DASH/HLS + DRM + skip segments + ad breaks + concurrent-stream leases, live channels, offline download entitlements |
-| **Jellyfin Server REST API** | `createJellyfinBackendAdapter` | Authentic `MediaBrowser` `Authorization` headers, `/System/Info/Public`, `/Users/AuthenticateByName`, **Quick Connect**, multi-library Views, Resume & Next Up, DirectPlay vs. Transcode `/PlaybackInfo` (`DeviceProfile`), Trickplay cues, Live TV EPG + DVR Timers, **SyncPlay Watch Parties**, Remote Cast `/Sessions`, Playlists, Mark Played/Favorite, Admin `/Library/Refresh` |
-| **Zero-Network Reference DI Adapter** | `createInMemoryBackendAdapter({ flavor: 'ott' \| 'jellyfin' })` | Full contract implementation for offline Workbench testing, local previews, and deterministic unit/E2E suites |
+| **Streaming OTT / SVOD API** | `createStreamingOttBackendAdapter` | OAuth2 password + Device PIN + QR pairing + single-flight 401 token refresh, multi-profile CRUD, catalog/seasons/episodes/similar/search, watchlist/history/ratings/playlists, adaptive DASH/HLS + DRM + skip segments + ad breaks + concurrent-stream leases, live channels, offline download entitlements |
+| **Jellyfin Server REST API** | `createJellyfinBackendAdapter` | Authentic `MediaBrowser` `Authorization` headers, `/System/Info/Public`, `/Users/AuthenticateByName`, Quick Connect, multi-library Views, Resume & Next Up, DirectPlay vs. Transcode `/PlaybackInfo` (`DeviceProfile`), Trickplay cues, Live TV EPG + DVR Timers, SyncPlay Watch Parties, Remote Cast `/Sessions`, Playlists, Mark Played/Favorite, Admin `/Library/Refresh` |
+| **Zero-Network Reference Adapter** | `createInMemoryBackendAdapter({ flavor: 'ott' \| 'jellyfin' })` | Deterministic contract implementation for offline Workbench previews, unit suites, and browser smoke tests |
+
+All network adapters share `createJsonHttpClient` (`src/backend/httpClient.ts` + `src/backend/httpRetry.ts`), providing:
+- **Single-flight 401 refresh & replay** so concurrent expired-token requests trigger only one refresh call.
+- **Exponential backoff with full jitter & `Retry-After` honoring** on `408`, `429`, `500`, `502`, `503`, `504`, and transient network failures.
 
 ---
 
-## How This Repo Consumes `build-once-spa-platform` (Zero Re-Implementation)
+## Production Media, Ad & Telemetry Stack (`src/media/`)
 
-This repository **never re-implements** runtime base-path resolution, subpath deep-link rewriting, manifest stamping, S3/CloudFront deployment planning, or PR quality contracts. Every operational requirement is consumed directly from [Build-Once-SPA-Platform](https://github.com/bbcawodu/Build-Once-SPA-Platform):
+- **MSE / EME Playback:** `createShakaEngineAdapter` (Google Shaka Player unified DASH `.mpd` + HLS `.m3u8` + Widevine/PlayReady/FairPlay DRM tuned from `DeviceContext`), `createVideoElementDriver` (Smart TV MSE micro-gap recovery + live QoS metrics), and `createDrmController` (W3C EME negotiation + HDCP `output-restricted` / `expired` surfacing).
+- **Ad Standards & SSAI:** Clean-room VAST 3.0/4.x linear XML parser (`parseVastXml`), bidirectional SSAI stitched-timeline translator + mid-roll seek-lock guardrails (`createSsaiTimeline`), dependency-injected Google PAL nonce adapter (`createPalNonceAdapter`), and VAST quartile/skip-offset manager (`createAdBreakManager`).
+- **Stream Reliability & Telemetry:** Automated concurrent-stream lease keep-alive plugin (`createStreamKeepAlivePlugin` with `409` eviction & stop/unload release), Mux/OTel-style batched QoE beacon transport (`createQoeBeaconTransport` with retry + unload-safe `navigator.sendBeacon`), and online/offline connectivity monitor (`createNetworkMonitor`).
+- **Trickplay & Subtitles:** Binary `.bif` parser (`parseBif`, `buildBifBuffer`) with leak-free JPEG `Blob`/`ObjectURL` thumbnail scrubbing (`createBifThumbPreview`), plus XSS-sanitized WebVTT/SRT/ASS subtitle parser (`parseSubtitles`).
+- **Ecosystem Controllers:** `createPlaybackEngine`, `createAudioQueue`, `createSyncPlayController`, `createDownloadManager`, and `createCastController`.
 
-| Platform Requirement | Consumed Package / Workflow | Where Used |
+---
+
+## 28 Web Components (`src/components/`)
+
+| Category | Custom Elements |
+| :--- | :--- |
+| **Primitives** | `sbc-button`, `sbc-modal`, `sbc-side-nav`, `sbc-virtual-keyboard`, `sbc-notification-center`, `sbc-app-version` |
+| **Discovery & Virtualization** | `sbc-hero`, `sbc-carousel`, `sbc-recycler-rail` (DOM virtualizer for 10,000+ items), `sbc-content-details`, `sbc-search-view` |
+| **Account, Profiles & Flows** | `sbc-auth-gate` (email/PIN/QR SVG/Quick Connect), `sbc-profile-switcher`, `sbc-profile-manager` (CRUD + 4-digit Maturity PIN Gate), `sbc-paywall-plans`, `sbc-settings-panel`, `sbc-settings-router`, `sbc-error-screen`, `sbc-end-slate` (auto-play Up Next countdown + Similar titles) |
+| **Video & Live Ecosystem** | `sbc-video-player` (`<video>`, visual BIF scrub thumbnails, timed content-rating overlay, live DVR Jump-to-Live, captions, QoS HUD), `sbc-live-tv-guide` (EPG + DVR), `sbc-live-countdown` (upcoming/live/ended countdown), `sbc-syncplay-panel`, `sbc-audio-mini-player`, `sbc-downloads-panel`, `sbc-cast-picker`, `sbc-subtitle-previewer`, `sbc-admin-dashboard` |
+
+---
+
+## Supported Platforms & Browsers
+
+| Device Class | Targets (`src/platform/`) | Input Modes | Packaging / Hosting |
+| :--- | :--- | :--- | :--- |
+| **Desktop & Mobile Browsers** | `desktop-web` (Chrome, Firefox, Safari, Edge), `mobile-web` (iOS Safari, Android Chrome) | Pointer, Touch, Keyboard | Hosted HTTPS SPA (root or subpath `/previews/pr-*`) |
+| **Smart TVs** | `tizen` (Samsung), `webos` (LG), `vidaa` (Hisense), `vizio`, `sky`, `titanos` | TV Remote LRUD, Spatial DOM Focus, Media Keys | Hosted HTTPS or Packaged `file://` hash routing |
+| **Game Consoles** | `playstation`, `xbox` | W3C Gamepad API, Spatial DOM Focus | Hosted HTTPS or Console WebView |
+
+---
+
+## Strict Delegation to `build-once-spa-platform`
+
+| Platform Requirement | Consumed Package / Workflow | Integration Point |
 | :--- | :--- | :--- |
-| Runtime base-path, subpath stripping, static asset URLs & packaged `file://` TV fallback | `@build-once-spa/runtime-base-path` | `src/core/router.js`, `src/platform/deviceContext.js`, `src/components/primitives.js` |
-| Synchronous `<head>` bootstrap & `<base href>` injection for subpath deep links | `@build-once-spa/vite` | `scripts/build-workbench.mjs` |
-| `version.json` stamping, split-cache deploy plans, live HTTP + headless Chromium verification, PR quality gate | `@build-once-spa/deploy-cli` | `scripts/build-workbench.mjs`, `package.json` |
+| Runtime base-path, subpath stripping, asset URLs & packaged `file://` TV fallback | `@build-once-spa/runtime-base-path` | `src/core/router/createClientRouter.ts`, `src/platform/deviceContext.ts`, `src/components/primitives/SbcAppVersion.ts` |
+| Synchronous `<head>` bootstrap & `<base href>` injection | `@build-once-spa/vite` | `scripts/build-workbench.mjs` |
+| `version.json` stamping, split-cache deploy plans, live HTTP + Chromium smoke checks, PR quality gate | `@build-once-spa/deploy-cli` | `scripts/build-workbench.mjs`, `package.json`, `tests/components.test.mjs` |
 | Ephemeral per-PR HTTPS previews & immutable release promotion | `bbcawodu/Build-Once-SPA-Platform/.github/workflows/spa-preview-release.yml@main` | `.github/workflows/preview-release.yml` |
 
 ---
 
-## Full Client Parity Summary
+## Documentation
 
-- **Client Classes (`src/platform/`):** General Browsers (`desktop-web`, `mobile-web`), Smart TVs (`tizen`, `webos`, `vidaa`, `vizio`, `sky`, `titanos`), and Game Consoles (`playstation`, `xbox`) with unified Pointer + Touch + Keyboard + TV Remote LRUD + W3C Gamepad API input, plus real DOM `getBoundingClientRect()` spatial navigation & modal focus trapping (`createSpatialDomNavigator`).
-- **Production Media, DRM & Ad Stack (`src/media/`):**
-  - `createShakaEngineAdapter` (**Google Shaka Player** unified default MSE/EME engine for **both MPEG-DASH `.mpd` and HLS `.m3u8`** + Widevine/PlayReady/FairPlay DRM, tuned to `DeviceContext.playbackProfile`)
-  - `createVideoElementDriver` (real HTML5 `<video>`, Shaka default + pluggable `dashFactory`/`hlsFactory` overrides, Smart TV MSE buffer gap-jump recovery, live QoS telemetry)
-  - `createDrmController` (W3C EME Widevine/PlayReady/FairPlay negotiation, license exchange, HDCP `output-restricted` & `expired` error surfacing)
-  - `parseBif` / `buildBifBuffer` (real binary `.bif` trickplay parser), `parseSubtitles` (WebVTT + SRT + ASS/SSA + XSS sanitization + style CSS), `createAdBreakManager` (VAST quartile beacons + skip-offset lockouts)
-  - `createPlaybackEngine`, `createAudioQueue`, `createSyncPlayController`, `createDownloadManager`, `createCastController`
-- **Localization & QR (`src/core/`):** 7 built-in locales (`en-US`, `es-419`, `fr-FR`, `de-DE`, `pt-BR`, `ja-JP`, `ar-SA` RTL + pluralization) and deterministic zero-dependency inline QR SVG generator (`renderQrSvg`).
-- **26 Plain-JS Web Components (`src/components/`):** `sbc-button`, `sbc-modal`, `sbc-side-nav`, `sbc-virtual-keyboard`, `sbc-notification-center`, `sbc-app-version`, `sbc-hero`, `sbc-carousel`, `sbc-recycler-rail` (DOM virtualizer for 10,000+ items), `sbc-content-details`, `sbc-search-view`, `sbc-auth-gate` (email/PIN/QR SVG/Quick Connect), `sbc-profile-switcher`, `sbc-profile-manager` (CRUD + 4-digit Maturity PIN Gate), `sbc-paywall-plans` (trials + QR upgrade), `sbc-settings-panel`, `sbc-settings-router` (multi-tab locale/CC/privacy/legal/diagnostics), `sbc-error-screen`, `sbc-video-player` (`<video>` + live caption overlay + QoS HUD), `sbc-live-tv-guide` (EPG + DVR), `sbc-syncplay-panel`, `sbc-audio-mini-player`, `sbc-downloads-panel`, `sbc-cast-picker`, `sbc-subtitle-previewer`, `sbc-admin-dashboard`.
-
----
-
-## Quick Start
-
-```bash
-npm install
-npm run quality:check   # Enforces PR template contract via @build-once-spa/deploy-cli
-npm run build           # Builds the plain-JS Workbench SPA + stamps version.json
-npm test                # Runs unit, OTT/Jellyfin adapter contract, and headless Chromium smoke tests
-npm run dev:edge        # Serves the Workbench SPA via build-once-spa-platform local edge simulator
-```
+- [Architecture Guide](docs/architecture.md) — layered architecture, reactive store, EventBus plugins, DI adapters, and playback/ad/QoE pipelines
+- [Directory Structure](docs/directory-structure.md) — annotated map of `src/`, `workbench/`, `scripts/`, and `tests/`
+- [Testing & CI Guide](docs/testing-and-ci.md) — unit/contract suites, headless Chromium smoke checks, and RFC-001 quality gates
+- [Localization Guide](docs/localization.md) — built-in locales, pluralization, RTL `ar-SA` support, and adding translations
+- [Contributing Guidelines](CONTRIBUTING.md) — TypeScript strictness, RFC-001 modularity rules, and PR requirements
+- [Security Policy](SECURITY.md) — vulnerability reporting, PoC standards, and security boundaries
+- [Code of Conduct](CODE_OF_CONDUCT.md) — community participation standards

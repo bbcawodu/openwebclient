@@ -1,9 +1,15 @@
 import type { SkipSegment } from '../../backend/types.ts';
 import type { SubtitleStyleOptions } from '../../media/types.ts';
 
+export interface ContentRatingAdvisory {
+  rating?: string;
+  descriptors?: readonly string[];
+  visibleSec?: number;
+}
+
 export interface PlayerViewState {
   status: string;
-  item?: { id?: string; title?: string; [key: string]: unknown } | null;
+  item?: { id?: string; title?: string; rating?: string; [key: string]: unknown } | null;
   positionSec: number;
   durationSec: number;
   playbackRate: number;
@@ -14,9 +20,11 @@ export interface PlayerViewState {
   subtitleTracks: string[];
   subtitleStyle: SubtitleStyleOptions;
   isLive: boolean;
+  liveEdgeSec?: number | null;
+  contentRating?: ContentRatingAdvisory | null;
   activeSkipSegment: SkipSegment | null;
   activeAdBreak: { remainingSec?: number; [key: string]: unknown } | null;
-  upNextItem: { title?: string; [key: string]: unknown } | null;
+  upNextItem: { id?: string; title?: string; [key: string]: unknown } | null;
   upNextCountdownSec: number;
 }
 
@@ -37,6 +45,8 @@ export const DEFAULT_PLAYER_STATE: PlayerViewState = Object.freeze({
     edgeStyle: 'drop-shadow',
   },
   isLive: false,
+  liveEdgeSec: null,
+  contentRating: null,
   activeSkipSegment: null,
   activeAdBreak: null,
   upNextItem: null,

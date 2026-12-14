@@ -14,11 +14,13 @@ import {
   SbcAudioMiniPlayer,
   SbcCastPicker,
   SbcDownloadsPanel,
+  SbcLiveCountdown,
   SbcLiveTvGuide,
   SbcSubtitlePreviewer,
   SbcSyncPlayPanel,
 } from './ecosystem/index.ts';
 import {
+  SbcEndSlate,
   SbcErrorScreen,
   SbcPaywallPlans,
   SbcProfileManager,
@@ -53,8 +55,10 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-paywall-plans': SbcPaywallPlans,
   'sbc-settings-panel': SbcSettingsPanel,
   'sbc-settings-router': SbcSettingsRouter,
+  'sbc-end-slate': SbcEndSlate,
   'sbc-error-screen': SbcErrorScreen,
   'sbc-video-player': SbcVideoPlayer,
+  'sbc-live-countdown': SbcLiveCountdown,
   'sbc-live-tv-guide': SbcLiveTvGuide,
   'sbc-syncplay-panel': SbcSyncPlayPanel,
   'sbc-audio-mini-player': SbcAudioMiniPlayer,
@@ -96,8 +100,10 @@ export {
   SbcCastPicker,
   SbcContentDetails,
   SbcDownloadsPanel,
+  SbcEndSlate,
   SbcErrorScreen,
   SbcHero,
+  SbcLiveCountdown,
   SbcLiveTvGuide,
   SbcModal,
   SbcNotificationCenter,
@@ -122,6 +128,8 @@ export type {
   HeroItemLike,
   SearchResultItem,
 } from './discovery/index.ts';
-export type { ErrorScreenInfo, SubscriptionPlan } from './flows/index.ts';
+export type { EndSlateConfig, EndSlateItem, ErrorScreenInfo, SubscriptionPlan } from './flows/index.ts';
 export type { NotificationItem, SideNavItem } from './primitives/index.ts';
-export type { CastPickerState, LiveChannelLike, LiveProgramLike, LiveTimerLike, SyncPlayPanelState } from './ecosystem/index.ts';
+export type { CastPickerState, LiveChannelLike, LiveEventInfo, LiveProgramLike, LiveTimerLike, SyncPlayPanelState } from './ecosystem/index.ts';
+export { computeLiveEventStatus } from './ecosystem/index.ts';
+export { createBifThumbPreview } from './video-player/index.ts';

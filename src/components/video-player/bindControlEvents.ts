@@ -1,6 +1,7 @@
 import type { ParsedBif } from '../../media/bifParser.ts';
 import type { QosMetrics, SubtitleCue } from '../../media/types.ts';
 import { emitComponentEvent } from '../domUtils.ts';
+import type { BifThumbPreviewController } from './bifThumbPreview.ts';
 import type { PlayerViewState } from './constants.ts';
 import type { PlayerDriverLike } from './playerViewSync.ts';
 import { formatTimecode, type PlayerElements } from './template.ts';
@@ -11,6 +12,7 @@ export interface VideoPlayerHostLike extends EventTarget {
   _state: PlayerViewState;
   _cues: SubtitleCue[];
   _bif: ParsedBif | null;
+  _bifPreview: BifThumbPreviewController;
   _qos: QosMetrics | null;
   _errorMessage: string;
   ensureDom(): void;
@@ -41,6 +43,12 @@ export function bindControlEvents({
         video.currentTime = Math.max(0, (video.currentTime || host._state.positionSec) - 10);
       } else if (cmd === 'seek-forward') {
         video.currentTime = (video.currentTime || host._state.positionSec) + 10;
+      } else if (cmd === 'jump-live') {
+        const liveEdge = host._state.liveEdgeSec ?? (Number.isFinite(video.duration) ? video.duration : host._state.durationSec);
+        video.currentTime = Math.max(0, liveEdge || 0);
+        host._state = { ...host._state, positionSec: video.currentTime };
+        host.updateStatusAndButtons();
+        host.updateTimeline();
       }
       emitComponentEvent(host, 'sbc-player-action', { command: cmd });
     });
@@ -55,8 +63,19 @@ export function bindControlEvents({
     host.updateCaption();
     const frame = host._bif?.getFrameAt(targetSec);
     if (frame) {
+      const thumbUrl = host._bifPreview.getFrameUrl(frame);
       els.scrubPreview.style.display = 'block';
-      els.scrubPreview.textContent = `Trickplay Frame #${frame.index} @ ${formatTimecode(frame.timestampSec)} (${frame.length}B)`;
+      if (els.scrubThumb) {
+        if (thumbUrl) {
+          els.scrubThumb.src = thumbUrl;
+          els.scrubThumb.style.display = 'block';
+        } else {
+          els.scrubThumb.style.display = 'none';
+        }
+      }
+      const text = `Trickplay Frame #${frame.index} @ ${formatTimecode(frame.timestampSec)} (${frame.length}B)`;
+      if (els.scrubLabel) els.scrubLabel.textContent = text;
+      else els.scrubPreview.textContent = text;
     }
     emitComponentEvent(host, 'sbc-player-action', { command: 'seek', positionSec: targetSec });
   });

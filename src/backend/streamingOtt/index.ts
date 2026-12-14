@@ -44,7 +44,18 @@ export function createStreamingOttBackendAdapter({
         : {}),
       ...(state.activeProfileId ? { 'x-profile-id': state.activeProfileId } : {}),
     }),
+    onUnauthorized: async () => {
+      if (!state.refreshToken) return false;
+      try {
+        await authAndProfiles.auth.refreshSession();
+        return Boolean(state.accessToken);
+      } catch {
+        return false;
+      }
+    },
   });
+
+  const authAndProfiles = createStreamingOttAuthAndProfiles({ request, state });
 
   const adapter = {
     id: 'streaming-ott',
@@ -71,7 +82,7 @@ export function createStreamingOttBackendAdapter({
       reviewsAndRatings: true,
       serverAdmin: false,
     }),
-    ...createStreamingOttAuthAndProfiles({ request, state }),
+    ...authAndProfiles,
     ...createStreamingOttCatalogAndUserData({ request }),
     ...createStreamingOttPlaybackAndEcosystem({ request, deviceContext }),
   };

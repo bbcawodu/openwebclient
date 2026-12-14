@@ -5,12 +5,16 @@ export interface PlayerElements {
   title: HTMLElement;
   pill: HTMLElement;
   video: HTMLVideoElement;
+  ratingOverlay: HTMLElement | null;
   caption: HTMLElement;
   scrubPreview: HTMLElement;
+  scrubThumb: HTMLImageElement | null;
+  scrubLabel: HTMLElement | null;
   timeCurrent: HTMLElement;
   scrubber: HTMLInputElement;
   timeDuration: HTMLElement;
   btnPlay: HTMLButtonElement;
+  btnJumpLive: HTMLButtonElement | null;
   btnMute: HTMLButtonElement;
   volSlider: HTMLInputElement;
   selRate: HTMLSelectElement;
@@ -45,8 +49,12 @@ export function renderPlayerMarkup(): string {
       </div>
       <div class="viewport">
         <video id="video" playsinline></video>
+        <div id="rating-overlay" class="rating-bug" role="status"></div>
         <div id="caption" class="caption-overlay"></div>
-        <div id="scrub-preview" class="scrub-preview"></div>
+        <div id="scrub-preview" class="scrub-preview">
+          <img id="scrub-thumb" alt="Seek preview thumbnail" />
+          <span id="scrub-label"></span>
+        </div>
       </div>
       <div class="scrubber-row">
         <span id="time-current">00:00</span>
@@ -55,6 +63,7 @@ export function renderPlayerMarkup(): string {
       </div>
       <div class="controls">
         <button id="btn-play" type="button" class="primary" data-cmd="toggle-play">Play</button>
+        <button id="btn-jump-live" type="button" data-cmd="jump-live" style="display:none;">Jump to Live</button>
         <button type="button" data-cmd="seek-back">-10s</button>
         <button type="button" data-cmd="seek-forward">+10s</button>
         <span class="vol-wrap">
@@ -93,12 +102,16 @@ export function queryPlayerElements(root: ShadowRoot): PlayerElements {
     title: root.querySelector('#title') as HTMLElement,
     pill: root.querySelector('#status-pill') as HTMLElement,
     video: root.querySelector('#video') as HTMLVideoElement,
+    ratingOverlay: root.querySelector('#rating-overlay') as HTMLElement | null,
     caption: root.querySelector('#caption') as HTMLElement,
     scrubPreview: root.querySelector('#scrub-preview') as HTMLElement,
+    scrubThumb: root.querySelector('#scrub-thumb') as HTMLImageElement | null,
+    scrubLabel: root.querySelector('#scrub-label') as HTMLElement | null,
     timeCurrent: root.querySelector('#time-current') as HTMLElement,
     scrubber: root.querySelector('#scrubber') as HTMLInputElement,
     timeDuration: root.querySelector('#time-duration') as HTMLElement,
     btnPlay: root.querySelector('#btn-play') as HTMLButtonElement,
+    btnJumpLive: root.querySelector('#btn-jump-live') as HTMLButtonElement | null,
     btnMute: root.querySelector('#btn-mute') as HTMLButtonElement,
     volSlider: root.querySelector('#vol-slider') as HTMLInputElement,
     selRate: root.querySelector('#sel-rate') as HTMLSelectElement,

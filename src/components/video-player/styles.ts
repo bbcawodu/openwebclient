@@ -20,12 +20,19 @@ export const PLAYER_STYLES = `
     max-width: 88%; padding: 0.25rem 0.65rem; border-radius: 4px;
     text-align: center; pointer-events: none; white-space: pre-line; display: none;
   }
+  .rating-bug {
+    position: absolute; top: 14px; left: 14px;
+    background: rgba(2, 6, 23, 0.85); border-left: 3px solid #38bdf8;
+    color: #f8fafc; padding: 0.35rem 0.65rem; border-radius: 4px;
+    font: 700 0.8rem/1.3 system-ui, sans-serif; display: none; pointer-events: none;
+  }
   .scrub-preview {
     position: absolute; bottom: 52px; right: 12px;
-    background: rgba(15, 23, 42, 0.92); border: 1px solid #38bdf8;
-    color: #e2e8f0; padding: 0.25rem 0.55rem; border-radius: 5px;
-    font: 600 0.74rem ui-monospace, monospace; display: none;
+    background: rgba(15, 23, 42, 0.94); border: 1px solid #38bdf8;
+    color: #e2e8f0; padding: 0.3rem; border-radius: 6px;
+    font: 600 0.74rem ui-monospace, monospace; display: none; text-align: center;
   }
+  .scrub-preview img { display: none; width: 160px; height: 90px; object-fit: cover; border-radius: 4px; margin-bottom: 0.25rem; }
   .scrubber-row {
     display: grid; grid-template-columns: auto 1fr auto; gap: 0.65rem;
     align-items: center; margin-bottom: 0.65rem; font: 600 0.78rem ui-monospace, monospace;

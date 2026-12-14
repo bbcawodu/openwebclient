@@ -47,9 +47,15 @@ export function bindVideoEvents({
   function onEnded(): void {
     host._state = { ...host._state, status: 'ended' };
     host.updateStatusAndButtons();
+    if (host._state.isLive) {
+      emitComponentEvent(host, 'sbc-live-ended', {
+        itemId: host._state.item?.id ?? null,
+      });
+    }
     emitComponentEvent(host, 'sbc-player-ended', {
       positionSec: host._state.positionSec,
       durationSec: host._state.durationSec,
+      isLive: host._state.isLive,
     });
   }
 

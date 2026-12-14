@@ -79,15 +79,31 @@ export function syncCaption(
 
 export function syncStatusAndButtons(els: PlayerElements, state: PlayerViewState): void {
   els.title.textContent = state.item?.title || 'Media Player';
+  const liveEdge = state.liveEdgeSec ?? (state.durationSec > 0 ? state.durationSec : null);
+  const behindLiveSec = state.isLive && liveEdge !== null ? Math.max(0, liveEdge - (state.positionSec || 0)) : 0;
   els.pill.textContent = state.isLive
-    ? 'LIVE'
+    ? behindLiveSec > 5 ? `LIVE (-${formatTimecode(behindLiveSec)})` : 'LIVE'
     : `${String(state.status || 'idle').toUpperCase()} · ${state.playMethod || 'DirectStream'}`;
   els.pill.className = state.isLive ? 'pill live' : 'pill';
   els.btnPlay.textContent = state.status === 'playing' ? 'Pause' : 'Play';
+  if (els.btnJumpLive) {
+    els.btnJumpLive.style.display = state.isLive && behindLiveSec > 5 ? 'inline-block' : 'none';
+    els.btnJumpLive.textContent = `Jump to Live (-${formatTimecode(behindLiveSec)})`;
+  }
   els.selRate.value = String(state.playbackRate || 1);
   els.btnSkip.style.display = state.activeSkipSegment ? 'inline-block' : 'none';
   if (state.activeSkipSegment) {
     els.btnSkip.textContent = `Skip ${state.activeSkipSegment.label || 'Segment'}`;
+  }
+  if (els.ratingOverlay) {
+    const ratingCode = state.contentRating?.rating || state.item?.rating || '';
+    const visibleSec = state.contentRating?.visibleSec ?? 8;
+    const showRating = Boolean(ratingCode && ratingCode !== 'NR' && state.status === 'playing' && (state.positionSec || 0) <= visibleSec);
+    els.ratingOverlay.style.display = showRating ? 'block' : 'none';
+    if (showRating) {
+      const desc = state.contentRating?.descriptors?.length ? ` · ${state.contentRating.descriptors.join(', ')}` : '';
+      els.ratingOverlay.textContent = `Rated ${ratingCode}${desc}`;
+    }
   }
 }
 
@@ -98,46 +114,20 @@ export function syncTrackSelectors(els: PlayerElements, state: PlayerViewState):
   syncSelectOptions(els.selSub, subList, state.subtitleTrack || 'off', 'CC');
 }
 
-export function syncBanners(
-  els: PlayerElements,
-  state: PlayerViewState,
-  errorMessage: string,
-): void {
+export function syncBanners(els: PlayerElements, state: PlayerViewState, errorMessage: string): void {
   els.adBanner.style.display = state.activeAdBreak ? 'flex' : 'none';
-  if (state.activeAdBreak) {
-    els.adBanner.textContent = `Ad Break (${state.activeAdBreak.remainingSec || 15}s) — Seek locked`;
-  }
-
+  if (state.activeAdBreak) els.adBanner.textContent = `Ad Break (${state.activeAdBreak.remainingSec || 15}s) — Seek locked`;
   const showUpNext = Boolean(state.upNextItem && state.upNextCountdownSec > 0);
   els.upNextBanner.style.display = showUpNext ? 'flex' : 'none';
-  if (showUpNext && state.upNextItem) {
-    els.upNextText.textContent = `Up Next: ${state.upNextItem.title ?? ''} in ${state.upNextCountdownSec}s`;
-  }
-
+  if (showUpNext && state.upNextItem) els.upNextText.textContent = `Up Next: ${state.upNextItem.title ?? ''} in ${state.upNextCountdownSec}s`;
   els.errBanner.style.display = errorMessage ? 'flex' : 'none';
-  if (errorMessage) {
-    els.errBanner.textContent = `Playback Error: ${errorMessage}`;
-  }
+  if (errorMessage) els.errBanner.textContent = `Playback Error: ${errorMessage}`;
 }
 
-export function syncQos(
-  els: PlayerElements,
-  state: PlayerViewState,
-  qos: QosMetrics | null,
-  driver: PlayerDriverLike | null,
-  showQos: boolean,
-): void {
+export function syncQos(els: PlayerElements, state: PlayerViewState, qos: QosMetrics | null, driver: PlayerDriverLike | null, showQos: boolean): void {
   const q = qos || driver?.getQos?.();
-  if (!showQos || !q) {
-    els.qosBar.textContent = '';
-    return;
-  }
-  const stats = driver?.getActiveAdapter?.()?.getStats?.() as
-    | { estimatedBandwidth?: number }
-    | null
-    | undefined;
-  const bw = stats?.estimatedBandwidth
-    ? ` · estBw=${Math.round(stats.estimatedBandwidth / 1000)}kbps`
-    : '';
+  if (!showQos || !q) { els.qosBar.textContent = ''; return; }
+  const stats = driver?.getActiveAdapter?.()?.getStats?.() as { estimatedBandwidth?: number } | null | undefined;
+  const bw = stats?.estimatedBandwidth ? ` · estBw=${Math.round(stats.estimatedBandwidth / 1000)}kbps` : '';
   els.qosBar.textContent = `QoS: engine=${q.activeEngine} · playMethod=${state.playMethod || 'DirectStream'} · rebuffers=${q.rebufferCount} · gapJumps=${q.gapJumpCount}${bw}`;
 }

@@ -25,6 +25,20 @@ export {
   resolveShakaModule,
 } from './shaka/index.ts';
 export { createAdBreakManager } from './adBreakManager.ts';
+export {
+  createPalNonceAdapter,
+  createSsaiTimeline,
+  parseVastTimecodeSec,
+  parseVastXml,
+  type ParsedVastResponse,
+  type PalNonceManagerLike,
+  type PalRequestParams,
+  type PalSdkLike,
+  type SsaiAdRange,
+  type SsaiTimeline,
+  type VastMediaFile,
+  type VastParsedAd,
+} from './ads/index.ts';
 export { markCorruptVideos } from './utils/index.ts';
 export {
   createEpisodeSelectors,
@@ -33,8 +47,12 @@ export {
 export {
   createPlayerAnalyticsPlugin,
   createPlayerQoSPlugin,
+  createQoeBeaconTransport,
   createSkipCuesPlugin,
+  createStreamKeepAlivePlugin,
   createWatchHistoryPlugin,
+  type QoeBeaconTransport,
+  type StreamKeepAlivePlugin,
 } from './plugins/index.ts';
 export {
   episodeSlugRequiredStateValidate,

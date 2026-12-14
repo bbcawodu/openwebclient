@@ -17,3 +17,15 @@ export {
   type SkipCuesPlugin,
   type SkipCuesPluginConfig,
 } from './createSkipCuesPlugin.ts';
+export {
+  createStreamKeepAlivePlugin,
+  type StreamKeepAlivePlugin,
+  type StreamKeepAlivePluginConfig,
+  type StreamLeaseResult,
+} from './createStreamKeepAlivePlugin.ts';
+export {
+  createQoeBeaconTransport,
+  type CreateQoeBeaconTransportOptions,
+  type QoeBeaconRecord,
+  type QoeBeaconTransport,
+} from './createQoeBeaconTransport.ts';
