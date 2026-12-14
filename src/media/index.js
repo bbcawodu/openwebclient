@@ -1,4 +1,7 @@
-export { createPlaybackEngine, createTrickplayIndex } from './playbackEngine.js';
+export {
+  createPlaybackEngine,
+  createTrickplayIndex,
+} from './playback/index.js';
 export { createAudioQueue } from './audioQueue.js';
 export { createSyncPlayController } from './syncPlayController.js';
 export { createDownloadManager } from './downloadManager.js';
@@ -10,22 +13,22 @@ export {
   getActiveCues,
   parseSubtitles,
 } from './subtitleParser.js';
-export { DRM_KEY_SYSTEMS, createDrmController } from './drmController.js';
+export { DRM_KEY_SYSTEMS, createDrmController } from './drm/index.js';
 export {
   createVideoElementDriver,
   findBufferedGapJumpTarget,
-} from './videoElementDriver.js';
+} from './driver/index.js';
 export {
   buildShakaConfig,
   createShakaEngineAdapter,
   resolveShakaModule,
-} from './shakaEngineAdapter.js';
+} from './shaka/index.js';
 export { createAdBreakManager } from './adBreakManager.js';
-export { markCorruptVideos } from './utils/markCorruptVideos.js';
+export { markCorruptVideos } from './utils/index.js';
 export {
   createEpisodeSelectors,
   episodeSelectors,
-} from './selectors/createEpisodeSelectors.js';
+} from './selectors/index.js';
 export {
   createPlayerAnalyticsPlugin,
   createPlayerQoSPlugin,
@@ -36,4 +39,4 @@ export {
   episodeSlugRequiredStateValidate,
   episodeVideosRequiredStateValidate,
   setCatalogWatchers,
-} from './watchers/catalogWatchers.js';
+} from './watchers/index.js';

@@ -1,23 +1,14 @@
 import {
-  SbcAppVersion,
-  SbcButton,
-  SbcModal,
-  SbcNotificationCenter,
-  SbcSideNav,
-  SbcVirtualKeyboard,
-} from './primitives.js';
+  SbcAuthGate,
+  SbcProfileSwitcher,
+  SbcSettingsPanel,
+} from './account/index.js';
 import {
   SbcCarousel,
   SbcContentDetails,
   SbcHero,
   SbcSearchView,
-} from './discovery.js';
-import {
-  SbcAuthGate,
-  SbcProfileSwitcher,
-  SbcSettingsPanel,
-} from './account.js';
-import { SbcVideoPlayer, formatTimecode } from './player.js';
+} from './discovery/index.js';
 import {
   SbcAdminDashboard,
   SbcAudioMiniPlayer,
@@ -26,14 +17,23 @@ import {
   SbcLiveTvGuide,
   SbcSubtitlePreviewer,
   SbcSyncPlayPanel,
-} from './ecosystem.js';
-import { SbcRecyclerRail, computeVirtualWindow } from './recycler.js';
+} from './ecosystem/index.js';
 import {
   SbcErrorScreen,
   SbcPaywallPlans,
   SbcProfileManager,
   SbcSettingsRouter,
-} from './flows.js';
+} from './flows/index.js';
+import {
+  SbcAppVersion,
+  SbcButton,
+  SbcModal,
+  SbcNotificationCenter,
+  SbcSideNav,
+  SbcVirtualKeyboard,
+} from './primitives/index.js';
+import { SbcRecyclerRail, computeVirtualWindow } from './recycler/index.js';
+import { SbcVideoPlayer, formatTimecode } from './video-player/index.js';
 
 export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-button': SbcButton,
@@ -64,7 +64,9 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-admin-dashboard': SbcAdminDashboard,
 });
 
-export function registerAllComponents(registry = typeof customElements !== 'undefined' ? customElements : null) {
+export function registerAllComponents(
+  registry = typeof customElements !== 'undefined' ? customElements : null,
+) {
   const registered = [];
   if (!registry || typeof registry.define !== 'function') {
     return registered;

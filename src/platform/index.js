@@ -49,5 +49,5 @@ export {
 export {
   INPUT_ACTIONS,
   createInputManager,
-} from './inputManager.js';
+} from './input/index.js';
 export * from './spatialDomNavigator.js';

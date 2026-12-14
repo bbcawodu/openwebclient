@@ -1,10 +1,8 @@
-import { parseBif } from '../../media/bifParser.js';
-import { parseSubtitles } from '../../media/subtitleParser.js';
-import { createVideoElementDriver } from '../../media/videoElementDriver.js';
 import { BaseElement, ensureShadowRoot } from '../domUtils.js';
 import { bindControlEvents } from './bindControlEvents.js';
 import { bindVideoEvents } from './bindVideoEvents.js';
 import { DEFAULT_PLAYER_STATE } from './constants.js';
+import { loadPlayerMedia } from './loadMediaController.js';
 import {
   syncBanners,
   syncCaption,
@@ -15,11 +13,6 @@ import {
 } from './playerViewSync.js';
 import { queryPlayerElements, renderPlayerMarkup } from './template.js';
 
-/**
- * Thin `<sbc-video-player>` Web Component shell (RFC-001 §5.1–§5.2).
- * Delegates DOM markup (`template.js`), event wiring (`bindVideoEvents.js`,
- * `bindControlEvents.js`), and view updates (`playerViewSync.js`) cleanly.
- */
 export class SbcVideoPlayer extends BaseElement {
   constructor() {
     super();
@@ -76,65 +69,8 @@ export class SbcVideoPlayer extends BaseElement {
     return this._els?.video || null;
   }
 
-  async loadMedia({
-    streamUrl,
-    format = 'direct',
-    drm = null,
-    deviceContext = null,
-    eventBus = null,
-    shakaModule = null,
-    subtitlesText = null,
-    subtitlesUrl = null,
-    bifBuffer = null,
-    autoplay = false,
-  } = {}) {
-    this.ensureDom();
-    if (!this._els?.video || !streamUrl) return null;
-
-    this._errorMessage = '';
-    if (subtitlesText) {
-      this._cues = parseSubtitles(subtitlesText);
-    } else if (subtitlesUrl && typeof fetch === 'function') {
-      const res = await fetch(subtitlesUrl).catch(() => null);
-      this._cues = res?.ok ? parseSubtitles(await res.text()) : [];
-    }
-
-    if (bifBuffer) {
-      try {
-        this._bif = parseBif(bifBuffer);
-      } catch {
-        this._bif = null;
-      }
-    }
-
-    if (!this._driver) {
-      this._driver = createVideoElementDriver({
-        videoElement: this._els.video,
-        deviceContext,
-        eventBus,
-        shakaModule,
-      });
-    }
-
-    try {
-      const result = await this._driver.loadStream({
-        streamUrl,
-        format,
-        drm,
-        autoplay,
-      });
-      this._qos = this._driver.getQos();
-      const shakaLangs = result.adapter?.getAudioLanguages?.();
-      if (Array.isArray(shakaLangs) && shakaLangs.length > 0) {
-        this._state = { ...this._state, audioTracks: shakaLangs };
-      }
-      this.updateView();
-      return result;
-    } catch (err) {
-      this._errorMessage = err instanceof Error ? err.message : String(err);
-      this.updateView();
-      return null;
-    }
+  loadMedia(options) {
+    return loadPlayerMedia(this, options);
   }
 
   ensureDom() {

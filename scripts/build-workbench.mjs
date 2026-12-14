@@ -36,6 +36,10 @@ async function main() {
 
   // Copy workbench app + shared plain-JS library + @build-once-spa/runtime-base-path dist
   await fs.copyFile(path.join(ROOT, 'workbench', 'app.js'), path.join(DIST, 'app.js'));
+  await fs.copyFile(
+    path.join(ROOT, 'workbench', 'sampleItems.js'),
+    path.join(DIST, 'sampleItems.js'),
+  );
   await copyDir(path.join(ROOT, 'src'), path.join(DIST, 'src'));
 
   const runtimeDist = path.join(
