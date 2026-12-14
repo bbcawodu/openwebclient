@@ -1,0 +1,22 @@
+export const DEFAULT_PLAYER_STATE = Object.freeze({
+  status: 'idle',
+  item: { title: 'No Media Loaded' },
+  positionSec: 0,
+  durationSec: 0,
+  playbackRate: 1,
+  playMethod: 'DirectStream',
+  audioTrack: 'en-US',
+  audioTracks: ['en-US'],
+  subtitleTrack: 'off',
+  subtitleTracks: ['off', 'en-US'],
+  subtitleStyle: {
+    fontSize: 'medium',
+    backgroundOpacity: 0.75,
+    edgeStyle: 'drop-shadow',
+  },
+  isLive: false,
+  activeSkipSegment: null,
+  activeAdBreak: null,
+  upNextItem: null,
+  upNextCountdownSec: 0,
+});
