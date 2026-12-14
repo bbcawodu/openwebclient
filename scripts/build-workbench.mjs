@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { stampVersionManifest } from '@build-once-spa/deploy-cli';
+import { createViteRuntimeBootstrapScript } from '@build-once-spa/vite';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const DIST = path.join(ROOT, 'dist');
+
+async function copyDir(src, dest) {
+  await fs.mkdir(dest, { recursive: true });
+  const entries = await fs.readdir(src, { withFileTypes: true });
+  for (const entry of entries) {
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      await copyDir(srcPath, destPath);
+    } else {
+      await fs.copyFile(srcPath, destPath);
+    }
+  }
+}
+
+async function main() {
+  await fs.rm(DIST, { recursive: true, force: true });
+  await fs.mkdir(DIST, { recursive: true });
+
+  // Inject @build-once-spa/vite synchronous runtime base-path bootstrap into index.html
+  const rawHtml = await fs.readFile(path.join(ROOT, 'workbench', 'index.html'), 'utf8');
+  const bootstrapScript = `<script>${createViteRuntimeBootstrapScript()}</script>`;
+  const html = rawHtml.replace('<!-- __BUILD_ONCE_BOOTSTRAP__ -->', bootstrapScript);
+  await fs.writeFile(path.join(DIST, 'index.html'), html, 'utf8');
+
+  // Copy workbench app + shared plain-JS library + @build-once-spa/runtime-base-path dist
+  await fs.copyFile(path.join(ROOT, 'workbench', 'app.js'), path.join(DIST, 'app.js'));
+  await copyDir(path.join(ROOT, 'src'), path.join(DIST, 'src'));
+
+  const runtimeDist = path.join(
+    ROOT,
+    'node_modules',
+    '@build-once-spa',
+    'runtime-base-path',
+    'dist',
+  );
+  await copyDir(runtimeDist, path.join(DIST, 'vendor', 'runtime-base-path'));
+
+  // Stamp version.json via @build-once-spa/deploy-cli (never re-implemented locally)
+  const commitSha = process.env.GITHUB_SHA || '1111aaaa2222bbbb';
+  const ref = process.env.GITHUB_REF_NAME || 'main';
+  await stampVersionManifest(DIST, {
+    commitSha,
+    ref,
+    appName: 'shared-browser-client-workbench',
+  });
+
+  console.log('Built shared-browser-client-components workbench into', DIST);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -1,0 +1,45 @@
+{
+  "name": "shared-browser-client-components",
+  "version": "0.1.0",
+  "description": "Framework-agnostic, plain-JavaScript event-based/reactive UI components, spatial/pointer/gamepad input, DeviceContext contracts, and media playback primitives for Smart TVs, desktop/mobile browsers, and game consoles.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./core": "./src/core/index.js",
+    "./platform": "./src/platform/index.js",
+    "./media": "./src/media/index.js",
+    "./components": "./src/components/index.js"
+  },
+  "files": [
+    "src",
+    "workbench"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-workbench.mjs",
+    "quality:check": "npx build-once-spa check-quality --root .",
+    "deploy:plan": "npx build-once-spa plan --mode preview --dist dist --bucket example-workbench-bucket --pr 1 --site-url https://workbench.example.com",
+    "dev:edge": "node ../build-once-spa-platform/tools/local-edge-server/server.mjs --dist dist",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@build-once-spa/deploy-cli": "file:../build-once-spa-platform/packages/deploy-cli",
+    "@build-once-spa/runtime-base-path": "file:../build-once-spa-platform/packages/runtime-base-path",
+    "@build-once-spa/vite": "file:../build-once-spa-platform/packages/vite-adapter"
+  },
+  "keywords": [
+    "web-components",
+    "vanilla-js",
+    "reactive",
+    "event-driven",
+    "smart-tv",
+    "game-console",
+    "spatial-navigation",
+    "media-player",
+    "build-once-spa"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Shared Browser Client Components — Workbench</title>
+    <!-- __BUILD_ONCE_BOOTSTRAP__ -->
+    <script type="importmap">
+      {
+        "imports": {
+          "@build-once-spa/runtime-base-path": "./vendor/runtime-base-path/index.js"
+        }
+      }
+    </script>
+    <style>
+      body {
+        margin: 0;
+        background: #020617;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: 190px 1fr;
+        min-height: 100vh;
+      }
+      main {
+        padding: 1.25rem 1.5rem;
+        display: grid;
+        gap: 1.15rem;
+        align-content: start;
+      }
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #1e293b;
+      }
+      select {
+        background: #0f172a;
+        color: #f8fafc;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        padding: 0.4rem 0.65rem;
+      }
+      pre {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 8px;
+        padding: 0.85rem;
+        color: #7dd3fc;
+        font-size: 0.82rem;
+        overflow-x: auto;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <sbc-side-nav id="nav"></sbc-side-nav>
+      <main>
+        <div class="toolbar">
+          <div>
+            <strong>OpenClient Component Workbench</strong>
+            <div><sbc-app-version></sbc-app-version></div>
+          </div>
+          <label>
+            Simulate Target:
+            <select id="target-select">
+              <option value="desktop-web">Desktop Browser</option>
+              <option value="mobile-web">Mobile Browser</option>
+              <option value="tizen">Smart TV (Tizen)</option>
+              <option value="webos">Smart TV (webOS)</option>
+              <option value="playstation">Game Console (PlayStation)</option>
+              <option value="xbox">Game Console (Xbox)</option>
+            </select>
+          </label>
+        </div>
+
+        <sbc-notification-center id="notifications"></sbc-notification-center>
+        <sbc-hero id="hero"></sbc-hero>
+        <sbc-carousel id="carousel" title="Reference Catalog Rail"></sbc-carousel>
+        <sbc-video-player id="player"></sbc-video-player>
+        <sbc-profile-switcher id="profiles"></sbc-profile-switcher>
+        <sbc-settings-panel id="settings"></sbc-settings-panel>
+        <pre id="diagnostics">Booting workbench...</pre>
+      </main>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
