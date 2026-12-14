@@ -14,11 +14,12 @@ shared-browser-client-components/
 │   └── build-workbench.mjs         # Builds Workbench SPA via @build-once-spa/vite + version.json
 ├── src/
 │   ├── index.ts                    # Public package barrel (re-exports all 5 domains)
-│   ├── core/                       # EventBus, reactive signals/store, i18n, locales, networkMonitor,
+│   ├── core/                       # EventBus, reactive signals/store, i18n, complianceGate, networkMonitor,
 │   │   ├── errorManager/           #   error classification & recovery mapping
-│   │   ├── router/                 #   ClientRouter delegating to @build-once-spa/runtime-base-path
+│   │   ├── router/                 #   ClientRouter, deepLinkCoordinator, pageStateSaver
 │   │   └── store/                  #   ReactiveStore, defaultState, slice updates, selectors
-│   ├── platform/                   # DeviceContext, input & spatial navigation (isolated from components)
+│   ├── platform/                   # DeviceContext, input, spatial nav & OEM IAP billing (isolated)
+│   │   ├── billing/                #   DI OEM IAP checkout (Tizen/webOS/PS/Xbox/QR) & trial eligibility
 │   │   ├── constants/              #   TV remote & console keycode maps
 │   │   ├── input/                  #   Unified Pointer/Touch/LRUD/Gamepad InputManager
 │   │   ├── selectors/              #   Memoized platform state selectors
@@ -41,12 +42,12 @@ shared-browser-client-components/
 │   │   ├── shaka/                  #   Google Shaka Player DASH/HLS/DRM adapter
 │   │   ├── utils/                  #   Media helpers
 │   │   └── watchers/               #   Playback watchers
-│   └── components/                 # 28 framework-agnostic Custom Elements (sbc-*)
+│   └── components/                 # 31 framework-agnostic Custom Elements (sbc-*) + registry.ts
 │       ├── primitives/             #   sbc-button, sbc-modal, sbc-side-nav, keyboard, notifications, version
 │       ├── discovery/              #   sbc-hero, sbc-carousel, sbc-content-details, sbc-search-view
 │       ├── recycler/               #   sbc-recycler-rail (virtualized DOM window)
-│       ├── account/                #   auth-gate, profile-switcher, profile-manager, paywall, settings
-│       ├── flows/                  #   sbc-error-screen, sbc-end-slate
+│       ├── account/                #   auth-gate, profile-switcher, profile-customization, settings
+│       ├── flows/                  #   compliance-gate, onboarding-splash, paywall, profile-manager, error, end-slate
 │       ├── video-player/           #   sbc-video-player + BIF thumb preview, rating overlay, live DVR
 │       └── ecosystem/              #   live-tv-guide, live-countdown, syncplay, audio, downloads, cast,
 │                                   #   subtitle-previewer, admin-dashboard

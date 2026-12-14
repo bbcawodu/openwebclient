@@ -16,7 +16,16 @@ export {
 } from './store/index.ts';
 export {
   createClientRouter,
+  createDeepLinkCoordinator,
+  createPageStateSaver,
   type CreateClientRouterOptions,
+  type DeepLinkCoordinator,
+  type DeepLinkGateKind,
+  type DeepLinkGateStatus,
+  type PageStateInput,
+  type PageStateSaver,
+  type PendingDeepLink,
+  type SavedPageState,
 } from './router/index.ts';
 export {
   createI18n,
@@ -70,3 +79,10 @@ export {
   type CreateNetworkMonitorOptions,
   type NetworkMonitor,
 } from './networkMonitor.ts';
+export {
+  compareSemver,
+  evaluateComplianceGate,
+  type ComplianceGateDecision,
+  type ComplianceGateKind,
+  type ComplianceGateState,
+} from './complianceGate.ts';

@@ -4,7 +4,7 @@
 
 `shared-browser-client-components` is structured around four strict invariants:
 
-1. **Zero Framework Coupling:** All 28 UI components are standard Custom Elements (`HTMLElement` + Shadow DOM) communicating strictly via typed properties and bubbling `CustomEvent` messages—no React, Vue, or runtime virtual DOM.
+1. **Zero Framework Coupling:** All 31 UI components are standard Custom Elements (`HTMLElement` + Shadow DOM) communicating strictly via typed properties and bubbling `CustomEvent` messages—no React, Vue, or runtime virtual DOM.
 2. **Dependency-Injected Backend (`MediaBackendContract`):** Every view and media controller consumes an abstract contract (`src/backend/contract.ts`), enabling identical UI and playback stacks against both commercial OTT/SVOD APIs and Jellyfin servers.
 3. **Unidirectional Reactive State & EventBus Plugins:** Application state lives in a reactive signal store (`src/core/store/`) accessed exclusively through memoized selectors; cross-cutting concerns (analytics, QoE beacons, playback telemetry, concurrent-stream leases) attach as lifecycle-managed EventBus plugins (`src/core/pluginRegistry.ts`).
 4. **Platform Isolation & Build-Once Delegation:** Device detection and spatial/remote/gamepad input stay inside `src/platform/`, while base-path resolution, subpath deep-link routing, and `file://` packaged TV behavior delegate directly to `@build-once-spa/runtime-base-path`.
@@ -17,10 +17,10 @@
 flowchart TD
     BOSP["build-once-spa-platform (@build-once-spa/runtime-base-path, vite, deploy-cli)"]
     Core["src/core (EventBus, Signals, Store, I18n, ErrorManager, NetworkMonitor, Router, Plugins)"]
-    Platform["src/platform (DeviceContext, Profiles, InputManager, SpatialDomNavigator)"]
+    Platform["src/platform (DeviceContext, Profiles, InputManager, SpatialDomNavigator, OEM IAP Billing)"]
     Backend["src/backend (MediaBackendContract, HttpClient + Retry/401, OTT, Jellyfin, InMemory)"]
     Media["src/media (Shaka MSE/EME, VideoDriver, VAST, SSAI, PAL, BIF, Subtitles, QoE, Keep-Alive)"]
-    Components["src/components (28 sbc-* Web Components)"]
+    Components["src/components (31 sbc-* Web Components)"]
 
     BOSP --> Core
     BOSP --> Platform
@@ -40,7 +40,8 @@ flowchart TD
 - **Reactive Store (`store/`):** Signal-backed state container (`createReactiveStore`) with slice updates and memoized selectors (`createSelector`).
 - **Plugin Registry (`pluginRegistry.ts`):** Manages self-registering EventBus plugins (`init` / `destroy` symmetry) such as `createAppAnalyticsPlugin`, `createPlaybackAnalyticsPlugin`, `createPlaybackTelemetryPlugin`, `createQoeBeaconTransport`, and `createStreamKeepAlivePlugin`.
 - **Network Monitor (`networkMonitor.ts`):** Tracks `navigator.onLine` + browser `online`/`offline` transitions and emits `network:online` / `network:offline` events.
-- **Client Router (`router/createClientRouter.ts`):** Delegates base-path stripping, subpath asset URLs, and `file://` hash routing directly to `@build-once-spa/runtime-base-path`.
+- **Client Router, Deep-Links & Page State (`router/`):** `createClientRouter` delegates base-path stripping, subpath asset URLs, and `file://` hash routing directly to `@build-once-spa/runtime-base-path`. `createDeepLinkCoordinator` holds cold-start deep-links (`/watch/:id?t=...`) through compliance/auth/profile/maturity gates and resumes them automatically; `createPageStateSaver` preserves per-route scroll offsets, rail indices, and spatial focus with bounded LRU eviction.
+- **Compliance Gates & OEM IAP Billing (`core/complianceGate.ts`, `platform/billing/`):** `evaluateComplianceGate` enforces priority-ordered `force-update` (semver check), `session-expired`, `tos`, and `onboarding` gates. `createIapBillingAdapter` injects OEM store bridges (`tizen-checkout`, `webos-store`, `playstation-store`, `xbox-store`) with trial eligibility evaluation and QR/web fallback.
 
 ---
 

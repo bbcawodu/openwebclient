@@ -58,3 +58,14 @@ export {
   type KeyEventLike,
 } from './input/index.ts';
 export * from './spatialDomNavigator.ts';
+export {
+  createIapBillingAdapter,
+  resolveBillingProvider,
+  type BillingProduct,
+  type BillingProviderKind,
+  type CreateIapBillingAdapterOptions,
+  type IapBillingAdapter,
+  type OemStoreBridge,
+  type PurchaseReceipt,
+  type TrialEligibilityResult,
+} from './billing/index.ts';
