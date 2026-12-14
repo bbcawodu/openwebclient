@@ -1,76 +1,74 @@
 import { isPackagedAppRuntime } from '@build-once-spa/runtime-base-path';
-
 import { CLIENT_CLASSES, PLATFORM_PROFILES } from './profiles.js';
+import {
+  DEVICE_CONTEXT_GETTERS,
+  resolveDeviceContextKey,
+} from './supportedDevices/index.js';
 
 export { CLIENT_CLASSES, PLATFORM_PROFILES };
 
-const UA_MATCHERS = [
-  ['tizen', 'tizen'],
-  ['web0s', 'webos'],
-  ['webos', 'webos'],
-  ['vidaa', 'vidaa'],
-  ['hisense', 'vidaa'],
-  ['vizio', 'vizio'],
-  ['titanos', 'titanos'],
-  ['playstation', 'playstation'],
-  ['ps5', 'playstation'],
-  ['ps4', 'playstation'],
-  ['xbox', 'xbox'],
-];
-
-export function detectTargetPlatform({ userAgent = '', maxTouchPoints = 0 } = {}) {
-  const ua = String(
-    userAgent || (typeof navigator !== 'undefined' ? navigator.userAgent : ''),
-  ).toLowerCase();
-
-  for (const [needle, targetId] of UA_MATCHERS) {
-    if (ua.includes(needle)) return targetId;
-  }
-  if (
-    ua.includes('mobi') ||
-    ua.includes('android') ||
-    ua.includes('iphone') ||
-    ua.includes('ipad') ||
-    maxTouchPoints > 1
-  ) {
-    return 'mobile-web';
-  }
-  return 'desktop-web';
+export function detectTargetPlatform({
+  userAgent = '',
+  maxTouchPoints = 0,
+  runtimeGlobal,
+  deployedDeviceKey = '',
+} = {}) {
+  return resolveDeviceContextKey({
+    deployedDeviceKey,
+    userAgent,
+    maxTouchPoints,
+    runtimeGlobal,
+  });
 }
 
 /**
  * Dependency-inversion capability contract (`DeviceContext`).
- * Shared components consume capabilities here rather than branching on vendor globals.
+ * Composes canonical per-platform adapters (`supportedDevices/<platform>`) over
+ * `initialDeviceInfoState.deviceContext` safe fallbacks (RFC-001 §6.1).
  */
 export function createDeviceContext({
   targetId,
   overrides = {},
   runtimeGlobal,
   lifecycle = {},
+  userAgent = '',
+  maxTouchPoints = 0,
 } = {}) {
-  const resolvedTarget = targetId || detectTargetPlatform();
-  const baseProfile = PLATFORM_PROFILES[resolvedTarget] || PLATFORM_PROFILES['desktop-web'];
+  const resolvedTarget =
+    targetId ||
+    detectTargetPlatform({ userAgent, maxTouchPoints, runtimeGlobal });
+  const getter =
+    DEVICE_CONTEXT_GETTERS[resolvedTarget] ||
+    DEVICE_CONTEXT_GETTERS['desktop-web'];
+  const baseProfile = getter({ userAgent, runtimeGlobal });
   const packagedRuntime = isPackagedAppRuntime({ runtimeGlobal });
 
   const mergedPlayback = Object.freeze({
-    ...baseProfile.playbackProfile,
+    ...(baseProfile.videoCapabilityProfile || baseProfile.playbackProfile),
+    ...(overrides.videoCapabilityProfile || {}),
     ...(overrides.playbackProfile || {}),
   });
+
+  const resolvedExitApp = lifecycle.exitApp || baseProfile.exitAppCallback;
+  const resolvedKeepAwake =
+    lifecycle.keepScreenAwake || baseProfile.keepScreenAwakeCallback;
+  const resolvedIsOnline =
+    lifecycle.isOnline || baseProfile.lifecycle.isOnline;
 
   return Object.freeze({
     ...baseProfile,
     ...overrides,
     targetId: resolvedTarget,
+    deployedInstance: resolvedTarget,
     packagedRuntime,
+    videoCapabilityProfile: mergedPlayback,
     playbackProfile: mergedPlayback,
+    exitAppCallback: resolvedExitApp,
+    keepScreenAwakeCallback: resolvedKeepAwake,
     lifecycle: Object.freeze({
-      exitApp:
-        lifecycle.exitApp ||
-        (() => ({ exited: false, reason: 'No native exit hook registered for this host.' })),
-      keepScreenAwake: lifecycle.keepScreenAwake || (() => () => undefined),
-      isOnline:
-        lifecycle.isOnline ||
-        (() => (typeof navigator !== 'undefined' ? navigator.onLine !== false : true)),
+      exitApp: resolvedExitApp,
+      keepScreenAwake: resolvedKeepAwake,
+      isOnline: resolvedIsOnline,
     }),
   });
 }

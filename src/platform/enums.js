@@ -1,0 +1,66 @@
+export const CLIENT_CLASSES = Object.freeze({
+  BROWSER: 'browser',
+  SMART_TV: 'smart-tv',
+  CONSOLE: 'console',
+});
+
+export const DeployedDevice = Object.freeze({
+  DESKTOP_WEB: 'desktop-web',
+  MOBILE_WEB: 'mobile-web',
+  TIZEN: 'tizen',
+  WEBOS: 'webos',
+  VIDAA: 'vidaa',
+  VIZIO: 'vizio',
+  SKY: 'sky',
+  TITANOS: 'titanos',
+  PLAYSTATION: 'playstation',
+  XBOX: 'xbox',
+});
+
+export const DeployedDeviceKey = Object.freeze({ ...DeployedDevice });
+
+export const DeviceUserAgent = Object.freeze({
+  TIZEN_BASE: 'tizen',
+  TIZEN_4_DOT_0: 'tizen 4.0',
+  TIZEN_3: 'tizen 3',
+  WEBOS_BASE: 'webos',
+  WEB0S_ALT: 'web0s',
+  VIDAA_BASE: 'vidaa',
+  HISENSE_BASE: 'hisense',
+  VIZIO_BASE: 'vizio',
+  SKY_BASE: 'sky',
+  TITANOS_BASE: 'titanos',
+  PLAYSTATION_BASE: 'playstation',
+  PS4: 'ps4',
+  PS5: 'ps5',
+  XBOX_BASE: 'xbox',
+  MOBILE: 'mobi',
+  ANDROID: 'android',
+  IPHONE: 'iphone',
+  IPAD: 'ipad',
+});
+
+export const DRM = Object.freeze({
+  WIDEVINE: 'com.widevine.alpha',
+  PLAYREADY: 'com.microsoft.playready',
+  FAIRPLAY: 'com.apple.fps.1_0',
+});
+
+export const WebAPIEnum = Object.freeze({
+  BROWSER: 'browser',
+  TIZEN: 'tizen',
+  WEBOS: 'webos',
+  VIDAA: 'vidaa',
+  VIZIO: 'vizio',
+  SKY: 'sky',
+  TITANOS: 'titanos',
+  PLAYSTATION: 'playstation',
+  XBOX: 'xbox',
+});
+
+export const FetchDeviceInfoStatus = Object.freeze({
+  IDLE: 'idle',
+  LOADING: 'loading',
+  SUCCEEDED: 'succeeded',
+  FAILED: 'failed',
+});

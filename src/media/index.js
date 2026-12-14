@@ -21,3 +21,19 @@ export {
   resolveShakaModule,
 } from './shakaEngineAdapter.js';
 export { createAdBreakManager } from './adBreakManager.js';
+export { markCorruptVideos } from './utils/markCorruptVideos.js';
+export {
+  createEpisodeSelectors,
+  episodeSelectors,
+} from './selectors/createEpisodeSelectors.js';
+export {
+  createPlayerAnalyticsPlugin,
+  createPlayerQoSPlugin,
+  createSkipCuesPlugin,
+  createWatchHistoryPlugin,
+} from './plugins/index.js';
+export {
+  episodeSlugRequiredStateValidate,
+  episodeVideosRequiredStateValidate,
+  setCatalogWatchers,
+} from './watchers/catalogWatchers.js';
