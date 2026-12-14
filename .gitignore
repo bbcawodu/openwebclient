@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-lib/
+dist-packages/
 dist-workbench/
 coverage/
 .DS_Store

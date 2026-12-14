@@ -1,0 +1,33 @@
+name: Publish Component Packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      registry_url:
+        description: 'Target npm registry URL (npmjs, GitHub Packages, Verdaccio, Artifactory, CodeArtifact)'
+        required: false
+        type: string
+        default: 'https://registry.npmjs.org/'
+      tag:
+        description: 'npm dist-tag'
+        required: false
+        type: string
+        default: 'latest'
+      dry_run:
+        description: 'Validate and dry-run publish without mutating registry'
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  publish-components:
+    uses: bbcawodu/Build-Once-SPA-Platform/.github/workflows/npm-publish.yml@main
+    with:
+      registry_url: ${{ inputs.registry_url }}
+      scope: '@openclient'
+      packages_dir: dist-packages
+      prepare_command: npm run packages:prepare
+      tag: ${{ inputs.tag }}
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

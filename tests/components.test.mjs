@@ -29,6 +29,7 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
   assert.ok('@build-once-spa/runtime-base-path' in allDeps);
   assert.ok('@build-once-spa/vite' in allDeps);
   assert.ok('@build-once-spa/deploy-cli' in allDeps);
+  assert.ok('@build-once-spa/npm-publisher' in allDeps);
 
   const quality = await checkRepoQualityContract(REPO_ROOT);
   assert.equal(quality.ok, true, JSON.stringify(quality));

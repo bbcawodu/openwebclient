@@ -42,6 +42,10 @@
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.workbench.json --noEmit",
     "build:lib": "tsc",
+    "packages:prepare": "npm run build:lib && node scripts/prepare-component-packages.ts",
+    "publish:plan": "npm run packages:prepare && npx build-once-spa-publish plan --packages-dir dist-packages --scope @openclient --skip-registry-check",
+    "publish:dry-run": "npm run packages:prepare && npx build-once-spa-publish publish --packages-dir dist-packages --scope @openclient --skip-registry-check --dry-run",
+    "publish:packages": "npm run packages:prepare && npx build-once-spa-publish publish --packages-dir dist-packages --scope @openclient",
     "build": "npm run build:lib && tsc -p tsconfig.workbench.json && node scripts/build-workbench.mjs",
     "quality:check": "npx build-once-spa check-quality --root .",
     "deploy:plan": "npx build-once-spa plan --mode preview --dist dist --bucket example-workbench-bucket --pr 1 --site-url https://workbench.example.com",
@@ -50,6 +54,7 @@
   },
   "dependencies": {
     "@build-once-spa/deploy-cli": "file:../build-once-spa-platform/packages/deploy-cli",
+    "@build-once-spa/npm-publisher": "file:../build-once-spa-platform/packages/npm-publisher",
     "@build-once-spa/runtime-base-path": "file:../build-once-spa-platform/packages/runtime-base-path",
     "@build-once-spa/vite": "file:../build-once-spa-platform/packages/vite-adapter",
     "shaka-player": "^5.3.8"

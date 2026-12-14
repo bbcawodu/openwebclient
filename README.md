@@ -44,7 +44,10 @@ flowchart LR
 ```bash
 npm install
 npm run typecheck       # Strict TypeScript check (library + Workbench)
-npm run build:lib       # Emits strict ESM + .d.ts declarations into dist-lib/
+npm run packages:prepare  # Builds dist-lib/ + emits 6 standalone @openclient/* component packages into dist-packages/
+npm run publish:plan      # Topologically plans component package publishing via @build-once-spa/npm-publisher
+npm run publish:dry-run   # Runs npm publish --dry-run against an injectable registry (NPM_REGISTRY_URL)
+npm run publish:packages  # Publishes new component package versions idempotently to NPM_REGISTRY_URL
 npm run build           # Builds dist-lib/ + Workbench SPA + stamps version.json
 npm run quality:check   # Enforces PR template quality contract via @build-once-spa/deploy-cli
 npm test                # Runs unit, contract, P0 production, and headless Chromium smoke tests
@@ -107,7 +110,8 @@ All network adapters share `createJsonHttpClient` (`src/backend/httpClient.ts` +
 | Runtime base-path, subpath stripping, asset URLs & packaged `file://` TV fallback | `@build-once-spa/runtime-base-path` | `src/core/router/createClientRouter.ts`, `src/platform/deviceContext.ts`, `src/components/primitives/SbcAppVersion.ts` |
 | Synchronous `<head>` bootstrap & `<base href>` injection | `@build-once-spa/vite` | `scripts/build-workbench.mjs` |
 | `version.json` stamping, split-cache deploy plans, live HTTP + Chromium smoke checks, PR quality gate | `@build-once-spa/deploy-cli` | `scripts/build-workbench.mjs`, `package.json`, `tests/components.test.mjs` |
-| Ephemeral per-PR HTTPS previews & immutable release promotion | `bbcawodu/Build-Once-SPA-Platform/.github/workflows/spa-preview-release.yml@main` | `.github/workflows/preview-release.yml` |
+| Topological npm package publishing, `.npmrc` rendering & injectable registry checks | `@build-once-spa/npm-publisher` | `scripts/prepare-component-packages.ts`, `package.json`, `.github/workflows/publish-packages.yml` |
+| Ephemeral per-PR HTTPS previews, immutable releases & component package publishing | `bbcawodu/Build-Once-SPA-Platform/.github/workflows/{spa-preview-release,npm-publish}.yml@main` | `.github/workflows/preview-release.yml`, `.github/workflows/publish-packages.yml` |
 
 ---
 
