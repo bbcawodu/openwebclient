@@ -15,17 +15,25 @@ import {
   COMPONENT_REGISTRY,
   ERROR_CATEGORIES,
   INPUT_ACTIONS,
+  assertMediaBackendContract,
+  createAudioQueue,
+  createCastController,
   createClientRouter,
   createComputed,
   createDeviceContext,
+  createDownloadManager,
   createErrorManager,
   createEventBus,
   createFeatureFlags,
   createI18n,
+  createInMemoryBackendAdapter,
   createInputManager,
+  createJellyfinBackendAdapter,
   createPlaybackEngine,
   createReactiveStore,
   createSignal,
+  createStreamingOttBackendAdapter,
+  createSyncPlayController,
   createTelemetryPipeline,
   createTrickplayIndex,
   detectTargetPlatform,
@@ -223,15 +231,122 @@ test('ClientRouter delegates hosted subpath & packaged file:// routing directly 
   assert.equal(packagedRouter.resolveAsset('/images/logo.svg'), './images/logo.svg');
   assert.equal(packagedRouter.resolveHref('/settings'), '#/settings');
 
-  // Component registry exposes all 14 unbranded Web Components
-  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 14);
+  // Component registry exposes all 21 unbranded Web Components (OTT + Jellyfin parity)
+  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 21);
   assert.deepEqual(registerAllComponents(null), []);
+});
+
+test('Streaming OTT and Jellyfin REST adapters satisfy MediaBackendContract and issue authentic protocol requests', async () => {
+  // 1. Streaming OTT REST adapter
+  const ottCalls = [];
+  const ottFetch = async (url, init = {}) => {
+    ottCalls.push({ url, method: init.method || 'GET', headers: init.headers || {} });
+    const pathname = new URL(url).pathname;
+    const json = (data) => ({ ok: true, status: 200, json: async () => data, headers: new Headers({ 'content-type': 'application/json' }) });
+    if (pathname === '/auth/v1/token') return json({ access_token: 'ott-tok-1', refresh_token: 'ott-ref-1', account_id: 'acc-9' });
+    if (pathname === '/accounts/v1/me/multiprofiles/p-2/activate') return json({ ok: true });
+    if (pathname === '/content/v2/discover/home_feed') return json({ hero: { id: 'h1', title: 'OTT Hero' }, rails: [] });
+    if (pathname === '/playback/v2/h1/play') return json({ url: 'https://cdn.example.com/h1.mpd', format: 'dash', token: 'play-tok', max_concurrent_streams: 4 });
+    return json({ items: [] });
+  };
+
+  const ott = createStreamingOttBackendAdapter({
+    baseUrl: 'https://api.ott.example.com',
+    fetchImpl: ottFetch,
+    deviceContext: createDeviceContext({ targetId: 'tizen' }),
+  });
+  assertMediaBackendContract(ott);
+  await ott.auth.signInWithPassword({ email: 'user@example.com', password: 'secret' });
+  await ott.profiles.select('p-2');
+  const ottFeed = await ott.catalog.getHomeFeed();
+  assert.equal(ottFeed.hero.title, 'OTT Hero');
+  const ottPlay = await ott.playback.resolvePlaybackInfo('h1');
+  assert.equal(ottPlay.format, 'dash');
+  assert.equal(ottCalls[2].headers.authorization, 'Bearer ott-tok-1');
+  assert.equal(ottCalls[2].headers['x-profile-id'], 'p-2');
+  assert.match(ottCalls[3].url, /max_bitrate=6000/);
+
+  // 2. Jellyfin REST adapter
+  const jfCalls = [];
+  const jfFetch = async (url, init = {}) => {
+    jfCalls.push({ url, method: init.method || 'GET', headers: init.headers || {}, body: init.body });
+    const pathname = new URL(url).pathname;
+    const json = (data) => ({ ok: true, status: 200, json: async () => data, headers: new Headers({ 'content-type': 'application/json' }) });
+    if (pathname === '/Users/AuthenticateByName') return json({ AccessToken: 'jf-tok-99', User: { Id: 'u-42', Name: 'Admin', Policy: { IsAdministrator: true } } });
+    if (pathname === '/Users/u-42/Views') return json({ Items: [{ Id: 'lib-1', Name: 'Movies', CollectionType: 'movies' }] });
+    if (pathname === '/Items/m-1/PlaybackInfo') {
+      return json({
+        PlaySessionId: 'ps-1',
+        MediaSources: [{ Id: 'ms-1', SupportsDirectPlay: false, SupportsDirectStream: false, TranscodingUrl: '/videos/m-1/main.m3u8', MediaStreams: [{ Type: 'Audio', Language: 'eng' }, { Type: 'Subtitle', Language: 'spa' }] }],
+      });
+    }
+    if (pathname === '/SyncPlay/New') return json({ GroupId: 'g-1', GroupName: 'Movie Night' });
+    if (pathname === '/Library/Refresh') return { ok: true, status: 204, headers: new Headers() };
+    return json({ Items: [] });
+  };
+
+  const jf = createJellyfinBackendAdapter({
+    serverUrl: 'https://jf.example.com',
+    fetchImpl: jfFetch,
+    deviceContext: createDeviceContext({ targetId: 'playstation' }),
+  });
+  assertMediaBackendContract(jf);
+  const auth = await jf.auth.signInWithPassword({ username: 'admin', password: 'pw' });
+  assert.equal(auth.user.isAdmin, true);
+  assert.match(jf.buildAuthHeader(), /^MediaBrowser Client="OpenClient Media".*Token="jf-tok-99"$/);
+  const libs = await jf.catalog.getLibraries();
+  assert.equal(libs[0].name, 'Movies');
+  const jfPlay = await jf.playback.resolvePlaybackInfo('m-1');
+  assert.equal(jfPlay.playMethod, 'Transcode');
+  assert.equal(jfPlay.streamUrl, 'https://jf.example.com/videos/m-1/main.m3u8');
+  await jf.syncPlay.createGroup({ name: 'Movie Night' });
+  const scan = await jf.admin.triggerLibraryRefresh();
+  assert.equal(scan.refreshStarted, true);
+});
+
+test('AudioQueue, SyncPlay, DownloadManager, and CastController work reactively with injected backends', async () => {
+  const bus = createEventBus();
+  const jfBackend = createInMemoryBackendAdapter({ flavor: 'jellyfin' });
+  const ottBackend = createInMemoryBackendAdapter({ flavor: 'ott' });
+
+  // Audio Queue
+  const audio = createAudioQueue({ eventBus: bus });
+  audio.enqueue({ id: 't1', title: 'Track 1' });
+  audio.enqueue({ id: 't2', title: 'Track 2' });
+  assert.equal(audio.getState().currentTrack.id, 't1');
+  audio.next();
+  assert.equal(audio.getState().currentTrack.id, 't2');
+  audio.cycleRepeat();
+  assert.equal(audio.getState().repeat, 'all');
+
+  // SyncPlay works on Jellyfin, rejects cleanly on OTT
+  const spJf = createSyncPlayController({ backend: jfBackend, eventBus: bus });
+  await spJf.refreshGroups();
+  const room = await spJf.createGroup('Demo Room');
+  assert.equal(room.name, 'Demo Room');
+  const played = await spJf.sendCommand('play');
+  assert.equal(played.state, 'playing');
+  const spOtt = createSyncPlayController({ backend: ottBackend, eventBus: bus });
+  await assert.rejects(() => spOtt.createGroup('Nope'), /does not support SyncPlay/);
+
+  // Downloads & Cast
+  const dl = createDownloadManager({ backend: ottBackend, eventBus: bus });
+  const saved = await dl.queueDownload({ id: 'feature-001', title: 'Feature' });
+  assert.equal(saved.status, 'completed');
+  assert.equal(dl.list().length, 1);
+
+  const cast = createCastController({ backend: jfBackend, eventBus: bus });
+  const sessions = await cast.discoverSessions();
+  assert.ok(sessions.length >= 2);
+  cast.selectTarget(sessions[0].id);
+  const castRes = await cast.castItem('feature-001');
+  assert.equal(castRes.ok, true);
 });
 
 test('built Workbench SPA runs cleanly on local CloudFront+S3 edge simulator with headless Chromium smoke check', async (t) => {
   const distDir = path.join(REPO_ROOT, 'dist');
   const server = createLocalEdgeServer({
-    stableDistDir: distDir,
+    stableRoot: distDir,
     previewAccessControl: { allowedTokens: ['workbench-qa'] },
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -248,7 +363,7 @@ test('built Workbench SPA runs cleanly on local CloudFront+S3 edge simulator wit
         ? {
             engine: 'chrome',
             expectSelector: '#diagnostics',
-            expectText: '/previews/pr-142',
+            expectText: 'OpenClient Component Workbench',
             settleMs: 500,
           }
         : false,

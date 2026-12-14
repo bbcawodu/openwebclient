@@ -43,16 +43,16 @@ export class SbcAuthGate extends BaseElement {
         }
       </style>
       <div class="box">
-        <h3>${mode === 'email' ? 'Sign In' : 'Pair This Device'}</h3>
+        <h3>${mode === 'email' ? 'Sign In' : mode === 'quick-connect' ? 'Quick Connect' : 'Pair This Device'}</h3>
         ${
           mode === 'email'
             ? `<form>
                  <input name="email" type="email" placeholder="user@example.com" required />
                  <button type="submit">Continue</button>
                </form>`
-            : `<p>Enter this pairing code in your browser or mobile app:</p>
+            : `<p>${mode === 'quick-connect' ? 'Approve this Quick Connect code on an authenticated Jellyfin client:' : 'Enter this pairing code in your browser or mobile app:'}</p>
                <div class="code">${escapeHtml(code)}</div>
-               <button type="button" data-action="pair">Verify Pairing</button>`
+               <button type="button" data-action="pair">${mode === 'quick-connect' ? 'Check Quick Connect' : 'Verify Pairing'}</button>`
         }
       </div>
     `;

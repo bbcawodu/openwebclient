@@ -18,6 +18,15 @@ import {
   SbcSettingsPanel,
 } from './account.js';
 import { SbcVideoPlayer } from './player.js';
+import {
+  SbcAdminDashboard,
+  SbcAudioMiniPlayer,
+  SbcCastPicker,
+  SbcDownloadsPanel,
+  SbcLiveTvGuide,
+  SbcSubtitlePreviewer,
+  SbcSyncPlayPanel,
+} from './ecosystem.js';
 
 export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-button': SbcButton,
@@ -34,6 +43,13 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-profile-switcher': SbcProfileSwitcher,
   'sbc-settings-panel': SbcSettingsPanel,
   'sbc-video-player': SbcVideoPlayer,
+  'sbc-live-tv-guide': SbcLiveTvGuide,
+  'sbc-syncplay-panel': SbcSyncPlayPanel,
+  'sbc-audio-mini-player': SbcAudioMiniPlayer,
+  'sbc-downloads-panel': SbcDownloadsPanel,
+  'sbc-cast-picker': SbcCastPicker,
+  'sbc-subtitle-previewer': SbcSubtitlePreviewer,
+  'sbc-admin-dashboard': SbcAdminDashboard,
 });
 
 export function registerAllComponents(registry = typeof customElements !== 'undefined' ? customElements : null) {
@@ -51,18 +67,25 @@ export function registerAllComponents(registry = typeof customElements !== 'unde
 }
 
 export {
+  SbcAdminDashboard,
   SbcAppVersion,
+  SbcAudioMiniPlayer,
   SbcAuthGate,
   SbcButton,
   SbcCarousel,
+  SbcCastPicker,
   SbcContentDetails,
+  SbcDownloadsPanel,
   SbcHero,
+  SbcLiveTvGuide,
   SbcModal,
   SbcNotificationCenter,
   SbcProfileSwitcher,
   SbcSearchView,
   SbcSettingsPanel,
   SbcSideNav,
+  SbcSubtitlePreviewer,
+  SbcSyncPlayPanel,
   SbcVideoPlayer,
   SbcVirtualKeyboard,
 };

@@ -59,7 +59,7 @@ export class SbcVideoPlayer extends BaseElement {
       <div class="stage">
         <div class="topbar">
           <strong>${escapeHtml(s.item?.title || 'Media Player')}</strong>
-          <span class="pill">${s.isLive ? 'LIVE' : escapeHtml(String(s.status || 'idle').toUpperCase())}</span>
+          <span class="pill">${s.isLive ? 'LIVE' : `${escapeHtml(String(s.status || 'idle').toUpperCase())} · ${escapeHtml(s.playMethod || 'DirectStream')}`}</span>
         </div>
         <div class="bar"><div class="fill"></div></div>
         <div class="controls">
@@ -67,6 +67,8 @@ export class SbcVideoPlayer extends BaseElement {
           <button type="button" data-cmd="seek-back">-10s</button>
           <button type="button" data-cmd="seek-forward">+10s</button>
           <button type="button" data-cmd="toggle-cc">CC: ${escapeHtml(s.subtitleTrack || 'off')}</button>
+          <button type="button" data-cmd="cycle-rate">Speed: ${escapeHtml(s.playbackRate || 1)}x</button>
+          <button type="button" data-cmd="download">Download</button>
           ${
             s.activeSkipSegment
               ? `<button type="button" data-cmd="skip">Skip ${escapeHtml(s.activeSkipSegment.label || 'Segment')}</button>`

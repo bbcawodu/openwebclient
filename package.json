@@ -8,6 +8,7 @@
     ".": "./src/index.js",
     "./core": "./src/core/index.js",
     "./platform": "./src/platform/index.js",
+    "./backend": "./src/backend/index.js",
     "./media": "./src/media/index.js",
     "./components": "./src/components/index.js"
   },

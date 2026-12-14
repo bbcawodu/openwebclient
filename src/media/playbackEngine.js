@@ -42,8 +42,13 @@ export function createPlaybackEngine({
     positionSec: 0,
     durationSec: 0,
     playbackRate: 1,
+    playMethod: 'DirectStream',
+    streamUrl: null,
     audioTrack: 'en-US',
+    audioTracks: ['en-US'],
     subtitleTrack: 'off',
+    subtitleTracks: ['off', 'en-US'],
+    subtitleStyle: { fontSize: 'medium', backgroundOpacity: 0.75, edgeStyle: 'drop-shadow' },
     isLive: false,
     activeSkipSegment: null,
     activeAdBreak: null,
@@ -74,29 +79,37 @@ export function createPlaybackEngine({
     return { ...state };
   }
 
-  function load(item, { activeStreams = 1, upNextItem = null } = {}) {
-    if (activeStreams > maxConcurrentStreams) {
-      state = { ...state, status: 'error', activeStreams };
+  function load(item, { activeStreams = 1, upNextItem = null, playbackInfo = null } = {}) {
+    const limit = playbackInfo?.maxConcurrentStreams ?? maxConcurrentStreams;
+    const currentStreams = playbackInfo?.activeStreams ?? activeStreams;
+    if (currentStreams > limit) {
+      state = { ...state, status: 'error', activeStreams: currentStreams };
       return sync('player:concurrency-limit', {
-        maxConcurrentStreams,
-        activeStreams,
+        maxConcurrentStreams: limit,
+        activeStreams: currentStreams,
       });
     }
 
     state = {
       ...state,
       status: 'playing',
-      item,
+      item: playbackInfo?.skipSegments?.length
+        ? { ...item, skipSegments: playbackInfo.skipSegments }
+        : item,
       positionSec: item.resumeSec || 0,
       durationSec: item.durationSec || 0,
       isLive: Boolean(item.isLive),
-      activeStreams,
+      playMethod: playbackInfo?.playMethod || 'DirectStream',
+      streamUrl: playbackInfo?.streamUrl || null,
+      audioTracks: playbackInfo?.audioTracks || state.audioTracks,
+      subtitleTracks: playbackInfo?.subtitleTracks || state.subtitleTracks,
+      activeStreams: currentStreams,
       activeSkipSegment: null,
       activeAdBreak: null,
       upNextItem,
       upNextCountdownSec: 0,
     };
-    return sync('player:loaded', { item });
+    return sync('player:loaded', { item, playbackInfo });
   }
 
   function play() {
@@ -161,6 +174,17 @@ export function createPlaybackEngine({
     return sync('player:subtitle-change', { subtitleTrack: track });
   }
 
+  function setPlaybackRate(rate) {
+    const clamped = Math.max(0.5, Math.min(2, Number(rate) || 1));
+    state = { ...state, playbackRate: clamped };
+    return sync('player:rate-change', { playbackRate: clamped });
+  }
+
+  function setSubtitleStyle(stylePatch) {
+    state = { ...state, subtitleStyle: { ...state.subtitleStyle, ...stylePatch } };
+    return sync('player:subtitle-style-change', { subtitleStyle: state.subtitleStyle });
+  }
+
   function sendHeartbeat() {
     return sync('player:heartbeat', {
       itemId: state.item?.id ?? null,
@@ -184,6 +208,8 @@ export function createPlaybackEngine({
     endAdBreak,
     setAudioTrack,
     setSubtitleTrack,
+    setPlaybackRate,
+    setSubtitleStyle,
     sendHeartbeat,
     complete,
   });

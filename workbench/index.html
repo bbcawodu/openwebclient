@@ -90,6 +90,13 @@
         <pre id="diagnostics">Booting workbench...</pre>
       </main>
     </div>
-    <script type="module" src="./app.js"></script>
+    <script>
+      (function () {
+        var s = document.createElement('script');
+        s.type = 'module';
+        s.src = window.__BUILD_ONCE_RESOLVE_ASSET__('app.js');
+        document.body.appendChild(s);
+      })();
+    </script>
   </body>
 </html>
