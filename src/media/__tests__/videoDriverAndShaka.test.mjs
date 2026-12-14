@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createEventBus } from '../../core/eventBus.js';
-import { createVideoElementDriver } from '../driver/index.js';
-import { createShakaEngineAdapter } from '../shaka/index.js';
+import { createEventBus } from '../../core/eventBus.ts';
+import { createVideoElementDriver } from '../driver/index.ts';
+import { createShakaEngineAdapter } from '../shaka/index.ts';
 
 function createMockVideoElement() {
   const listeners = new Map();

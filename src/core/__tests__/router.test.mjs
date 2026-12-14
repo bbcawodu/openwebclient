@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createEventBus } from '../eventBus.js';
-import { createClientRouter } from '../router/index.js';
+import { createEventBus } from '../eventBus.ts';
+import { createClientRouter } from '../router/index.ts';
 
 describe('createClientRouter', () => {
   const routes = [

@@ -14,7 +14,7 @@ import {
   COMPONENT_REGISTRY,
   createClientRouter,
   registerAllComponents,
-} from '../src/index.js';
+} from '../dist-lib/index.js';
 import { createLocalEdgeServer } from '../../build-once-spa-platform/tools/local-edge-server/server.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

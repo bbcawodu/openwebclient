@@ -1,0 +1,130 @@
+import type { ParsedBif } from '../../media/bifParser.ts';
+import type { QosMetrics, SubtitleCue } from '../../media/types.ts';
+import { BaseElement, ensureShadowRoot } from '../domUtils.ts';
+import { bindControlEvents } from './bindControlEvents.ts';
+import { bindVideoEvents } from './bindVideoEvents.ts';
+import { DEFAULT_PLAYER_STATE, type PlayerViewState } from './constants.ts';
+import { loadPlayerMedia, type LoadPlayerMediaOptions } from './loadMediaController.ts';
+import {
+  syncBanners,
+  syncCaption,
+  syncQos,
+  syncStatusAndButtons,
+  syncTimeline,
+  syncTrackSelectors,
+  type PlayerDriverLike,
+} from './playerViewSync.ts';
+import {
+  queryPlayerElements,
+  renderPlayerMarkup,
+  type PlayerElements,
+} from './template.ts';
+
+export class SbcVideoPlayer extends BaseElement {
+  _mounted = false;
+  _els: PlayerElements | null = null;
+  _driver: PlayerDriverLike | null = null;
+  _unbindVideo: (() => void) | null = null;
+  _state: PlayerViewState = { ...DEFAULT_PLAYER_STATE };
+  _cues: SubtitleCue[] = [];
+  _bif: ParsedBif | null = null;
+  _manualCaption = '';
+  _qos: QosMetrics | null = null;
+  _errorMessage = '';
+  _showQos = true;
+
+  set playerState(val: Partial<PlayerViewState> | null | undefined) {
+    this._state = { ...this._state, ...(val || {}) };
+    this.updateView();
+  }
+
+  get playerState(): PlayerViewState {
+    return this._state;
+  }
+
+  set activeCaption(text: string | null | undefined) {
+    this._manualCaption = text || '';
+    this.updateCaption();
+  }
+
+  set qosMetrics(val: QosMetrics | null | undefined) {
+    this._qos = val || null;
+    this.updateQos();
+  }
+
+  connectedCallback(): void {
+    this.ensureDom();
+    this.updateView();
+  }
+
+  disconnectedCallback(): void {
+    if (this._unbindVideo) {
+      this._unbindVideo();
+      this._unbindVideo = null;
+    }
+    if (this._driver) {
+      this._driver.destroy();
+      this._driver = null;
+    }
+  }
+
+  getVideoElement(): HTMLVideoElement | null {
+    this.ensureDom();
+    return this._els?.video || null;
+  }
+
+  loadMedia(options: LoadPlayerMediaOptions) {
+    return loadPlayerMedia(this, options);
+  }
+
+  ensureDom(): void {
+    if (this._mounted) return;
+    const root = ensureShadowRoot(this);
+    if (!root) return;
+
+    root.innerHTML = renderPlayerMarkup();
+    this._els = queryPlayerElements(root);
+    this._unbindVideo = bindVideoEvents({ host: this, video: this._els.video });
+    bindControlEvents({ host: this, els: this._els });
+    this._mounted = true;
+  }
+
+  updateTimeline(): void {
+    if (this._els) syncTimeline(this._els, this._state);
+  }
+
+  updateCaption(): void {
+    if (this._els) {
+      syncCaption(this._els, this._state, this._manualCaption, this._cues);
+    }
+  }
+
+  updateStatusAndButtons(): void {
+    if (this._els) syncStatusAndButtons(this._els, this._state);
+  }
+
+  updateTrackSelectors(): void {
+    if (this._els) syncTrackSelectors(this._els, this._state);
+  }
+
+  updateBanners(): void {
+    if (this._els) syncBanners(this._els, this._state, this._errorMessage);
+  }
+
+  updateQos(): void {
+    if (this._els) {
+      syncQos(this._els, this._state, this._qos, this._driver, this._showQos);
+    }
+  }
+
+  updateView(): void {
+    this.ensureDom();
+    if (!this._els) return;
+    this.updateStatusAndButtons();
+    this.updateTimeline();
+    this.updateTrackSelectors();
+    this.updateCaption();
+    this.updateBanners();
+    this.updateQos();
+  }
+}

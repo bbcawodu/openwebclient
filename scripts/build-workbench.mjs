@@ -34,13 +34,21 @@ async function main() {
   const html = rawHtml.replace('<!-- __BUILD_ONCE_BOOTSTRAP__ -->', bootstrapScript);
   await fs.writeFile(path.join(DIST, 'index.html'), html, 'utf8');
 
-  // Copy workbench app + shared plain-JS library + @build-once-spa/runtime-base-path dist
-  await fs.copyFile(path.join(ROOT, 'workbench', 'app.js'), path.join(DIST, 'app.js'));
+  // Copy compiled TypeScript workbench app + compiled library + @build-once-spa/runtime-base-path dist
+  const compiledApp = await fs.readFile(
+    path.join(ROOT, 'dist-workbench', 'workbench', 'app.js'),
+    'utf8',
+  );
+  await fs.writeFile(
+    path.join(DIST, 'app.js'),
+    compiledApp.replaceAll("'../src/index.js'", "'./src/index.js'").replaceAll('"../src/index.js"', '"./src/index.js"'),
+    'utf8',
+  );
   await fs.copyFile(
-    path.join(ROOT, 'workbench', 'sampleItems.js'),
+    path.join(ROOT, 'dist-workbench', 'workbench', 'sampleItems.js'),
     path.join(DIST, 'sampleItems.js'),
   );
-  await copyDir(path.join(ROOT, 'src'), path.join(DIST, 'src'));
+  await copyDir(path.join(ROOT, 'dist-lib'), path.join(DIST, 'src'));
 
   const runtimeDist = path.join(
     ROOT,

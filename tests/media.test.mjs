@@ -25,7 +25,7 @@ import {
   getActiveCues,
   parseBif,
   parseSubtitles,
-} from '../src/index.js';
+} from '../dist-lib/index.js';
 
 describe('Media Pipeline Integration Suite', () => {
   it('Binary BIF parser round-trips JPEG frame slices and rejects malformed headers', () => {

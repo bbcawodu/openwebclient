@@ -1,0 +1,125 @@
+import type { ParsedBif } from '../../media/bifParser.ts';
+import type { QosMetrics, SubtitleCue } from '../../media/types.ts';
+import { emitComponentEvent } from '../domUtils.ts';
+import type { PlayerViewState } from './constants.ts';
+import type { PlayerDriverLike } from './playerViewSync.ts';
+import { formatTimecode, type PlayerElements } from './template.ts';
+
+export interface VideoPlayerHostLike extends EventTarget {
+  _els: PlayerElements | null;
+  _driver: PlayerDriverLike | null;
+  _state: PlayerViewState;
+  _cues: SubtitleCue[];
+  _bif: ParsedBif | null;
+  _qos: QosMetrics | null;
+  _errorMessage: string;
+  ensureDom(): void;
+  updateTimeline(): void;
+  updateCaption(): void;
+  updateStatusAndButtons(): void;
+  updateBanners(): void;
+  updateQos(): void;
+  updateView(): void;
+}
+
+export function bindControlEvents({
+  host,
+  els,
+}: {
+  host: VideoPlayerHostLike;
+  els: PlayerElements;
+}): void {
+  const { video } = els;
+
+  els.stage.querySelectorAll('button[data-cmd]').forEach((btn) => {
+    btn.addEventListener('click', function onCommandButtonClick() {
+      const cmd = btn.getAttribute('data-cmd');
+      if (cmd === 'toggle-play' && (video.src || host._driver)) {
+        if (video.paused) void video.play?.().catch(() => {});
+        else video.pause?.();
+      } else if (cmd === 'seek-back') {
+        video.currentTime = Math.max(0, (video.currentTime || host._state.positionSec) - 10);
+      } else if (cmd === 'seek-forward') {
+        video.currentTime = (video.currentTime || host._state.positionSec) + 10;
+      }
+      emitComponentEvent(host, 'sbc-player-action', { command: cmd });
+    });
+  });
+
+  els.scrubber.addEventListener('input', function onScrubberInput() {
+    if (host._state.status === 'ad-break') return;
+    const targetSec = Number(els.scrubber.value) || 0;
+    video.currentTime = targetSec;
+    host._state = { ...host._state, positionSec: targetSec };
+    host.updateTimeline();
+    host.updateCaption();
+    const frame = host._bif?.getFrameAt(targetSec);
+    if (frame) {
+      els.scrubPreview.style.display = 'block';
+      els.scrubPreview.textContent = `Trickplay Frame #${frame.index} @ ${formatTimecode(frame.timestampSec)} (${frame.length}B)`;
+    }
+    emitComponentEvent(host, 'sbc-player-action', { command: 'seek', positionSec: targetSec });
+  });
+
+  els.scrubber.addEventListener('change', () => {
+    els.scrubPreview.style.display = 'none';
+  });
+
+  els.btnMute.addEventListener('click', () => {
+    video.muted = !video.muted;
+    els.btnMute.textContent = video.muted ? 'Unmute' : 'Mute';
+  });
+
+  els.volSlider.addEventListener('input', () => {
+    const vol = Number(els.volSlider.value);
+    video.volume = vol;
+    video.muted = vol === 0;
+    els.btnMute.textContent = video.muted ? 'Unmute' : 'Mute';
+  });
+
+  els.selRate.addEventListener('change', () => {
+    const rate = Number(els.selRate.value) || 1;
+    video.playbackRate = rate;
+    host._driver?.setRate(rate);
+    host._state = { ...host._state, playbackRate: rate };
+    emitComponentEvent(host, 'sbc-player-action', { command: 'set-rate', rate });
+  });
+
+  els.selAudio.addEventListener('change', () => {
+    const lang = els.selAudio.value;
+    host._driver?.selectAudioTrack(lang);
+    host._state = { ...host._state, audioTrack: lang };
+    emitComponentEvent(host, 'sbc-player-action', { command: 'set-audio', audioTrack: lang });
+  });
+
+  els.selSub.addEventListener('change', () => {
+    const lang = els.selSub.value;
+    host._driver?.selectTextTrack(lang);
+    host._state = { ...host._state, subtitleTrack: lang };
+    host.updateCaption();
+    emitComponentEvent(host, 'sbc-player-action', { command: 'set-subtitle', subtitleTrack: lang });
+  });
+
+  els.btnPip.addEventListener('click', () => {
+    void host._driver?.requestPictureInPicture().catch(() => {});
+  });
+
+  els.btnFs.addEventListener('click', () => {
+    if (typeof document !== 'undefined' && document.fullscreenElement) {
+      void document.exitFullscreen?.().catch(() => {});
+    } else {
+      void els.stage.requestFullscreen?.().catch(() => {});
+    }
+  });
+
+  els.stage.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (e.key === ' ' || e.key === 'k') {
+      e.preventDefault();
+      els.btnPlay.click();
+    } else if (e.key === 'm') {
+      els.btnMute.click();
+    } else if (e.key === 'f') {
+      els.btnFs.click();
+    }
+  });
+}

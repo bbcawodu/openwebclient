@@ -1,0 +1,11 @@
+export {
+  buildShakaConfig,
+  resolveShakaModule,
+  type ShakaConfig,
+  type ShakaModuleLike,
+  type ShakaPlayerInstanceLike,
+} from './buildShakaConfig.ts';
+export {
+  createShakaEngineAdapter,
+  type CreateShakaAdapterOptions,
+} from './createShakaEngineAdapter.ts';

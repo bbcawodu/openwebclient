@@ -1,0 +1,91 @@
+import type { EventBus } from '../../core/types.ts';
+
+export const DRM_KEY_SYSTEMS = Object.freeze({
+  WIDEVINE: 'com.widevine.alpha',
+  PLAYREADY: 'com.microsoft.playready',
+  FAIRPLAY: 'com.apple.fps.1_0',
+} as const);
+
+export interface DrmKeySessionLike {
+  keyStatuses?: { forEach?(cb: (status: string) => void): void };
+  addEventListener?(type: string, listener: (ev: { message?: ArrayBuffer }) => void): void;
+  generateRequest(initDataType: string, initData: BufferSource): Promise<void>;
+  update(response: BufferSource): Promise<void>;
+  close?(): Promise<void>;
+}
+
+export interface DrmFetchLike {
+  (
+    url: string,
+    init?: { method?: string; headers?: Record<string, string>; body?: ArrayBuffer },
+  ): Promise<{ ok: boolean; status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
+}
+
+export interface CodedError extends Error {
+  code?: string;
+}
+
+export async function exchangeDrmLicense({
+  session,
+  messagePayload,
+  licenseUrl,
+  licenseHeaders,
+  fetchImpl,
+  activeKeySystem,
+  eventBus,
+}: {
+  session: DrmKeySessionLike;
+  messagePayload: ArrayBuffer | undefined;
+  licenseUrl?: string;
+  licenseHeaders?: Record<string, string>;
+  fetchImpl?: DrmFetchLike | null;
+  activeKeySystem: string | null;
+  eventBus?: EventBus | null;
+}): Promise<void> {
+  if (!licenseUrl || typeof fetchImpl !== 'function') {
+    throw new Error('DRM license acquisition requires licenseUrl and fetchImpl.');
+  }
+  const res = await fetchImpl(licenseUrl, {
+    method: 'POST',
+    headers: { 'content-type': 'application/octet-stream', ...licenseHeaders },
+    body: messagePayload,
+  });
+  if (!res.ok) {
+    const err = new Error(`DRM license request failed (${res.status})`) as CodedError;
+    err.code = `DRM_LICENSE_HTTP_${res.status}`;
+    throw err;
+  }
+  const licenseBuf = await res.arrayBuffer();
+  await session.update(licenseBuf);
+  if (eventBus) eventBus.emit('drm:license-updated', { keySystem: activeKeySystem });
+}
+
+export function emitDrmKeyStatuses({
+  session,
+  activeKeySystem,
+  eventBus,
+}: {
+  session: DrmKeySessionLike;
+  activeKeySystem: string | null;
+  eventBus?: EventBus | null;
+}): void {
+  const statuses: string[] = [];
+  if (session.keyStatuses && typeof session.keyStatuses.forEach === 'function') {
+    session.keyStatuses.forEach((status) => statuses.push(status));
+  }
+  if (!eventBus) return;
+
+  if (statuses.includes('output-restricted')) {
+    eventBus.emit('drm:error', {
+      code: 'DRM_OUTPUT_RESTRICTED',
+      message: 'HDCP output restriction blocked protected playback.',
+    });
+  } else if (statuses.includes('expired')) {
+    eventBus.emit('drm:error', {
+      code: 'DRM_LICENSE_EXPIRED',
+      message: 'DRM license expired; re-acquisition required.',
+    });
+  } else {
+    eventBus.emit('drm:key-status', { keySystem: activeKeySystem, statuses });
+  }
+}

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createEventBus } from '../eventBus.js';
-import { createFeatureFlags } from '../featureFlags.js';
-import { createI18n } from '../i18n.js';
+import { createEventBus } from '../eventBus.ts';
+import { createFeatureFlags } from '../featureFlags.ts';
+import { createI18n } from '../i18n.ts';
 
 describe('createI18n', () => {
   let eventBus;

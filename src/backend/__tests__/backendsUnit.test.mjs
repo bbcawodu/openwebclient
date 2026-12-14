@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createJsonHttpClient } from '../httpClient.js';
+import { createJsonHttpClient } from '../httpClient.ts';
 import {
   assertMediaBackendContract,
   createInMemoryBackendAdapter,
   createJellyfinBackendAdapter,
   createStreamingOttBackendAdapter,
   normalizeMediaItem,
-} from '../index.js';
+} from '../index.ts';
 
 describe('MediaBackendContract & normalizeMediaItem', () => {
   it('validates required adapter slices and rejects malformed objects', () => {

@@ -1,18 +1,38 @@
 {
   "name": "shared-browser-client-components",
   "version": "0.1.0",
-  "description": "Framework-agnostic, plain-JavaScript event-based/reactive UI components, spatial/pointer/gamepad input, DeviceContext contracts, and media playback primitives for Smart TVs, desktop/mobile browsers, and game consoles.",
+  "description": "Framework-agnostic, strictly typed TypeScript event-based/reactive Web Components, spatial/pointer/gamepad input, DeviceContext contracts, and media playback primitives for Smart TVs, desktop/mobile browsers, and game consoles.",
   "type": "module",
-  "main": "./src/index.js",
+  "main": "./dist-lib/index.js",
+  "types": "./dist-lib/index.d.ts",
   "exports": {
-    ".": "./src/index.js",
-    "./core": "./src/core/index.js",
-    "./platform": "./src/platform/index.js",
-    "./backend": "./src/backend/index.js",
-    "./media": "./src/media/index.js",
-    "./components": "./src/components/index.js"
+    ".": {
+      "types": "./dist-lib/index.d.ts",
+      "import": "./dist-lib/index.js"
+    },
+    "./core": {
+      "types": "./dist-lib/core/index.d.ts",
+      "import": "./dist-lib/core/index.js"
+    },
+    "./platform": {
+      "types": "./dist-lib/platform/index.d.ts",
+      "import": "./dist-lib/platform/index.js"
+    },
+    "./backend": {
+      "types": "./dist-lib/backend/index.d.ts",
+      "import": "./dist-lib/backend/index.js"
+    },
+    "./media": {
+      "types": "./dist-lib/media/index.d.ts",
+      "import": "./dist-lib/media/index.js"
+    },
+    "./components": {
+      "types": "./dist-lib/components/index.d.ts",
+      "import": "./dist-lib/components/index.js"
+    }
   },
   "files": [
+    "dist-lib",
     "src",
     "workbench"
   ],
@@ -20,11 +40,13 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "build": "node scripts/build-workbench.mjs",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.workbench.json --noEmit",
+    "build:lib": "tsc",
+    "build": "npm run build:lib && tsc -p tsconfig.workbench.json && node scripts/build-workbench.mjs",
     "quality:check": "npx build-once-spa check-quality --root .",
     "deploy:plan": "npx build-once-spa plan --mode preview --dist dist --bucket example-workbench-bucket --pr 1 --site-url https://workbench.example.com",
     "dev:edge": "node ../build-once-spa-platform/tools/local-edge-server/server.mjs --dist dist",
-    "test": "node --test src/core/__tests__/*.test.mjs src/core/errorManager/__tests__/*.test.mjs src/platform/__tests__/*.test.mjs src/backend/__tests__/*.test.mjs src/media/__tests__/*.test.mjs src/components/__tests__/*.test.mjs tests/*.test.mjs"
+    "test": "npm run build:lib && node --test src/core/__tests__/*.test.mjs src/core/errorManager/__tests__/*.test.mjs src/platform/__tests__/*.test.mjs src/backend/__tests__/*.test.mjs src/media/__tests__/*.test.mjs src/components/__tests__/*.test.mjs tests/*.test.mjs"
   },
   "dependencies": {
     "@build-once-spa/deploy-cli": "file:../build-once-spa-platform/packages/deploy-cli",
@@ -32,9 +54,13 @@
     "@build-once-spa/vite": "file:../build-once-spa-platform/packages/vite-adapter",
     "shaka-player": "^5.3.8"
   },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.9.3"
+  },
   "keywords": [
+    "typescript",
     "web-components",
-    "vanilla-js",
     "reactive",
     "event-driven",
     "smart-tv",

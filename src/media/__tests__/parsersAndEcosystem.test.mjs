@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createInMemoryBackendAdapter } from '../../backend/index.js';
-import { createEventBus } from '../../core/eventBus.js';
+import { createInMemoryBackendAdapter } from '../../backend/index.ts';
+import { createEventBus } from '../../core/eventBus.ts';
 import {
   buildBifBuffer,
   createAudioQueue,
@@ -12,7 +12,7 @@ import {
   getActiveCues,
   parseBif,
   parseSubtitles,
-} from '../index.js';
+} from '../index.ts';
 
 describe('parseBif & buildBifBuffer', () => {
   it('round-trips binary BIF trickplay frames and rejects invalid headers', () => {

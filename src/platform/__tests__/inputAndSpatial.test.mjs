@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createEventBus } from '../../core/eventBus.js';
-import { createInputManager, INPUT_ACTIONS } from '../input/index.js';
+import { createEventBus } from '../../core/eventBus.ts';
+import { createInputManager, INPUT_ACTIONS } from '../input/index.ts';
 import {
   collectFocusableElements,
   createSpatialDomNavigator,
   findNearestRectInDirection,
-} from '../spatialDomNavigator.js';
+} from '../spatialDomNavigator.ts';
 
 describe('createInputManager', () => {
   let eventBus;

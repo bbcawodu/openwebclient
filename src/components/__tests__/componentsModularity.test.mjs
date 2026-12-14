@@ -3,9 +3,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml } from '../domUtils.js';
-import { applyVirtualKeyToQuery } from '../discovery/SbcSearchView.js';
-import { syncStatusAndButtons, syncTimeline } from '../video-player/playerViewSync.js';
+import { escapeHtml } from '../domUtils.ts';
+import { applyVirtualKeyToQuery } from '../discovery/SbcSearchView.ts';
+import { syncStatusAndButtons, syncTimeline } from '../video-player/playerViewSync.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const COMPONENTS_DIR = path.resolve(__dirname, '..');
@@ -18,7 +18,7 @@ async function collectComponentJsFiles(dir) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       files.push(...(await collectComponentJsFiles(full)));
-    } else if (entry.name.endsWith('.js')) {
+    } else if (entry.name.endsWith('.ts')) {
       files.push(full);
     }
   }

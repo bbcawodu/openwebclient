@@ -12,7 +12,7 @@ import {
   createSpatialDomNavigator,
   detectTargetPlatform,
   findNearestRectInDirection,
-} from '../src/index.js';
+} from '../dist-lib/index.js';
 
 describe('Platform & Spatial Navigation Integration Suite', () => {
   it('DeviceContext covers all 10 client targets across Browser, Smart TV, and Console classes', () => {

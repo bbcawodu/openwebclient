@@ -8,7 +8,7 @@ import {
   createJellyfinBackendAdapter,
   createStreamingOttBackendAdapter,
   normalizeMediaItem,
-} from '../src/index.js';
+} from '../dist-lib/index.js';
 
 describe('Backend Adapters Integration Suite', () => {
   it('MediaBackendContract validates shape strictly and normalizeMediaItem unifies OTT & Jellyfin DTOs', () => {

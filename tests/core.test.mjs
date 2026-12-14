@@ -15,7 +15,7 @@ import {
   createTelemetryPipeline,
   generateQrMatrix,
   renderQrSvg,
-} from '../src/index.js';
+} from '../dist-lib/index.js';
 
 describe('Core Primitives Integration Suite', () => {
   it('EventBus supports on, once, wildcard *, bounded history, and rejects invalid event names', () => {

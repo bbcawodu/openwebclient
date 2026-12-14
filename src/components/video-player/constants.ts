@@ -1,0 +1,44 @@
+import type { SkipSegment } from '../../backend/types.ts';
+import type { SubtitleStyleOptions } from '../../media/types.ts';
+
+export interface PlayerViewState {
+  status: string;
+  item?: { id?: string; title?: string; [key: string]: unknown } | null;
+  positionSec: number;
+  durationSec: number;
+  playbackRate: number;
+  playMethod: string;
+  audioTrack: string;
+  audioTracks: string[];
+  subtitleTrack: string;
+  subtitleTracks: string[];
+  subtitleStyle: SubtitleStyleOptions;
+  isLive: boolean;
+  activeSkipSegment: SkipSegment | null;
+  activeAdBreak: { remainingSec?: number; [key: string]: unknown } | null;
+  upNextItem: { title?: string; [key: string]: unknown } | null;
+  upNextCountdownSec: number;
+}
+
+export const DEFAULT_PLAYER_STATE: PlayerViewState = Object.freeze({
+  status: 'idle',
+  item: { title: 'No Media Loaded' },
+  positionSec: 0,
+  durationSec: 0,
+  playbackRate: 1,
+  playMethod: 'DirectStream',
+  audioTrack: 'en-US',
+  audioTracks: ['en-US'],
+  subtitleTrack: 'off',
+  subtitleTracks: ['off', 'en-US'],
+  subtitleStyle: {
+    fontSize: 'medium',
+    backgroundOpacity: 0.75,
+    edgeStyle: 'drop-shadow',
+  },
+  isLive: false,
+  activeSkipSegment: null,
+  activeAdBreak: null,
+  upNextItem: null,
+  upNextCountdownSec: 0,
+});

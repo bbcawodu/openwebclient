@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createEventBus } from '../../core/eventBus.js';
-import { createDefaultClientState, createReactiveStore } from '../../core/store/index.js';
-import { createPlaybackEngine } from '../playback/index.js';
+import { createEventBus } from '../../core/eventBus.ts';
+import { createDefaultClientState, createReactiveStore } from '../../core/store/index.ts';
+import { createPlaybackEngine } from '../playback/index.ts';
 
 describe('createPlaybackEngine', () => {
   let eventBus;

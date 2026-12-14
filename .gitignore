@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-lib/
+dist-workbench/
 coverage/
 .DS_Store
 *.log
