@@ -3,91 +3,13 @@ import {
   createCapabilityMap,
   normalizeMediaItem,
 } from './contract.js';
-
-const DEFAULT_SEED_ITEMS = [
-  {
-    id: 'feature-001',
-    title: 'Atmospheric Physics: Field Recordings',
-    kind: 'MOVIE',
-    libraryId: 'lib-movies',
-    rating: 'PG',
-    year: 2026,
-    genres: ['Documentary', 'Science'],
-    durationSec: 3420,
-    resumeSec: 420,
-    synopsis: 'Reference documentary stream demonstrating DirectPlay, adaptive ABR, skip segments, and trickplay cues.',
-    skipSegments: [
-      { label: 'Intro', startSec: 20, endSec: 75 },
-      { label: 'Credits', startSec: 3320, endSec: 3420 },
-    ],
-    communityRating: 4.8,
-  },
-  {
-    id: 'series-002',
-    title: 'Systems Architecture Foundations',
-    kind: 'SERIES',
-    libraryId: 'lib-shows',
-    rating: 'G',
-    year: 2026,
-    genres: ['Education', 'Engineering'],
-    durationSec: 2700,
-    synopsis: 'Modular multi-season lecture series covering dependency inversion, edge caching, and media delivery.',
-    seasons: [{ id: 's-201', title: 'Season 1', seasonNumber: 1 }],
-    episodes: [
-      { id: 'ep-201', seasonId: 's-201', title: 'S1E1: Dependency Inversion', durationSec: 1350, durationLabel: '22m' },
-      { id: 'ep-202', seasonId: 's-201', title: 'S1E2: Edge Cache Discipline', durationSec: 1350, durationLabel: '23m' },
-    ],
-    communityRating: 4.9,
-  },
-  {
-    id: 'music-003',
-    title: 'Ambient Telemetry Suite',
-    kind: 'AUDIO',
-    libraryId: 'lib-music',
-    artist: 'OpenClient Ensemble',
-    album: 'Reference Acoustics Vol. 1',
-    rating: 'G',
-    year: 2026,
-    genres: ['Ambient', 'Instrumental'],
-    durationSec: 264,
-    synopsis: 'Lossless audio track for testing persistent audio queue and mini-player controls.',
-  },
-  {
-    id: 'doc-004',
-    title: 'Marine Acoustics Archive',
-    kind: 'MOVIE',
-    libraryId: 'lib-movies',
-    rating: 'G',
-    year: 2025,
-    genres: ['Documentary', 'Nature'],
-    durationSec: 3100,
-    synopsis: 'Deep-ocean acoustic field survey.',
-    communityRating: 4.6,
-  },
-  {
-    id: 'doc-005',
-    title: 'Precision Optics & Microscopy',
-    kind: 'MOVIE',
-    libraryId: 'lib-movies',
-    rating: 'PG',
-    year: 2026,
-    genres: ['Science'],
-    durationSec: 2880,
-    synopsis: 'High-contrast imaging study.',
-    communityRating: 4.7,
-  },
-];
-
-const DEFAULT_LIVE_CHANNELS = [
-  { id: 'ch-101', number: '101', title: 'Open Observatory Live', kind: 'LIVE', isLive: true, rating: 'NR' },
-  { id: 'ch-102', number: '102', title: 'Public Science Broadcast', kind: 'LIVE', isLive: true, rating: 'G' },
-];
-
-const DEFAULT_EPG = [
-  { id: 'prog-1', channelId: 'ch-101', title: 'Orbital Weather Briefing', startIso: '2026-12-14T18:00:00Z', endIso: '2026-12-14T19:00:00Z' },
-  { id: 'prog-2', channelId: 'ch-101', title: 'Deep Space Telemetry Feed', startIso: '2026-12-14T19:00:00Z', endIso: '2026-12-14T20:00:00Z' },
-  { id: 'prog-3', channelId: 'ch-102', title: 'Optics Lab Live Demo', startIso: '2026-12-14T18:00:00Z', endIso: '2026-12-14T19:30:00Z' },
-];
+import {
+  DEFAULT_EPG,
+  DEFAULT_LIVE_CHANNELS,
+  DEFAULT_SEED_ITEMS,
+  OPEN_REFERENCE_STREAMS,
+  buildSampleWebVtt,
+} from './seedData.js';
 
 /**
  * Zero-network deterministic DI backend implementing the full `MediaBackendContract`
@@ -332,30 +254,15 @@ export function createInMemoryBackendAdapter({
     playback: {
       async resolvePlaybackInfo(itemId, { lowMemoryMode = false } = {}) {
         const item = catalogItems.find((i) => i.id === itemId) || liveChannels.find((c) => c.id === itemId) || catalogItems[0];
-        // Open CORS-enabled Google Shaka public reference streams (DASH & HLS)
-        // so hitting Play in a real browser immediately decodes real adaptive video + audio
-        const openDashUrl = 'https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd';
-        const openHlsUrl = 'https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8';
         const useHls = isJellyfin;
-        const sampleVtt = `WEBVTT
-
-00:00:00.500 --> 00:00:05.000
-OpenClient Media — Adaptive Shaka Player (${useHls ? 'HLS' : 'MPEG-DASH'})
-
-00:00:05.500 --> 00:00:12.000
-Now playing: ${item.title}
-
-00:00:12.500 --> 00:00:22.000
-Live WebVTT captions synced directly to HTML5 video timeupdate.`;
-
         return {
           itemId: item.id,
-          streamUrl: useHls ? openHlsUrl : openDashUrl,
+          streamUrl: useHls ? OPEN_REFERENCE_STREAMS.hls : OPEN_REFERENCE_STREAMS.dash,
           format: useHls ? 'hls' : 'dash',
           playMethod: isJellyfin ? (lowMemoryMode ? 'Transcode' : 'DirectPlay') : 'DirectStream',
           audioTracks: ['en-US', 'ja-JP', 'es-419'],
           subtitleTracks: ['off', 'en-US', 'es-419', 'fr-FR'],
-          sampleSubtitlesVtt: sampleVtt,
+          sampleSubtitlesVtt: buildSampleWebVtt(item.title, useHls ? 'HLS' : 'MPEG-DASH'),
           skipSegments: item.skipSegments || [],
           trickplayCues: [
             { startSec: 0, endSec: 60, spriteUrl: `./trickplay/${item.id}/0.jpg` },

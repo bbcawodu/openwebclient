@@ -3,6 +3,7 @@ import {
   createCapabilityMap,
   normalizeMediaItem,
 } from './contract.js';
+import { createJsonHttpClient } from './httpClient.js';
 
 /**
  * Jellyfin Server REST API Adapter (parity with `jellyfin/jellyfin-web`).
@@ -39,40 +40,12 @@ export function createJellyfinBackendAdapter({
     return `MediaBrowser ${parts.join(', ')}`;
   }
 
-  async function request(method, pathname, { body, query } = {}) {
-    if (typeof fetchImpl !== 'function') {
-      throw new Error('JellyfinBackendAdapter requires a fetch implementation.');
-    }
-    const url = new URL(`${origin}${pathname}`);
-    if (query) {
-      for (const [k, v] of Object.entries(query)) {
-        if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
-      }
-    }
-    const headers = {
-      accept: 'application/json',
-      authorization: buildMediaBrowserAuthHeader(),
-    };
-    if (body !== undefined) {
-      headers['content-type'] = 'application/json';
-    }
-
-    const res = await fetchImpl(url.toString(), {
-      method,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
-    if (!res.ok) {
-      const err = new Error(`Jellyfin API ${method} ${pathname} failed (${res.status})`);
-      err.status = res.status;
-      err.code = `JELLYFIN_HTTP_${res.status}`;
-      throw err;
-    }
-    if (res.status === 204) return null;
-    const ct = res.headers?.get?.('content-type') || '';
-    if (ct && !ct.includes('json')) return null;
-    return res.json();
-  }
+  const request = createJsonHttpClient({
+    origin,
+    fetchImpl,
+    errorPrefix: 'JELLYFIN',
+    getHeaders: () => ({ authorization: buildMediaBrowserAuthHeader() }),
+  });
 
   function buildDeviceProfile() {
     const maxBitrate = (deviceContext?.playbackProfile?.maxBitrateKbps || 12000) * 1000;

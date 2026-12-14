@@ -3,6 +3,7 @@ import {
   createCapabilityMap,
   normalizeMediaItem,
 } from './contract.js';
+import { createJsonHttpClient } from './httpClient.js';
 
 /**
  * Clean-room Streaming OTT / SVOD Backend Adapter (production multi-client OTT parity).
@@ -22,45 +23,17 @@ export function createStreamingOttBackendAdapter({
   let activeProfileId = null;
   let currentUser = null;
 
-  async function request(method, pathname, { body, query, auth = true } = {}) {
-    if (typeof fetchImpl !== 'function') {
-      throw new Error('StreamingOttBackendAdapter requires a fetch implementation.');
-    }
-    const url = new URL(`${origin}${pathname}`);
-    if (query) {
-      for (const [k, v] of Object.entries(query)) {
-        if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
-      }
-    }
-    const headers = {
-      accept: 'application/json',
+  const request = createJsonHttpClient({
+    origin,
+    fetchImpl,
+    errorPrefix: 'OTT',
+    getHeaders: ({ auth }) => ({
       'x-client-id': clientId,
       'x-device-target': deviceContext?.targetId ?? 'desktop-web',
-    };
-    if (auth && accessToken) {
-      headers.authorization = `Bearer ${accessToken}`;
-    }
-    if (activeProfileId) {
-      headers['x-profile-id'] = activeProfileId;
-    }
-    if (body !== undefined) {
-      headers['content-type'] = 'application/json';
-    }
-
-    const res = await fetchImpl(url.toString(), {
-      method,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
-    if (!res.ok) {
-      const err = new Error(`OTT API ${method} ${pathname} failed (${res.status})`);
-      err.status = res.status;
-      err.code = `OTT_HTTP_${res.status}`;
-      throw err;
-    }
-    if (res.status === 204) return null;
-    return res.json();
-  }
+      ...(auth && accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
+      ...(activeProfileId ? { 'x-profile-id': activeProfileId } : {}),
+    }),
+  });
 
   const adapter = {
     id: 'streaming-ott',
