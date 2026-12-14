@@ -33,9 +33,14 @@ This repository **never re-implements** runtime base-path resolution, subpath de
 
 ## Full Client Parity Summary
 
-- **Client Classes (`src/platform/`):** General Browsers (`desktop-web`, `mobile-web`), Smart TVs (`tizen`, `webos`, `vidaa`, `vizio`, `sky`, `titanos`), and Game Consoles (`playstation`, `xbox`) with unified Pointer + Touch + Keyboard + TV Remote LRUD + W3C Gamepad API input.
-- **Media & Ecosystem Controllers (`src/media/`):** `createPlaybackEngine` (hardware ABR/buffer/DRM profiles, `DirectPlay`/`Transcode`, speed `0.5x–2x`, skip segments, ad-break lockouts, up-next countdown, concurrency guards, subtitle appearance), `createTrickplayIndex`, `createAudioQueue`, `createSyncPlayController`, `createDownloadManager`, `createCastController`.
-- **21 Plain-JS Web Components (`src/components/`):** `sbc-button`, `sbc-modal`, `sbc-side-nav`, `sbc-virtual-keyboard`, `sbc-notification-center`, `sbc-app-version`, `sbc-hero`, `sbc-carousel`, `sbc-content-details`, `sbc-search-view`, `sbc-auth-gate` (email/PIN/QR/Quick Connect), `sbc-profile-switcher`, `sbc-settings-panel`, `sbc-video-player`, `sbc-live-tv-guide` (EPG + DVR), `sbc-syncplay-panel`, `sbc-audio-mini-player`, `sbc-downloads-panel`, `sbc-cast-picker`, `sbc-subtitle-previewer`, `sbc-admin-dashboard`.
+- **Client Classes (`src/platform/`):** General Browsers (`desktop-web`, `mobile-web`), Smart TVs (`tizen`, `webos`, `vidaa`, `vizio`, `sky`, `titanos`), and Game Consoles (`playstation`, `xbox`) with unified Pointer + Touch + Keyboard + TV Remote LRUD + W3C Gamepad API input, plus real DOM `getBoundingClientRect()` spatial navigation & modal focus trapping (`createSpatialDomNavigator`).
+- **Production Media, DRM & Ad Stack (`src/media/`):**
+  - `createVideoElementDriver` (real HTML5 `<video>`, pluggable DASH/HLS hooks, Smart TV MSE buffer gap-jump recovery, live QoS telemetry)
+  - `createDrmController` (W3C EME Widevine/PlayReady/FairPlay negotiation, license exchange, HDCP `output-restricted` & `expired` error surfacing)
+  - `parseBif` / `buildBifBuffer` (real binary `.bif` trickplay parser), `parseSubtitles` (WebVTT + SRT + ASS/SSA + XSS sanitization + style CSS), `createAdBreakManager` (VAST quartile beacons + skip-offset lockouts)
+  - `createPlaybackEngine`, `createAudioQueue`, `createSyncPlayController`, `createDownloadManager`, `createCastController`
+- **Localization & QR (`src/core/`):** 7 built-in locales (`en-US`, `es-419`, `fr-FR`, `de-DE`, `pt-BR`, `ja-JP`, `ar-SA` RTL + pluralization) and deterministic zero-dependency inline QR SVG generator (`renderQrSvg`).
+- **26 Plain-JS Web Components (`src/components/`):** `sbc-button`, `sbc-modal`, `sbc-side-nav`, `sbc-virtual-keyboard`, `sbc-notification-center`, `sbc-app-version`, `sbc-hero`, `sbc-carousel`, `sbc-recycler-rail` (DOM virtualizer for 10,000+ items), `sbc-content-details`, `sbc-search-view`, `sbc-auth-gate` (email/PIN/QR SVG/Quick Connect), `sbc-profile-switcher`, `sbc-profile-manager` (CRUD + 4-digit Maturity PIN Gate), `sbc-paywall-plans` (trials + QR upgrade), `sbc-settings-panel`, `sbc-settings-router` (multi-tab locale/CC/privacy/legal/diagnostics), `sbc-error-screen`, `sbc-video-player` (`<video>` + live caption overlay + QoS HUD), `sbc-live-tv-guide` (EPG + DVR), `sbc-syncplay-panel`, `sbc-audio-mini-player`, `sbc-downloads-panel`, `sbc-cast-picker`, `sbc-subtitle-previewer`, `sbc-admin-dashboard`.
 
 ---
 

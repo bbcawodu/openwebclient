@@ -27,6 +27,13 @@ import {
   SbcSubtitlePreviewer,
   SbcSyncPlayPanel,
 } from './ecosystem.js';
+import { SbcRecyclerRail, computeVirtualWindow } from './recycler.js';
+import {
+  SbcErrorScreen,
+  SbcPaywallPlans,
+  SbcProfileManager,
+  SbcSettingsRouter,
+} from './flows.js';
 
 export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-button': SbcButton,
@@ -37,11 +44,16 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-app-version': SbcAppVersion,
   'sbc-hero': SbcHero,
   'sbc-carousel': SbcCarousel,
+  'sbc-recycler-rail': SbcRecyclerRail,
   'sbc-content-details': SbcContentDetails,
   'sbc-search-view': SbcSearchView,
   'sbc-auth-gate': SbcAuthGate,
   'sbc-profile-switcher': SbcProfileSwitcher,
+  'sbc-profile-manager': SbcProfileManager,
+  'sbc-paywall-plans': SbcPaywallPlans,
   'sbc-settings-panel': SbcSettingsPanel,
+  'sbc-settings-router': SbcSettingsRouter,
+  'sbc-error-screen': SbcErrorScreen,
   'sbc-video-player': SbcVideoPlayer,
   'sbc-live-tv-guide': SbcLiveTvGuide,
   'sbc-syncplay-panel': SbcSyncPlayPanel,
@@ -76,16 +88,22 @@ export {
   SbcCastPicker,
   SbcContentDetails,
   SbcDownloadsPanel,
+  SbcErrorScreen,
   SbcHero,
   SbcLiveTvGuide,
   SbcModal,
   SbcNotificationCenter,
+  SbcPaywallPlans,
+  SbcProfileManager,
   SbcProfileSwitcher,
+  SbcRecyclerRail,
   SbcSearchView,
   SbcSettingsPanel,
+  SbcSettingsRouter,
   SbcSideNav,
   SbcSubtitlePreviewer,
   SbcSyncPlayPanel,
   SbcVideoPlayer,
   SbcVirtualKeyboard,
+  computeVirtualWindow,
 };

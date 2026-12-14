@@ -1,3 +1,4 @@
+import { renderQrSvg } from '../core/qrSvg.js';
 import { escapeHtml } from './primitives.js';
 
 const BaseElement = typeof HTMLElement !== 'undefined' ? HTMLElement : class {};
@@ -50,7 +51,8 @@ export class SbcAuthGate extends BaseElement {
                  <input name="email" type="email" placeholder="user@example.com" required />
                  <button type="submit">Continue</button>
                </form>`
-            : `<p>${mode === 'quick-connect' ? 'Approve this Quick Connect code on an authenticated Jellyfin client:' : 'Enter this pairing code in your browser or mobile app:'}</p>
+            : `<p>${mode === 'quick-connect' ? 'Approve this Quick Connect code on an authenticated Jellyfin client:' : 'Enter or scan this pairing code in your browser or mobile app:'}</p>
+               ${mode === 'qr' || mode === 'quick-connect' ? `<div style="margin:0.5rem auto;width:fit-content;">${renderQrSvg(`https://activate.example.com/?code=${code}`, { sizePx: 128 })}</div>` : ''}
                <div class="code">${escapeHtml(code)}</div>
                <button type="button" data-action="pair">${mode === 'quick-connect' ? 'Check Quick Connect' : 'Verify Pairing'}</button>`
         }
