@@ -54,8 +54,12 @@ export function createLocalEdgeServer(options = {}) {
         const cookies = parseCookies(req.headers.cookie);
 
         if (queryToken && allowedTokens.has(queryToken)) {
+          const remaining = new URLSearchParams(url.searchParams);
+          remaining.delete('preview_token');
+          const targetPath = pathname === mountPrefix.slice(0, -1) ? mountPrefix : pathname;
+          const qs = remaining.toString();
           res.writeHead(302, {
-            location: mountPrefix,
+            location: qs ? `${targetPath}?${qs}` : targetPath,
             'set-cookie': `preview_token=${encodeURIComponent(queryToken)}; Path=/previews/; HttpOnly; SameSite=Lax`,
           });
           res.end();
