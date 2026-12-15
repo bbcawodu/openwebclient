@@ -1,15 +1,15 @@
 import { normalizeMediaItem, type RawMediaItemInput } from '../contract.ts';
 import type { JsonHttpRequest, PlaybackInfoResult } from '../types.ts';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
+import {
+  extractDirectPlayDiagnostics,
+  extractJellyfinSubtitleAssets,
+  fetchJellyfinSkipSegments,
+  type JellyfinMediaSource,
+} from './playbackMetadata.ts';
 
 interface JellyfinPlaybackInfoResponse {
-  MediaSources?: Array<{
-    Id?: string;
-    SupportsDirectPlay?: boolean;
-    SupportsDirectStream?: boolean;
-    TranscodingUrl?: string;
-    MediaStreams?: Array<{ Type?: string; Language?: string; DisplayTitle?: string; Index?: number }>;
-  }>;
+  MediaSources?: Array<JellyfinMediaSource>;
   PlaySessionId?: string;
 }
 
@@ -96,24 +96,36 @@ export function createJellyfinUserDataAndPlayback({
       );
 
       const source = data.MediaSources?.[0] ?? {};
-      const playMethod = source.SupportsDirectPlay
-        ? 'DirectPlay'
-        : source.SupportsDirectStream
-          ? 'DirectStream'
-          : 'Transcode';
-      const streamUrl =
-        playMethod === 'Transcode' && source.TranscodingUrl
-          ? `${origin}${source.TranscodingUrl}`
-          : `${origin}/Videos/${encodeURIComponent(itemId)}/stream?Static=true&MediaSourceId=${encodeURIComponent(source.Id || itemId)}`;
-
       const streams = Array.isArray(source.MediaStreams) ? source.MediaStreams : [];
+      const mediaSourceId = source.Id || itemId;
+      const diagnostics = extractDirectPlayDiagnostics(source, streams);
+
+      const subtitleAssets = extractJellyfinSubtitleAssets(
+        origin,
+        itemId,
+        mediaSourceId,
+        streams,
+        subtitleStreamIndex,
+      );
+      const skipSegments = await fetchJellyfinSkipSegments(request, itemId);
+      const streamUrl =
+        diagnostics.playMethod === 'Transcode' && source.TranscodingUrl
+          ? `${origin}${source.TranscodingUrl}`
+          : `${origin}/Videos/${encodeURIComponent(itemId)}/stream?Static=true&MediaSourceId=${encodeURIComponent(mediaSourceId)}`;
+
       return {
         itemId,
-        mediaSourceId: source.Id || itemId,
+        mediaSourceId,
         playSessionId: data.PlaySessionId || null,
         streamUrl,
-        format: playMethod === 'Transcode' ? 'hls' : 'direct',
-        playMethod,
+        format: diagnostics.playMethod === 'Transcode' ? 'hls' : 'direct',
+        playMethod: diagnostics.playMethod,
+        transcodeReasons: diagnostics.transcodeReasons,
+        container: diagnostics.container,
+        videoCodec: diagnostics.videoCodec,
+        audioCodec: diagnostics.audioCodec,
+        assSubtitleUrl: subtitleAssets.assSubtitleUrl,
+        fontAttachmentUrls: subtitleAssets.fontAttachmentUrls,
         audioTracks: streams
           .filter((s) => s.Type === 'Audio')
           .map((s) => s.Language || s.DisplayTitle || `audio-${String(s.Index ?? 0)}`),
@@ -123,10 +135,13 @@ export function createJellyfinUserDataAndPlayback({
             .filter((s) => s.Type === 'Subtitle')
             .map((s) => s.Language || s.DisplayTitle || `sub-${String(s.Index ?? 0)}`),
         ],
-        skipSegments: [],
+        skipSegments,
         trickplayCues: [],
         adBreaks: [],
       };
+    },
+    async getMediaSegments(itemId: string) {
+      return fetchJellyfinSkipSegments(request, itemId);
     },
     async reportProgress({ itemId, positionSec, state: playState, playSessionId }: { itemId: string; positionSec?: number; state?: string; playSessionId?: string | null }) {
       return request('POST', '/Sessions/Playing/Progress', {

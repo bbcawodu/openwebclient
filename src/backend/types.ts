@@ -70,6 +70,12 @@ export interface PlaybackInfoResult {
   streamUrl: string;
   format: string;
   playMethod: string;
+  transcodeReasons?: string[];
+  container?: string;
+  videoCodec?: string;
+  audioCodec?: string;
+  assSubtitleUrl?: string | null;
+  fontAttachmentUrls?: string[];
   sessionToken?: string;
   drm?: unknown;
   audioTracks: string[];

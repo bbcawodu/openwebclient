@@ -17,6 +17,16 @@ import {
 } from './socketClient.ts';
 import { createJellyfinUserDataAndPlayback } from './userDataAndPlayback.ts';
 
+export {
+  extractDirectPlayDiagnostics,
+  extractJellyfinSubtitleAssets,
+  fetchJellyfinSkipSegments,
+  type DirectPlayDiagnostics,
+  type JellyfinMediaSource,
+  type JellyfinMediaStream,
+  type JellyfinSubtitleAssets,
+} from './playbackMetadata.ts';
+
 /** Connection, client-header, and transport DI options for `createJellyfinBackendAdapter`. */
 export interface CreateJellyfinBackendOptions {
   serverUrl?: string;
