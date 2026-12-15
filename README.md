@@ -13,7 +13,7 @@
 [![Coverage Gate](https://img.shields.io/badge/Coverage-95.5%25%20L%20%7C%2075.8%25%20B%20%7C%2090.7%25%20F-10b981.svg)](./docs/testing-and-ci.md)
 [![TV Budget: 123.8 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Budget-123.8%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 
-[Visual Walkthrough & Demo (`DEMO.md`)](./DEMO.md) · [Architecture](./docs/architecture.md) · [Directory Map](./docs/directory-structure.md) · [Testing & CI](./docs/testing-and-ci.md) · [Localization](./docs/localization.md) · [Contributing](./CONTRIBUTING.md)
+[Codebase Tour](./CODEBASE_TOUR.md) · [Visual Walkthrough & Demo (`DEMO.md`)](./DEMO.md) · [Architecture](./docs/architecture.md) · [Directory Map](./docs/directory-structure.md) · [Testing & CI](./docs/testing-and-ci.md) · [Localization](./docs/localization.md) · [Contributing](./CONTRIBUTING.md)
 
 </div>
 

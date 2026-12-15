@@ -9,3 +9,7 @@ export {
   createShakaEngineAdapter,
   type CreateShakaAdapterOptions,
 } from './createShakaEngineAdapter.ts';
+export {
+  createShakaStreamEngine,
+  type ShakaStreamEngineOptions,
+} from './createShakaStreamEngine.ts';

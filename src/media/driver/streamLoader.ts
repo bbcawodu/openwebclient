@@ -1,7 +1,12 @@
 import type { EventBus } from '../../core/types.ts';
 import type { VideoCapabilityProfile } from '../../platform/types.ts';
-import { createShakaEngineAdapter, type ShakaModuleLike } from '../shaka/index.ts';
+import { createShakaStreamEngine, type ShakaModuleLike } from '../shaka/index.ts';
 import type { DrmConfigInput, StreamAdapterLike, VideoElementLike } from '../types.ts';
+import {
+  createStreamEngineRegistry,
+  isAdaptiveManifestUrl,
+  type AdaptiveStreamEngine,
+} from './streamEngineContract.ts';
 
 export type EngineFactoryFn = (args: {
   videoElement: VideoElementLike;
@@ -19,6 +24,7 @@ export interface AttachStreamOptions {
   drm?: DrmConfigInput | null;
   profile: Partial<VideoCapabilityProfile>;
   eventBus?: EventBus | null;
+  engines?: ReadonlyArray<AdaptiveStreamEngine>;
   shakaModule?: ShakaModuleLike | null;
   shakaFactory?: EngineFactoryFn | null;
   dashFactory?: EngineFactoryFn | null;
@@ -33,48 +39,42 @@ export async function attachStreamToVideo({
   drm = null,
   profile,
   eventBus,
+  engines,
   shakaModule,
   shakaFactory,
   dashFactory,
   hlsFactory,
   useShakaByDefault,
 }: AttachStreamOptions): Promise<{ activeEngine: string; adapter: StreamAdapterLike | null }> {
-  const isAdaptive =
-    format === 'dash' ||
-    format === 'hls' ||
-    /\.mpd(?:$|\?)/i.test(streamUrl || '') ||
-    /\.m3u8(?:$|\?)/i.test(streamUrl || '');
+  const registered: AdaptiveStreamEngine[] = engines ? [...engines] : [];
 
-  if (format === 'dash' && typeof dashFactory === 'function') {
-    const adapter = await dashFactory({ videoElement, streamUrl, profile, drm });
-    return { activeEngine: 'dash', adapter };
-  }
-  if (format === 'hls' && typeof hlsFactory === 'function') {
-    const adapter = await hlsFactory({ videoElement, streamUrl, profile, drm });
-    return { activeEngine: 'hls', adapter };
-  }
-  if (isAdaptive && (typeof shakaFactory === 'function' || useShakaByDefault)) {
-    try {
-      const adapter =
-        typeof shakaFactory === 'function'
-          ? await shakaFactory({ videoElement, streamUrl, profile, drm, eventBus })
-          : await createShakaEngineAdapter({
-              videoElement,
-              streamUrl,
-              profile,
-              drm,
-              shakaModule,
-              eventBus,
-            });
-      return { activeEngine: 'shaka', adapter };
-    } catch {
-      videoElement.src = streamUrl;
-      videoElement.load?.();
-      return { activeEngine: 'native-html5', adapter: null };
-    }
+  if (typeof dashFactory === 'function') {
+    registered.push({
+      id: 'dash',
+      canHandle: (src) => src.format === 'dash',
+      attach: (ctx) => dashFactory({ videoElement: ctx.videoElement, streamUrl: ctx.streamUrl, profile: ctx.profile, drm: ctx.drm ?? null }),
+    });
   }
 
-  videoElement.src = streamUrl;
-  videoElement.load?.();
-  return { activeEngine: 'native-html5', adapter: null };
+  if (typeof hlsFactory === 'function') {
+    registered.push({
+      id: 'hls',
+      canHandle: (src) => src.format === 'hls',
+      attach: (ctx) => hlsFactory({ videoElement: ctx.videoElement, streamUrl: ctx.streamUrl, profile: ctx.profile, drm: ctx.drm ?? null }),
+    });
+  }
+
+  if (typeof shakaFactory === 'function') {
+    registered.push({
+      id: 'shaka',
+      canHandle: (src) => isAdaptiveManifestUrl(src.streamUrl, src.format),
+      attach: (ctx) => shakaFactory({ videoElement: ctx.videoElement, streamUrl: ctx.streamUrl, profile: ctx.profile, drm: ctx.drm ?? null, eventBus: ctx.eventBus }),
+    });
+  } else if (useShakaByDefault) {
+    registered.push(createShakaStreamEngine({ shakaModule }));
+  }
+
+  const registry = createStreamEngineRegistry(registered);
+
+  return registry.attachStream({ videoElement, streamUrl, format, drm, profile, eventBus });
 }

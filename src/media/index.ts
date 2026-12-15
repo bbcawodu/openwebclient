@@ -29,9 +29,19 @@ export {
   type OfflineLicenseRecord,
 } from './drm/index.ts';
 export {
+  NATIVE_HTML5_STREAM_ENGINE,
+  attachStreamToVideo,
+  createStreamEngineRegistry,
   createTizenAvPlayDriver,
   createVideoElementDriver,
   findBufferedGapJumpTarget,
+  isAdaptiveManifestUrl,
+  type AdaptiveStreamEngine,
+  type AttachStreamOptions,
+  type EngineFactoryFn,
+  type StreamEngineAttachContext,
+  type StreamEngineRegistry,
+  type StreamSourceDescriptor,
   type TizenAvPlayApiLike,
   type TizenAvPlayDriver,
   type TizenAvPlayListener,
@@ -39,7 +49,9 @@ export {
 export {
   buildShakaConfig,
   createShakaEngineAdapter,
+  createShakaStreamEngine,
   resolveShakaModule,
+  type ShakaStreamEngineOptions,
 } from './shaka/index.ts';
 export { createAdBreakManager } from './adBreakManager.ts';
 export {
