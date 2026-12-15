@@ -11,12 +11,12 @@
 [![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openclient%2F*-6366f1.svg)](#60-modular-web-components-srccomponents--14-openclient-packages)
 [![Tests: 149 Passing](https://img.shields.io/badge/Tests-149%2F149%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
 
-[Architecture](./docs/architecture.md) · [Directory Map](./docs/directory-structure.md) · [Testing & CI](./docs/testing-and-ci.md) · [Localization](./docs/localization.md) · [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md)
+[Visual Walkthrough & Demo (`DEMO.md`)](./DEMO.md) · [Architecture](./docs/architecture.md) · [Directory Map](./docs/directory-structure.md) · [Testing & CI](./docs/testing-and-ci.md) · [Localization](./docs/localization.md) · [Contributing](./CONTRIBUTING.md)
 
 </div>
 
-> [!NOTE]
-> MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—built on standard ES Modules, `EventTarget`/`CustomEvent`, reactive signals, and **60 modular Custom Elements (`sbc-*`)** published across **14 granular `@openclient/*` npm packages**.
+> [!TIP]
+> MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—built on standard ES Modules, `EventTarget`/`CustomEvent`, reactive signals, and **60 modular Custom Elements (`sbc-*`)** published across **14 granular `@openclient/*` npm packages**. See **[`DEMO.md`](./DEMO.md)** for verified Workbench screenshots and 14-package publishing walkthroughs.
 
 <details>
 <summary><b>Table of Contents</b></summary>
@@ -138,18 +138,21 @@ All network adapters share `createJsonHttpClient` (`src/backend/httpClient.ts` +
 
 ## Strict Delegation to `build-once-spa-platform`
 
-| Platform Requirement | Consumed Package / Workflow | Integration Point |
-| :--- | :--- | :--- |
-| Runtime base-path, subpath stripping, asset URLs & packaged `file://` TV fallback | `@build-once-spa/runtime-base-path` | `src/core/router/createClientRouter.ts`, `src/platform/deviceContext.ts`, `src/components/primitives/SbcAppVersion.ts` |
-| Synchronous `<head>` bootstrap & `<base href>` injection | `@build-once-spa/vite` | `scripts/build-workbench.mjs` |
-| `version.json` stamping, split-cache deploy plans, live HTTP + Chromium smoke checks, PR quality gate | `@build-once-spa/deploy-cli` | `scripts/build-workbench.mjs`, `package.json`, `tests/components.test.mjs` |
-| Topological npm package publishing, `.npmrc` rendering & injectable registry checks | `@build-once-spa/npm-publisher` | `scripts/prepare-component-packages.ts`, `package.json`, `.github/workflows/publish-packages.yml` |
-| Ephemeral per-PR HTTPS previews, immutable releases & component package publishing | `bbcawodu/Build-Once-SPA-Platform/.github/workflows/{spa-preview-release,npm-publish}.yml@main` | `.github/workflows/preview-release.yml`, `.github/workflows/publish-packages.yml` |
+Only browser runtime packages (`@build-once-spa/runtime-base-path`, `shaka-player`) ship in `dependencies`; all bundler, CI verification, and publishing tools stay strictly in `devDependencies` (with `"sideEffects": false` and `./legacy` ES2017 exports):
+
+| Platform Requirement | Consumed Package / Workflow | Dependency Scope | Integration Point |
+| :--- | :--- | :--- | :--- |
+| Runtime base-path, subpath stripping, asset URLs & packaged `file://` TV fallback | `@build-once-spa/runtime-base-path` | `dependencies` *(runtime)* | `src/core/router/createClientRouter.ts`, `src/platform/deviceContext.ts`, `src/components/primitives/SbcAppVersion.ts` |
+| Synchronous `<head>` bootstrap & `<base href>` injection | `@build-once-spa/vite` | `devDependencies` *(build)* | `scripts/build-workbench.mjs` |
+| `version.json` stamping, split-cache deploy plans, live HTTP + Chromium smoke checks, PR quality gate | `@build-once-spa/deploy-cli` | `devDependencies` *(CI/test)* | `scripts/build-workbench.mjs`, `package.json`, `tests/components.test.mjs` |
+| Topological npm package publishing, `.npmrc` rendering & injectable registry checks | `@build-once-spa/npm-publisher` | `devDependencies` *(publish)* | `scripts/prepare-component-packages.ts`, `package.json`, `.github/workflows/publish-packages.yml` |
+| Ephemeral per-PR HTTPS previews, immutable releases & component package publishing | `bbcawodu/Build-Once-SPA-Platform/.github/workflows/{spa-preview-release,npm-publish}.yml@main` | `CI workflow_call` | `.github/workflows/preview-release.yml`, `.github/workflows/publish-packages.yml` |
 
 ---
 
 ## Documentation
 
+- [Visual Walkthrough & Demo Guide (`DEMO.md`)](DEMO.md) — verified Workbench screenshots (`/` vs `/previews/pr-142/`), dual-backend DI & 14-package publish walkthroughs
 - [Architecture Guide](docs/architecture.md) — layered architecture, reactive store, EventBus plugins, DI adapters, and playback/ad/QoE pipelines
 - [Directory Structure](docs/directory-structure.md) — annotated map of `src/`, `workbench/`, `scripts/`, and `tests/`
 - [Testing & CI Guide](docs/testing-and-ci.md) — unit/contract suites, headless Chromium smoke checks, and RFC-001 quality gates

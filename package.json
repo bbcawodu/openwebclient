@@ -29,12 +29,16 @@
     "./components": {
       "types": "./dist-lib/components/index.d.ts",
       "import": "./dist-lib/components/index.js"
+    },
+    "./legacy": {
+      "types": "./dist-lib/index.d.ts",
+      "import": "./dist-legacy/index.js"
     }
   },
+  "sideEffects": false,
   "files": [
     "dist-lib",
-    "src",
-    "workbench"
+    "dist-legacy"
   ],
   "engines": {
     "node": ">=22.18.0"
@@ -56,13 +60,13 @@
     "test": "npm run build:lib && node --test src/core/__tests__/*.test.mjs src/core/errorManager/__tests__/*.test.mjs src/platform/__tests__/*.test.mjs src/backend/__tests__/*.test.mjs src/media/__tests__/*.test.mjs src/components/__tests__/*.test.mjs tests/*.test.mjs"
   },
   "dependencies": {
-    "@build-once-spa/deploy-cli": "file:../build-once-spa-platform/packages/deploy-cli",
-    "@build-once-spa/npm-publisher": "file:../build-once-spa-platform/packages/npm-publisher",
     "@build-once-spa/runtime-base-path": "file:../build-once-spa-platform/packages/runtime-base-path",
-    "@build-once-spa/vite": "file:../build-once-spa-platform/packages/vite-adapter",
     "shaka-player": "^5.3.8"
   },
   "devDependencies": {
+    "@build-once-spa/deploy-cli": "file:../build-once-spa-platform/packages/deploy-cli",
+    "@build-once-spa/npm-publisher": "file:../build-once-spa-platform/packages/npm-publisher",
+    "@build-once-spa/vite": "file:../build-once-spa-platform/packages/vite-adapter",
     "@types/node": "^22.10.2",
     "typescript": "^5.9.3"
   },

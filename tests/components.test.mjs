@@ -23,13 +23,20 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 describe('Workbench & Build-Once Component Integration Suite', () => {
   it('framework-agnostic & build-once delegation invariants hold (zero React, zero Vue, 60 Web Components)', async () => {
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  const allDeps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+  const runtimeDeps = pkg.dependencies || {};
+  const devDeps = pkg.devDependencies || {};
+  const allDeps = { ...runtimeDeps, ...devDeps };
   assert.equal('react' in allDeps, false);
   assert.equal('vue' in allDeps, false);
-  assert.ok('@build-once-spa/runtime-base-path' in allDeps);
-  assert.ok('@build-once-spa/vite' in allDeps);
-  assert.ok('@build-once-spa/deploy-cli' in allDeps);
-  assert.ok('@build-once-spa/npm-publisher' in allDeps);
+  // Industry-standard dependency hygiene: only runtime packages in dependencies; build/CI/publish tools in devDependencies
+  assert.ok('@build-once-spa/runtime-base-path' in runtimeDeps);
+  assert.equal('@build-once-spa/vite' in runtimeDeps, false);
+  assert.equal('@build-once-spa/deploy-cli' in runtimeDeps, false);
+  assert.equal('@build-once-spa/npm-publisher' in runtimeDeps, false);
+  assert.ok('@build-once-spa/vite' in devDeps);
+  assert.ok('@build-once-spa/deploy-cli' in devDeps);
+  assert.ok('@build-once-spa/npm-publisher' in devDeps);
+  assert.ok('./legacy' in (pkg.exports || {}));
 
   const quality = await checkRepoQualityContract(REPO_ROOT);
   assert.equal(quality.ok, true, JSON.stringify(quality));
