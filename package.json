@@ -53,6 +53,7 @@
     "publish:plan": "npm run packages:prepare && npx build-once-spa-publish plan --packages-dir dist-packages --scope @openwebclient --skip-registry-check",
     "publish:dry-run": "npm run packages:prepare && npx build-once-spa-publish publish --packages-dir dist-packages --scope @openwebclient --skip-registry-check --dry-run",
     "publish:packages": "npm run packages:prepare && npx build-once-spa-publish publish --packages-dir dist-packages --scope @openwebclient",
+    "publish:interactive": "npm run build:lib && npm run build:legacy && npm run packages:prepare && node scripts/publish-interactive.ts",
     "build": "npm run build:lib && tsc -p tsconfig.workbench.json && node scripts/build-workbench.mjs",
     "quality:check": "npx build-once-spa check-quality --root .",
     "deploy:plan": "npx build-once-spa plan --mode preview --dist dist --bucket example-workbench-bucket --pr 1 --site-url https://workbench.example.com",
