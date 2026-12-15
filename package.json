@@ -46,6 +46,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.workbench.json --noEmit",
     "lint": "node ../build-once-spa-platform/tools/lint-rfc001.ts --no-frameworks .",
+    "docs:pdf": "node ../build-once-spa-platform/tools/render-docs-pdf.ts",
     "build:lib": "tsc",
     "build:legacy": "tsc -p tsconfig.legacy.json",
     "packages:prepare": "npm run build:lib && node scripts/prepare-component-packages.ts",

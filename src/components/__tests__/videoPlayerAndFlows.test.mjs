@@ -112,6 +112,41 @@ describe('SbcVideoPlayer controls, video events, and media loading', () => {
       assert.equal(el._bif, null);
       assert.equal(el._errorMessage, 'Manifest 404');
     });
+
+    it('should load YouTube embeds via iframe adapter, surface gateway guidance for raw RTSP, and rewrite RTSP via streamGatewayUrl', async () => {
+      const { el } = mountComponent(SbcVideoPlayer);
+      const ytRes = await el.loadNetworkUrl('https://youtu.be/dQw4w9WgXcQ?t=30', { autoplay: true });
+      assert.equal(ytRes.activeEngine, 'youtube-embed');
+      assert.equal(el._state.playMethod, 'YouTubeEmbed');
+      assert.ok(el._els.embedFrame.src.includes('youtube-nocookie.com/embed/dQw4w9WgXcQ'));
+      assert.equal(el._els.video.style.display, 'none');
+
+      const blocked = await el.loadNetworkUrl('rtsp://cam.local:554/front');
+      assert.equal(blocked, null);
+      assert.ok(el._errorMessage.includes('streamGatewayUrl'));
+      assert.equal(el._embedAdapter, null);
+      assert.equal(el._els.video.style.display, 'block');
+
+      let loadedArgs = null;
+      el._driver = {
+        async loadStream(args) {
+          loadedArgs = args;
+          return { activeEngine: 'shaka', streamUrl: args.streamUrl, adapter: null };
+        },
+        getQos: () => null,
+        setRate() {},
+        selectAudioTrack() {},
+        selectTextTrack() {},
+        requestPictureInPicture: async () => false,
+        destroy() {},
+      };
+      const proxied = await el.loadNetworkUrl('rtsp://cam.local:554/front', {
+        streamGatewayUrl: 'https://gw.local/hls',
+      });
+      assert.equal(proxied.activeEngine, 'shaka');
+      assert.equal(loadedArgs.format, 'hls');
+      assert.ok(loadedArgs.streamUrl.startsWith('https://gw.local/hls?source=rtsp'));
+    });
   });
 
   describe('bindControlEvents user interactions', () => {

@@ -60,8 +60,10 @@ export function isAdaptiveManifestUrl(streamUrl: string, format?: string): boole
   return (
     format === 'dash' ||
     format === 'hls' ||
+    format === 'smooth' ||
     /\.mpd(?:$|\?)/i.test(streamUrl || '') ||
-    /\.m3u8(?:$|\?)/i.test(streamUrl || '')
+    /\.m3u8?(?:$|\?)/i.test(streamUrl || '') ||
+    /\.ism(?:\/manifest|c)?(?:$|\?)/i.test(streamUrl || '')
   );
 }
 

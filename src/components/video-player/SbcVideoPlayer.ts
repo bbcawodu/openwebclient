@@ -1,5 +1,6 @@
 import type { ParsedBif } from '../../media/bifParser.ts';
 import type { LibassSubtitleBridge } from '../../media/jellyfin/assRendererBridge.ts';
+import type { YouTubeEmbedAdapter } from '../../media/network/index.ts';
 import type { QosMetrics, SubtitleCue } from '../../media/types.ts';
 import { BaseElement, ensureShadowRoot } from '../domUtils.ts';
 import { createBifThumbPreview } from './bifThumbPreview.ts';
@@ -26,6 +27,7 @@ export class SbcVideoPlayer extends BaseElement {
   _mounted = false;
   _els: PlayerElements | null = null;
   _driver: PlayerDriverLike | null = null;
+  _embedAdapter: YouTubeEmbedAdapter | null = null;
   _unbindVideo: (() => void) | null = null;
   _state: PlayerViewState = { ...DEFAULT_PLAYER_STATE };
   _cues: SubtitleCue[] = [];
@@ -74,9 +76,15 @@ export class SbcVideoPlayer extends BaseElement {
     this._bifPreview.revoke();
     this._assBridge?.destroy();
     this._assBridge = null;
+
     if (this._unbindVideo) {
       this._unbindVideo();
       this._unbindVideo = null;
+    }
+
+    if (this._embedAdapter) {
+      this._embedAdapter.destroy?.();
+      this._embedAdapter = null;
     }
     if (this._driver) {
       this._driver.destroy();
@@ -91,6 +99,10 @@ export class SbcVideoPlayer extends BaseElement {
 
   loadMedia(options: LoadPlayerMediaOptions) {
     return loadPlayerMedia(this, options);
+  }
+
+  loadNetworkUrl(url: string, options: Omit<LoadPlayerMediaOptions, 'streamUrl'> = {}) {
+    return loadPlayerMedia(this, { ...options, streamUrl: url });
   }
 
   ensureDom(): void {

@@ -15,6 +15,12 @@ export const PLAYER_STYLES = `
     margin-bottom: 0.65rem;
   }
   video { width: 100%; max-height: 420px; display: block; background: #000; }
+  .embed-frame { width: 100%; height: 360px; border: 0; display: none; background: #000; }
+  .url-bar { display: flex; gap: 0.45rem; margin-bottom: 0.6rem; }
+  .url-bar input {
+    flex: 1; min-width: 0; padding: 0.4rem 0.65rem; border-radius: 6px;
+    border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.82rem;
+  }
   .caption-overlay {
     position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
     max-width: 88%; padding: 0.25rem 0.65rem; border-radius: 4px;

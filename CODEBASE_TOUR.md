@@ -4,7 +4,7 @@
 
 **10-minute guided map for new engineers: zero-framework core primitives, quarantined 14-target platform capabilities, DI backends, pluggable streaming engines, and 60 `<sbc-*>` Web Components.**
 
-[Back to README](./README.md) · [Architecture](./docs/architecture.md) · [Directory Map](./docs/directory-structure.md) · [Demo](./DEMO.md)
+[<kbd>&nbsp;Back to README&nbsp;</kbd>](./README.md) [<kbd>&nbsp;Architecture&nbsp;</kbd>](./docs/architecture.md) [<kbd>&nbsp;Directory Map&nbsp;</kbd>](./docs/directory-structure.md) [<kbd>&nbsp;Demo&nbsp;</kbd>](./DEMO.md)
 
 </div>
 

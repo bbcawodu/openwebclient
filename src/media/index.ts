@@ -140,3 +140,17 @@ export {
   episodeVideosRequiredStateValidate,
   setCatalogWatchers,
 } from './watchers/index.ts';
+export {
+  SUPPORTED_VLC_PROTOCOLS,
+  createYouTubeEmbedAdapter,
+  parseYouTubeTimeParam,
+  parseYouTubeUrl,
+  resolveNetworkStream,
+  type IframeElementLike,
+  type NetworkPlaybackStrategy,
+  type ParsedNetworkStream,
+  type ResolveNetworkStreamOptions,
+  type VlcNetworkProtocol,
+  type YouTubeEmbedAdapter,
+  type YouTubeEmbedDescriptor,
+} from './network/index.ts';

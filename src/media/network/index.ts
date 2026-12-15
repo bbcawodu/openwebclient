@@ -1,0 +1,12 @@
+export { createYouTubeEmbedAdapter } from './createYouTubeEmbedAdapter.ts';
+export type {
+  IframeElementLike,
+  NetworkPlaybackStrategy,
+  ParsedNetworkStream,
+  ResolveNetworkStreamOptions,
+  VlcNetworkProtocol,
+  YouTubeEmbedAdapter,
+  YouTubeEmbedDescriptor,
+} from './networkStreamTypes.ts';
+export { parseYouTubeTimeParam, parseYouTubeUrl } from './parseYouTubeUrl.ts';
+export { resolveNetworkStream, SUPPORTED_VLC_PROTOCOLS } from './resolveNetworkStream.ts';

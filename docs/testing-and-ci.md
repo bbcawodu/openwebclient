@@ -9,7 +9,7 @@
 [![Coverage Gate](https://img.shields.io/badge/Coverage-95.5%25%20L%20%7C%2075.8%25%20B%20%7C%2090.7%25%20F-10b981.svg)](#verification-commands)
 [![RFC-001 Audit](https://img.shields.io/badge/RFC--001-AST%20Lint%20%2B%20Audit-6366f1.svg)](#verification-commands)
 
-[README](../README.md) · [Architecture](./architecture.md) · [Directory Structure](./directory-structure.md) · [Contributing](../CONTRIBUTING.md)
+[<kbd>&nbsp;README&nbsp;</kbd>](../README.md) [<kbd>&nbsp;Architecture&nbsp;</kbd>](./architecture.md) [<kbd>&nbsp;Directory Structure&nbsp;</kbd>](./directory-structure.md) [<kbd>&nbsp;Contributing&nbsp;</kbd>](../CONTRIBUTING.md)
 
 </div>
 

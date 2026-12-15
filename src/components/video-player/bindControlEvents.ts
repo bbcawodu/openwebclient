@@ -1,8 +1,10 @@
 import type { ParsedBif } from '../../media/bifParser.ts';
+import type { YouTubeEmbedAdapter } from '../../media/network/index.ts';
 import type { QosMetrics, SubtitleCue } from '../../media/types.ts';
 import { emitComponentEvent } from '../domUtils.ts';
 import type { BifThumbPreviewController } from './bifThumbPreview.ts';
 import type { PlayerViewState } from './constants.ts';
+import type { LoadPlayerMediaOptions } from './loadMediaController.ts';
 import type { PlayerDriverLike } from './playerViewSync.ts';
 import { formatTimecode, type PlayerElements } from './template.ts';
 
@@ -10,12 +12,14 @@ import { formatTimecode, type PlayerElements } from './template.ts';
 export interface VideoPlayerHostLike extends EventTarget {
   _els: PlayerElements | null;
   _driver: PlayerDriverLike | null;
+  _embedAdapter: YouTubeEmbedAdapter | null;
   _state: PlayerViewState;
   _cues: SubtitleCue[];
   _bif: ParsedBif | null;
   _bifPreview: BifThumbPreviewController;
   _qos: QosMetrics | null;
   _errorMessage: string;
+  loadMedia?(options: LoadPlayerMediaOptions): Promise<unknown>;
   ensureDom(): void;
   updateTimeline(): void;
   updateCaption(): void;
@@ -37,7 +41,16 @@ export function bindControlEvents({
   els.stage.querySelectorAll('button[data-cmd]').forEach((btn) => {
     btn.addEventListener('click', function onCommandButtonClick() {
       const cmd = btn.getAttribute('data-cmd');
-      if (cmd === 'toggle-play' && (video.src || host._driver)) {
+      if (cmd === 'toggle-play' && host._embedAdapter) {
+        if (host._state.status === 'playing') {
+          host._embedAdapter.pause();
+          host._state = { ...host._state, status: 'paused' };
+        } else {
+          host._embedAdapter.play();
+          host._state = { ...host._state, status: 'playing' };
+        }
+        host.updateStatusAndButtons();
+      } else if (cmd === 'toggle-play' && (video.src || host._driver)) {
         if (video.paused) void video.play?.().catch(() => {});
         else video.pause?.();
       } else if (cmd === 'seek-back') {
@@ -91,6 +104,8 @@ export function bindControlEvents({
 
   els.btnMute.addEventListener('click', () => {
     video.muted = !video.muted;
+    if (video.muted) host._embedAdapter?.mute();
+    else host._embedAdapter?.unMute();
     els.btnMute.textContent = video.muted ? 'Unmute' : 'Mute';
   });
 
@@ -105,6 +120,7 @@ export function bindControlEvents({
     const rate = Number(els.selRate.value) || 1;
     video.playbackRate = rate;
     host._driver?.setRate(rate);
+    host._embedAdapter?.setPlaybackRate(rate);
     host._state = { ...host._state, playbackRate: rate };
     emitComponentEvent(host, 'sbc-player-action', { command: 'set-rate', rate });
   });
@@ -136,7 +152,19 @@ export function bindControlEvents({
     }
   });
 
+  els.networkUrlForm?.addEventListener('submit', (e: Event) => {
+    e.preventDefault();
+    const url = els.networkUrlInput?.value?.trim() ?? '';
+    if (!url) return;
+
+    emitComponentEvent(host, 'sbc-player-open-url', { url });
+    void host.loadMedia?.({ streamUrl: url, autoplay: true });
+  });
+
   els.stage.addEventListener('keydown', (e: KeyboardEvent) => {
+    const tag = (e.target as { tagName?: string } | null)?.tagName?.toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
     if (e.key === ' ' || e.key === 'k') {
       e.preventDefault();
       els.btnPlay.click();

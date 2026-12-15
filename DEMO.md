@@ -9,7 +9,7 @@
 [![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openclient%2F*-6366f1.svg)](#demo-3--14-granular-openclient-packages--topological-publishing)
 [![Tests: 156 Passing](https://img.shields.io/badge/Tests-156%2F156%20Passing-22c55e.svg)](#optional-live-runbook)
 
-[README](./README.md) · [Coverage Matrix](#coverage-matrix-happy-paths--sad-paths) · [Demo 1: Workbench](#demo-1--workbench-spa-on--vs-subpath-pr-preview) · [Demo 2: Media & Backends](#demo-2--dual-backend-di-media-pipeline--parity-capabilities) · [Demo 3: 14-Package Publishing](#demo-3--14-granular-openclient-packages--topological-publishing) · [Live Runbook](#optional-live-runbook)
+[<kbd>&nbsp;README&nbsp;</kbd>](./README.md) [<kbd>&nbsp;Coverage Matrix&nbsp;</kbd>](#coverage-matrix-happy-paths--sad-paths) [<kbd>&nbsp;Demo 1: Workbench&nbsp;</kbd>](#demo-1--workbench-spa-on--vs-subpath-pr-preview) [<kbd>&nbsp;Demo 2: Media & Backends&nbsp;</kbd>](#demo-2--dual-backend-di-media-pipeline--parity-capabilities) [<kbd>&nbsp;Demo 3: 14-Package Publishing&nbsp;</kbd>](#demo-3--14-granular-openclient-packages--topological-publishing) [<kbd>&nbsp;Live Runbook&nbsp;</kbd>](#optional-live-runbook)
 
 </div>
 
