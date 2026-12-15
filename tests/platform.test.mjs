@@ -79,6 +79,15 @@ describe('Platform & Spatial Navigation Integration Suite', () => {
   input.restoreFocusState('browse');
   assert.equal(input.getFocusedId(), 'n3');
 
+  // Multi-gamepad polling isolates per-index state and throttles held analog repeat
+  const padA = { index: 0, connected: true, buttons: [], axes: [-0.9, 0] };
+  const padBDrift = { index: 1, connected: true, buttons: [], axes: [0.2, -0.2] };
+  assert.equal(input.pollGamepads([padA, padBDrift], 500)[0].action, INPUT_ACTIONS.LEFT);
+  assert.equal(input.getFocusedId(), 'n1');
+  assert.equal(input.pollGamepads([padA, padBDrift], 600).length, 0);
+  assert.equal(input.pollGamepads([padA, padBDrift], 900)[0].action, INPUT_ACTIONS.LEFT);
+  input.resetGamepadState();
+
   // Pointer switch for desktop/mobile
   input.handlePointerActivity();
   assert.equal(input.getMode(), 'pointer');

@@ -48,6 +48,10 @@ export const KEYCODE_TO_ACTION: Readonly<Record<number, InputAction>> = Object.f
   10252: INPUT_ACTIONS.PLAY_PAUSE,
 });
 
+export const DEFAULT_GAMEPAD_DEADZONE = 0.65;
+export const DEFAULT_GAMEPAD_REPEAT_DELAY_MS = 350;
+export const DEFAULT_GAMEPAD_REPEAT_INTERVAL_MS = 150;
+
 export const GAMEPAD_BUTTON_TO_ACTION: Readonly<Record<number, InputAction>> = Object.freeze({
   0: INPUT_ACTIONS.SELECT,
   1: INPUT_ACTIONS.BACK,

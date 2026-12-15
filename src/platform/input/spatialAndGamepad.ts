@@ -1,4 +1,5 @@
 import {
+  DEFAULT_GAMEPAD_DEADZONE,
   GAMEPAD_BUTTON_TO_ACTION,
   INPUT_ACTIONS,
   type InputAction,
@@ -27,13 +28,20 @@ export interface FocusableEntry {
 }
 
 export interface GamepadSnapshotLike {
+  index?: number;
+  connected?: boolean;
   buttons?: ReadonlyArray<{ pressed?: boolean } | null | undefined>;
   axes?: ReadonlyArray<number>;
+}
+
+export interface ExtractGamepadActionsOptions {
+  deadzone?: number;
 }
 
 export interface ExtractedGamepadAction {
   action: InputAction;
   source: 'gamepad' | 'gamepad-axis';
+  gamepadIndex?: number;
 }
 
 export function findBestSpatialTarget(
@@ -77,30 +85,49 @@ export function findBestSpatialTarget(
   return best;
 }
 
+export function resolveAxisDirection(
+  axes: ReadonlyArray<number> | null | undefined,
+  deadzone = DEFAULT_GAMEPAD_DEADZONE,
+): InputAction | null {
+  if (!Array.isArray(axes) || axes.length < 2) return null;
+  const ax = axes[0] ?? 0;
+  const ay = axes[1] ?? 0;
+  const absX = Math.abs(ax);
+  const absY = Math.abs(ay);
+  if (absX <= deadzone && absY <= deadzone) return null;
+  if (absX >= absY) {
+    return ax > 0 ? INPUT_ACTIONS.RIGHT : INPUT_ACTIONS.LEFT;
+  }
+  return ay > 0 ? INPUT_ACTIONS.DOWN : INPUT_ACTIONS.UP;
+}
+
 export function extractGamepadActions(
   gamepad: GamepadSnapshotLike | null | undefined,
   previousButtons: ReadonlyArray<boolean> = [],
+  options: ExtractGamepadActionsOptions = {},
 ): ExtractedGamepadAction[] {
   const actions: ExtractedGamepadAction[] = [];
-  if (!gamepad || !Array.isArray(gamepad.buttons)) return actions;
+  if (!gamepad || gamepad.connected === false) return actions;
 
-  for (let i = 0; i < gamepad.buttons.length; i += 1) {
-    const pressed = Boolean(gamepad.buttons[i]?.pressed);
-    const wasPressed = Boolean(previousButtons[i]);
-    const mapped = GAMEPAD_BUTTON_TO_ACTION[i];
-    if (pressed && !wasPressed && mapped) {
-      actions.push({ action: mapped, source: 'gamepad' });
+  const gamepadIndex = typeof gamepad.index === 'number' ? gamepad.index : undefined;
+  const withIndex = (action: InputAction, source: 'gamepad' | 'gamepad-axis'): ExtractedGamepadAction =>
+    gamepadIndex !== undefined ? { action, source, gamepadIndex } : { action, source };
+
+  if (Array.isArray(gamepad.buttons)) {
+    for (let i = 0; i < gamepad.buttons.length; i += 1) {
+      const pressed = Boolean(gamepad.buttons[i]?.pressed);
+      const wasPressed = Boolean(previousButtons[i]);
+      const mapped = GAMEPAD_BUTTON_TO_ACTION[i];
+      if (pressed && !wasPressed && mapped) {
+        actions.push(withIndex(mapped, 'gamepad'));
+      }
     }
   }
 
-  if (Array.isArray(gamepad.axes) && gamepad.axes.length >= 2) {
-    const ax = gamepad.axes[0] ?? 0;
-    const ay = gamepad.axes[1] ?? 0;
-    const deadzone = 0.65;
-    if (ax > deadzone) actions.push({ action: INPUT_ACTIONS.RIGHT, source: 'gamepad-axis' });
-    else if (ax < -deadzone) actions.push({ action: INPUT_ACTIONS.LEFT, source: 'gamepad-axis' });
-    else if (ay > deadzone) actions.push({ action: INPUT_ACTIONS.DOWN, source: 'gamepad-axis' });
-    else if (ay < -deadzone) actions.push({ action: INPUT_ACTIONS.UP, source: 'gamepad-axis' });
+  const deadzone = options.deadzone ?? DEFAULT_GAMEPAD_DEADZONE;
+  const axisAction = resolveAxisDirection(gamepad.axes, deadzone);
+  if (axisAction) {
+    actions.push(withIndex(axisAction, 'gamepad-axis'));
   }
 
   return actions;

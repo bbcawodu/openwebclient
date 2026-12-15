@@ -1,6 +1,6 @@
-import type { EventBus, Unsubscribe } from '../../core/types.ts';
-import type { DeviceContext } from '../types.ts';
+import type { Unsubscribe } from '../../core/types.ts';
 import { INPUT_ACTIONS, KEYCODE_TO_ACTION, KEY_TO_ACTION, type InputAction } from './constants.ts';
+import { createGamepadPoller, type GamepadCollectionLike } from './gamepadPoller.ts';
 import {
   extractGamepadActions,
   findBestSpatialTarget,
@@ -9,50 +9,24 @@ import {
   type GamepadSnapshotLike,
   type KeyEventLike,
 } from './spatialAndGamepad.ts';
+import type { CreateInputManagerOptions, InputManager } from './types.ts';
 
-export type { DispatchedInputAction, KeyEventLike };
+export type { CreateInputManagerOptions, DispatchedInputAction, InputManager, KeyEventLike };
 
 const DIRECTIONAL_ACTIONS = new Set<InputAction>([INPUT_ACTIONS.UP, INPUT_ACTIONS.DOWN, INPUT_ACTIONS.LEFT, INPUT_ACTIONS.RIGHT]);
-
-export interface CreateInputManagerOptions {
-  eventBus?: EventBus | null;
-  deviceContext?: Pick<DeviceContext, 'clientClass'> | null;
-  initialMode?: string | null;
-}
-
-export interface InputManager {
-  getMode(): string;
-  getFocusedId(): string | null;
-  setMode(nextMode: string): string;
-  registerFocusable(id: string, meta?: Partial<FocusableEntry>): Unsubscribe;
-  setFocus(id: string): FocusableEntry | null;
-  moveSpatial(direction: InputAction): FocusableEntry | null;
-  dispatchAction(action: InputAction | null | undefined, source?: string): DispatchedInputAction | null;
-  handleKeyEvent(event: KeyEventLike): DispatchedInputAction | null;
-  handlePointerActivity(): string;
-  handleGamepadSnapshot(
-    gamepad: GamepadSnapshotLike | null | undefined,
-    previousButtons?: ReadonlyArray<boolean>,
-  ): Array<DispatchedInputAction | null>;
-  saveFocusState(pageKey: string): void;
-  restoreFocusState(pageKey: string): FocusableEntry | null;
-}
 
 export function createInputManager({
   eventBus = null,
   deviceContext = null,
   initialMode = null,
+  gamepad: gamepadOptions,
 }: CreateInputManagerOptions = {}): InputManager {
   let activeMode =
     initialMode ||
-    (deviceContext?.clientClass === 'console'
-      ? 'gamepad'
-      : deviceContext?.clientClass === 'smart-tv'
-        ? 'spatial'
-        : 'pointer');
-
+    (deviceContext?.clientClass === 'console' ? 'gamepad' : deviceContext?.clientClass === 'smart-tv' ? 'spatial' : 'pointer');
   const focusRegistry = new Map<string, FocusableEntry>();
   const savedPageFocus = new Map<string, string>();
+  const gamepadPoller = createGamepadPoller(gamepadOptions);
   let focusedId: string | null = null;
 
   function setMode(nextMode: string): string {
@@ -118,7 +92,18 @@ export function createInputManager({
     gamepad: GamepadSnapshotLike | null | undefined,
     previousButtons: ReadonlyArray<boolean> = [],
   ): Array<DispatchedInputAction | null> {
-    return extractGamepadActions(gamepad, previousButtons).map(({ action, source }) => {
+    const extractOpts = gamepadOptions?.deadzone !== undefined ? { deadzone: gamepadOptions.deadzone } : undefined;
+    return extractGamepadActions(gamepad, previousButtons, extractOpts).map(({ action, source }) => {
+      setMode('gamepad');
+      return dispatchAction(action, source);
+    });
+  }
+
+  function pollGamepads(
+    gamepads: GamepadCollectionLike | null | undefined,
+    nowMs?: number,
+  ): Array<DispatchedInputAction | null> {
+    return gamepadPoller.poll(gamepads, nowMs).map(({ action, source }) => {
       setMode('gamepad');
       return dispatchAction(action, source);
     });
@@ -135,9 +120,9 @@ export function createInputManager({
     handleKeyEvent,
     handlePointerActivity: () => setMode('pointer'),
     handleGamepadSnapshot,
-    saveFocusState(pageKey: string) {
-      if (focusedId) savedPageFocus.set(pageKey, focusedId);
-    },
+    pollGamepads,
+    resetGamepadState: (gamepadIndex?: number) => gamepadPoller.reset(gamepadIndex),
+    saveFocusState(pageKey: string) { if (focusedId) savedPageFocus.set(pageKey, focusedId); },
     restoreFocusState(pageKey: string) {
       const targetId = savedPageFocus.get(pageKey);
       return targetId && focusRegistry.has(targetId) ? setFocus(targetId) : null;
