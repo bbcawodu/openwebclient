@@ -13,7 +13,7 @@
 </div>
 
 > [!IMPORTANT]
-> If you are planning a major architectural change or new component family, please open an issue first so we can align on the `MediaBackendContract` and `@openclient/*` package boundaries before writing code.
+> If you are planning a major architectural change or new component family, please open an issue first so we can align on the `MediaBackendContract` and `@openwebclient/*` package boundaries before writing code.
 
 ---
 

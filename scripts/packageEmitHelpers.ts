@@ -4,29 +4,29 @@ import type { ComponentPackageSpec } from '../src/packaging/index.ts';
 
 function resolveCrossPackage(domain: string, subpath: string): string {
   const clean = subpath.replace(/\/index$/, '');
-  if (domain === 'core' || domain === 'platform') return clean === 'index' || !clean ? `@openclient/${domain}` : `@openclient/${domain}/${clean}`;
+  if (domain === 'core' || domain === 'platform') return clean === 'index' || !clean ? `@openwebclient/${domain}` : `@openwebclient/${domain}/${clean}`;
 
   if (domain === 'backend') {
-    if (clean.startsWith('jellyfin')) return '@openclient/backend-jellyfin';
-    if (clean.startsWith('streamingOtt')) return '@openclient/backend-ott';
-    return clean === 'index' || !clean ? '@openclient/backend-contract' : `@openclient/backend-contract/${clean}`;
+    if (clean.startsWith('jellyfin')) return '@openwebclient/backend-jellyfin';
+    if (clean.startsWith('streamingOtt')) return '@openwebclient/backend-ott';
+    return clean === 'index' || !clean ? '@openwebclient/backend-contract' : `@openwebclient/backend-contract/${clean}`;
   }
 
   if (domain === 'media') {
-    if (clean.startsWith('shaka') || clean.startsWith('drm') || clean.startsWith('driver')) return '@openclient/media-shaka';
-    if (clean.startsWith('ads')) return '@openclient/media-ads';
-    if (clean.startsWith('books')) return '@openclient/media-books';
-    return clean === 'index' || !clean ? '@openclient/media-core' : `@openclient/media-core/${clean}`;
+    if (clean.startsWith('shaka') || clean.startsWith('drm') || clean.startsWith('driver')) return '@openwebclient/media-shaka';
+    if (clean.startsWith('ads')) return '@openwebclient/media-ads';
+    if (clean.startsWith('books')) return '@openwebclient/media-books';
+    return clean === 'index' || !clean ? '@openwebclient/media-core' : `@openwebclient/media-core/${clean}`;
   }
 
-  return `@openclient/${domain}`;
+  return `@openwebclient/${domain}`;
 }
 
 function rewriteImports(source: string, ownDomain: string | null): string {
   const withUiKit = source
-    .replace(/(from\s+['"])(?:\.\.\/)+domUtils(?:\.js)?(['"])/g, `$1@openclient/ui-kit/dom-utils$2`)
-    .replace(/(from\s+['"])(?:\.\.\/)+tokens(?:\.js)?(['"])/g, `$1@openclient/ui-kit/tokens$2`)
-    .replace(/(from\s+['"])(?:\.\.\/)+atoms\/[^'"]+(['"])/g, `$1@openclient/ui-kit$2`);
+    .replace(/(from\s+['"])(?:\.\.\/)+domUtils(?:\.js)?(['"])/g, `$1@openwebclient/ui-kit/dom-utils$2`)
+    .replace(/(from\s+['"])(?:\.\.\/)+tokens(?:\.js)?(['"])/g, `$1@openwebclient/ui-kit/tokens$2`)
+    .replace(/(from\s+['"])(?:\.\.\/)+atoms\/[^'"]+(['"])/g, `$1@openwebclient/ui-kit$2`);
 
   return withUiKit.replace(
     /(from\s+['"])((?:\.\.\/)+)(core|platform|backend|media)\/([^'"]+?)(?:\.js)?(['"])/g,
@@ -87,12 +87,12 @@ async function emitDomainSlice(
 
 async function emitUmbrellaPackage(pkgDistDir: string): Promise<void> {
   const groups: ReadonlyArray<[string, ReadonlyArray<string>]> = [
-    ['core', ['@openclient/core']],
-    ['platform', ['@openclient/platform']],
-    ['backend', ['@openclient/backend-contract', '@openclient/backend-jellyfin', '@openclient/backend-ott']],
-    ['media', ['@openclient/media-core', '@openclient/media-shaka', '@openclient/media-ads', '@openclient/media-books']],
-    ['ui', ['@openclient/ui-kit', '@openclient/ui-player', '@openclient/ui-catalog', '@openclient/ui-ecosystem']],
-    ['components', ['@openclient/ui-kit', '@openclient/ui-player', '@openclient/ui-catalog', '@openclient/ui-ecosystem']],
+    ['core', ['@openwebclient/core']],
+    ['platform', ['@openwebclient/platform']],
+    ['backend', ['@openwebclient/backend-contract', '@openwebclient/backend-jellyfin', '@openwebclient/backend-ott']],
+    ['media', ['@openwebclient/media-core', '@openwebclient/media-shaka', '@openwebclient/media-ads', '@openwebclient/media-books']],
+    ['ui', ['@openwebclient/ui-kit', '@openwebclient/ui-player', '@openwebclient/ui-catalog', '@openwebclient/ui-ecosystem']],
+    ['components', ['@openwebclient/ui-kit', '@openwebclient/ui-player', '@openwebclient/ui-catalog', '@openwebclient/ui-ecosystem']],
   ];
 
   await writeBarrel(pkgDistDir, Array.from(new Set(groups.flatMap(([, pkgs]) => pkgs))));

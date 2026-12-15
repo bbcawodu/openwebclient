@@ -15,7 +15,7 @@ import {
   createClientRouter,
   registerAllComponents,
 } from '../dist-lib/index.js';
-import { createLocalEdgeServer } from '../../build-once-spa-platform/tools/local-edge-server/server.mjs';
+import { createLocalEdgeServer } from './localEdgeServer.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');

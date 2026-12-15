@@ -16,7 +16,7 @@
 
 ## Why There Is No Nested `src/media/package.json`
 
-`src/media/` is **not** a single npm package—it is **4 independently publishable `@openclient/*` packages** emitted deterministically into `dist-packages/` by [`src/packaging/packageSpecs.ts`](../packaging/packageSpecs.ts) (`npm run packages:prepare`). Keeping manifests generated from one single source of truth avoids dual-manifest drift, keeps `shaka-player` strictly isolated to `@openclient/media-shaka`, and prevents Node ESM nested package-boundary conflicts inside `src/`.
+`src/media/` is **not** a single npm package—it is **4 independently publishable `@openwebclient/*` packages** emitted deterministically into `dist-packages/` by [`src/packaging/packageSpecs.ts`](../packaging/packageSpecs.ts) (`npm run packages:prepare`). Keeping manifests generated from one single source of truth avoids dual-manifest drift, keeps `shaka-player` strictly isolated to `@openwebclient/media-shaka`, and prevents Node ESM nested package-boundary conflicts inside `src/`.
 
 ---
 
@@ -24,10 +24,10 @@
 
 | Published Package | Source Subdirs / Files | Runtime Dependencies | Install Command |
 | :--- | :--- | :--- | :--- |
-| **`@openclient/media-core`** | `playback/`, `plugins/`, `selectors/`, `watchers/`, `jellyfin/`, `network/` *(VLC/YouTube)*, `utils/`, `bifParser`, `subtitleParser`, `syncPlayController`, `castController`, `downloadManager` | `@openclient/core`, `@openclient/platform` *(zero Shaka)* | `npm install @openclient/media-core` |
-| **`@openclient/media-shaka`** | `shaka/`, `drm/` *(FairPlay/HDCP/offline)*, `driver/` *(AVPlay/Shaka engine)* | `@openclient/media-core`, `shaka-player` | `npm install @openclient/media-shaka` |
-| **`@openclient/media-ads`** | `ads/` *(VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL)* | `@openclient/core`, `@openclient/media-core` | `npm install @openclient/media-ads` |
-| **`@openclient/media-books`** | `books/` *(CBZ/EPUB/PDF decoders + ZIP-slip guards)* | None *(zero runtime deps)* | `npm install @openclient/media-books` |
+| **`@openwebclient/media-core`** | `playback/`, `plugins/`, `selectors/`, `watchers/`, `jellyfin/`, `network/` *(VLC/YouTube)*, `utils/`, `bifParser`, `subtitleParser`, `syncPlayController`, `castController`, `downloadManager` | `@openwebclient/core`, `@openwebclient/platform` *(zero Shaka)* | `npm install @openwebclient/media-core` |
+| **`@openwebclient/media-shaka`** | `shaka/`, `drm/` *(FairPlay/HDCP/offline)*, `driver/` *(AVPlay/Shaka engine)* | `@openwebclient/media-core`, `shaka-player` | `npm install @openwebclient/media-shaka` |
+| **`@openwebclient/media-ads`** | `ads/` *(VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL)* | `@openwebclient/core`, `@openwebclient/media-core` | `npm install @openwebclient/media-ads` |
+| **`@openwebclient/media-books`** | `books/` *(CBZ/EPUB/PDF decoders + ZIP-slip guards)* | None *(zero runtime deps)* | `npm install @openwebclient/media-books` |
 
 ---
 
@@ -37,7 +37,7 @@
 # Run media-domain unit tests (playback, Shaka/DRM, ads, BIF/subtitles, books, VLC/YouTube network streams)
 npm run build:lib && node --test src/media/__tests__/*.test.mjs
 
-# Emit all 4 @openclient/media-* packages (with generated package.json + README.md) and inspect topological plan
+# Emit all 4 @openwebclient/media-* packages (with generated package.json + README.md) and inspect topological plan
 npm run publish:plan
 
 # Publish to an injectable registry (local Verdaccio, GitHub Packages, CodeArtifact, or npmjs)

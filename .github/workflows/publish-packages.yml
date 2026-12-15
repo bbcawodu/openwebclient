@@ -24,7 +24,7 @@ jobs:
     uses: bbcawodu/Build-Once-SPA-Platform/.github/workflows/npm-publish.yml@main
     with:
       registry_url: ${{ inputs.registry_url }}
-      scope: '@openclient'
+      scope: '@openwebclient'
       packages_dir: dist-packages
       prepare_command: npm run packages:prepare
       tag: ${{ inputs.tag }}

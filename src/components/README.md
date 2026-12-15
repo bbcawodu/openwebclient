@@ -20,11 +20,11 @@ Emitted into `dist-packages/` via [`src/packaging/packageSpecs.ts`](../packaging
 
 | Published Package | Source Subdirs | Key Subpaths / Scope |
 | :--- | :--- | :--- |
-| **`@openclient/ui-kit`** | `atoms/`, `primitives/`, `domUtils`, `tokens` | `./tokens`, `./dom-utils`, `BaseElement` |
-| **`@openclient/ui-player`** | `video-player/` | `<sbc-video-player>`, QoS HUD, BIF preview, skip/live badges |
-| **`@openclient/ui-catalog`** | `discovery/`, `recycler/`, `account/`, `flows/` | Rails, virtualized recycler, auth/server pickers, paywall/compliance |
-| **`@openclient/ui-ecosystem`** | `ecosystem/` | `./live-tv`, `./music`, `./books`, `./admin`, `./syncplay` |
-| **`@openclient/all`** | Umbrella re-export | Convenience meta-package combining all 13 `@openclient/*` packages |
+| **`@openwebclient/ui-kit`** | `atoms/`, `primitives/`, `domUtils`, `tokens` | `./tokens`, `./dom-utils`, `BaseElement` |
+| **`@openwebclient/ui-player`** | `video-player/` | `<sbc-video-player>`, QoS HUD, BIF preview, skip/live badges |
+| **`@openwebclient/ui-catalog`** | `discovery/`, `recycler/`, `account/`, `flows/` | Rails, virtualized recycler, auth/server pickers, paywall/compliance |
+| **`@openwebclient/ui-ecosystem`** | `ecosystem/` | `./live-tv`, `./music`, `./books`, `./admin`, `./syncplay` |
+| **`@openwebclient/all`** | Umbrella re-export | Convenience meta-package combining all 13 `@openwebclient/*` packages |
 
 ```bash
 npm run build:lib && node --test src/components/__tests__/*.test.mjs

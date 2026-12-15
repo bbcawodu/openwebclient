@@ -18,7 +18,7 @@
 </div>
 
 > [!TIP]
-> MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—built on standard ES Modules, `EventTarget`/`CustomEvent`, reactive signals, and **60 modular Custom Elements (`sbc-*`)** published across **14 granular `@openclient/*` npm packages**. See **[`DEMO.md`](./DEMO.md)** for verified Workbench screenshots and 14-package publishing walkthroughs.
+> MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—built on standard ES Modules, `EventTarget`/`CustomEvent`, reactive signals, and **60 modular Custom Elements (`sbc-*`)** published across **14 granular `@openwebclient/*` npm packages**. See **[`DEMO.md`](./DEMO.md)** for verified Workbench screenshots and 14-package publishing walkthroughs.
 
 <details>
 <summary><b>Table of Contents</b></summary>
@@ -55,7 +55,7 @@ Multi-platform streaming clients routinely duplicate UI primitives, spatial navi
 ```mermaid
 flowchart LR
     Core["Core Primitives (EventBus, Store, I18n, TCF/OneTrust Consent, Vendor Sinks, SW/SSR/WCAG, ThemeManager, Router)"] --> Media["Media & Ad Stack (Shaka MSE/EME, FairPlay/HDCP/Offline DRM, Tizen AVPlay, VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL, Trickplay, libass, QoE)"]
-    Platform["Platform Layer (14 Device Profiles, Input, SpatialNav, OEM Hooks/TTS, Tizen/webOS/Console IAP, Automation)"] --> Components["60 Modular Web Components (14 @openclient/* Packages)"]
+    Platform["Platform Layer (14 Device Profiles, Input, SpatialNav, OEM Hooks/TTS, Tizen/webOS/Console IAP, Automation)"] --> Components["60 Modular Web Components (14 @openwebclient/* Packages)"]
     Core --> Components
     Media --> Components
     Backend["Injected MediaBackendContract (OTT, Jellyfin REST + WebSocket /socket, InMemory + Retry/401)"] --> Components
@@ -77,7 +77,7 @@ flowchart LR
 ```bash
 npm install
 npm run typecheck       # Strict TypeScript check (library + Workbench)
-npm run packages:prepare  # Builds dist-lib/ + emits 14 granular @openclient/* packages into dist-packages/
+npm run packages:prepare  # Builds dist-lib/ + emits 14 granular @openwebclient/* packages into dist-packages/
 npm run publish:plan      # Topologically plans component package publishing via @build-once-spa/npm-publisher
 npm run publish:dry-run   # Runs npm publish --dry-run against an injectable registry (NPM_REGISTRY_URL)
 npm run publish:packages  # Publishes new component package versions idempotently to NPM_REGISTRY_URL
@@ -116,17 +116,17 @@ All network adapters share `createJsonHttpClient` (`src/backend/httpClient.ts` +
 
 ---
 
-## 60 Modular Web Components (`src/components/` · 14 `@openclient/*` Packages)
+## 60 Modular Web Components (`src/components/` · 14 `@openwebclient/*` Packages)
 
 | Package | Custom Elements |
 | :--- | :--- |
-| **`@openclient/sbc-atoms`** | `sbc-badge`, `sbc-progress-bar`, `sbc-spinner`, `sbc-empty-state`, `sbc-qr-code`, `sbc-media-card`, `sbc-pagination-bar`, `sbc-confirm-dialog` |
-| **`@openclient/sbc-primitives`** | `sbc-button`, `sbc-modal`, `sbc-side-nav`, `sbc-virtual-keyboard`, `sbc-notification-center`, `sbc-app-version`, `sbc-responsive-image` (`<picture>`/`srcset` + `IntersectionObserver`), `sbc-devtools-overlay` (live flags, QoS & event diagnostics) |
-| **`@openclient/sbc-discovery`** | `sbc-hero`, `sbc-carousel`, `sbc-catalog-filter-bar` (Sub/Dub/Season/Genre/Sort), `sbc-release-calendar` (simulcast schedule + reminders), `sbc-custom-lists` (user-named lists), `sbc-trailer-preview` (hover/focus muted trailer), `sbc-recycler-rail` (DOM virtualizer for 10,000+ items), `sbc-content-details`, `sbc-search-view` |
-| **`@openclient/sbc-account`** | `sbc-auth-gate` (sign-in/create-account/forgot-password/PIN/QR SVG/Quick Connect), `sbc-avatar-picker`, `sbc-backdrop-picker`, `sbc-profile-switcher`, `sbc-profile-customization`, `sbc-settings-panel`, `sbc-server-switcher` (multi-server profiles), `sbc-metadata-editor` (NFO/TMDB/IMDb Identify & BoxSet collections) |
-| **`@openclient/sbc-flows`** | `sbc-profile-manager` (CRUD + 4-digit Maturity PIN Gate), `sbc-paywall-plans` (trial eligibility + Tizen/webOS/Console OEM IAP checkout + QR), `sbc-compliance-gate` (TOS re-consent, forced version update, session expired), `sbc-account-migration` (legacy account migration, soft registration & federated SSO), `sbc-onboarding-splash`, `sbc-settings-router`, `sbc-error-screen`, `sbc-end-slate` |
-| **`@openclient/sbc-player`** | `sbc-video-player`, `sbc-content-rating-bug`, `sbc-live-badge`, `sbc-skip-button`, `sbc-qos-hud` |
-| **`@openclient/sbc-ecosystem`** | `sbc-live-tv-guide` (EPG + DVR), `sbc-live-countdown`, `sbc-syncplay-panel`, `sbc-audio-mini-player`, `sbc-music-hub` (tracks, synced lyrics, audiobook chapters, Instant Mix), `sbc-book-reader` (EPUB/PDF/CBZ/CBR), `sbc-photo-viewer` (lightbox, EXIF & slideshow), `sbc-community-panel` (reviews & spoiler-guarded comments), `sbc-downloads-panel`, `sbc-cast-picker`, `sbc-subtitle-previewer`, `sbc-admin-dashboard`, `sbc-server-admin-console` (8-tab server admin), `sbc-setup-wizard` (5-step first-run setup) |
+| **`@openwebclient/sbc-atoms`** | `sbc-badge`, `sbc-progress-bar`, `sbc-spinner`, `sbc-empty-state`, `sbc-qr-code`, `sbc-media-card`, `sbc-pagination-bar`, `sbc-confirm-dialog` |
+| **`@openwebclient/sbc-primitives`** | `sbc-button`, `sbc-modal`, `sbc-side-nav`, `sbc-virtual-keyboard`, `sbc-notification-center`, `sbc-app-version`, `sbc-responsive-image` (`<picture>`/`srcset` + `IntersectionObserver`), `sbc-devtools-overlay` (live flags, QoS & event diagnostics) |
+| **`@openwebclient/sbc-discovery`** | `sbc-hero`, `sbc-carousel`, `sbc-catalog-filter-bar` (Sub/Dub/Season/Genre/Sort), `sbc-release-calendar` (simulcast schedule + reminders), `sbc-custom-lists` (user-named lists), `sbc-trailer-preview` (hover/focus muted trailer), `sbc-recycler-rail` (DOM virtualizer for 10,000+ items), `sbc-content-details`, `sbc-search-view` |
+| **`@openwebclient/sbc-account`** | `sbc-auth-gate` (sign-in/create-account/forgot-password/PIN/QR SVG/Quick Connect), `sbc-avatar-picker`, `sbc-backdrop-picker`, `sbc-profile-switcher`, `sbc-profile-customization`, `sbc-settings-panel`, `sbc-server-switcher` (multi-server profiles), `sbc-metadata-editor` (NFO/TMDB/IMDb Identify & BoxSet collections) |
+| **`@openwebclient/sbc-flows`** | `sbc-profile-manager` (CRUD + 4-digit Maturity PIN Gate), `sbc-paywall-plans` (trial eligibility + Tizen/webOS/Console OEM IAP checkout + QR), `sbc-compliance-gate` (TOS re-consent, forced version update, session expired), `sbc-account-migration` (legacy account migration, soft registration & federated SSO), `sbc-onboarding-splash`, `sbc-settings-router`, `sbc-error-screen`, `sbc-end-slate` |
+| **`@openwebclient/sbc-player`** | `sbc-video-player`, `sbc-content-rating-bug`, `sbc-live-badge`, `sbc-skip-button`, `sbc-qos-hud` |
+| **`@openwebclient/sbc-ecosystem`** | `sbc-live-tv-guide` (EPG + DVR), `sbc-live-countdown`, `sbc-syncplay-panel`, `sbc-audio-mini-player`, `sbc-music-hub` (tracks, synced lyrics, audiobook chapters, Instant Mix), `sbc-book-reader` (EPUB/PDF/CBZ/CBR), `sbc-photo-viewer` (lightbox, EXIF & slideshow), `sbc-community-panel` (reviews & spoiler-guarded comments), `sbc-downloads-panel`, `sbc-cast-picker`, `sbc-subtitle-previewer`, `sbc-admin-dashboard`, `sbc-server-admin-console` (8-tab server admin), `sbc-setup-wizard` (5-step first-run setup) |
 
 ---
 

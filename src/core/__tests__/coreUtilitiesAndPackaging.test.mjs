@@ -17,7 +17,7 @@ import {
 } from '../../../dist-lib/index.js';
 
 describe('buildComponentPackageManifest (Packaging)', () => {
-  describe('granular @openclient/* manifest generation', () => {
+  describe('granular @openwebclient/* manifest generation', () => {
     it('should emit wildcard exports for domain packages, subpath exports for umbrella package, and optional registry publishConfig', () => {
       const domainSpec = COMPONENT_PACKAGE_SPECS.find((s) => s.source.type === 'domain');
       const umbrellaSpec = COMPONENT_PACKAGE_SPECS.find((s) => s.source.type === 'umbrella');

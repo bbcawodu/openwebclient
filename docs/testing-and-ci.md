@@ -25,7 +25,7 @@
 | `npm run build:lib` | Emits browser-ready ESM and `.d.ts` declarations into `dist-lib/` |
 | `npm run build:legacy` | Compiles ES2017 legacy target (`tsconfig.legacy.json`) for Chromium 53–70 Smart TV WebViews |
 | `npm run build` | Builds `dist-lib/`, compiles Workbench, bundles with `@build-once-spa/vite`, and stamps `dist/version.json` |
-| `npm run publish:plan` | Prepares all 14 `@openclient/*` packages and topologically plans publishing via `@build-once-spa/npm-publisher` |
+| `npm run publish:plan` | Prepares all 14 `@openwebclient/*` packages and topologically plans publishing via `@build-once-spa/npm-publisher` |
 | `npm run bench:tv` | Measures gzipped `dist-lib/` footprint per domain & enforces Smart TV budgets (`<= 55 KB` core+platform, `<= 165 KB` full library) |
 | `npm run quality:check` | Enforces `.github/PULL_REQUEST_TEMPLATE.md` contract via `@build-once-spa/deploy-cli` |
 | `npm test` | Rebuilds `dist-lib/` and executes all 221 `node:test` suites (unit, contract, TV budget/zero-leak, CBZ/EPUB/PDF decoders, Shadow-DOM WCAG, Jellyfin/OTT parity, and Chromium smoke) |
@@ -48,7 +48,7 @@
 - **Components (`src/components/__tests__/`):** Custom Element registries, rendering, events, and virtualized recycler bounds.
 
 ### 2. Integration & Live Browser Smoke Suite (`tests/*.test.mjs`)
-- Enforces zero-React / zero-Vue invariants, 60 registered Web Components, 14 publishable `@openclient/*` packages, 14 device targets, and `build-once-spa-platform` delegation.
+- Enforces zero-React / zero-Vue invariants, 60 registered Web Components, 14 publishable `@openwebclient/*` packages, 14 device targets, and `build-once-spa-platform` delegation.
 - Spins up the local CloudFront + S3 edge simulator, serves the built Workbench under a gated subpath preview (`/previews/pr-142/`), and verifies HTTP headers, deep-link fallback, `version.json`, and headless Chromium DOM rendering.
 
 ---

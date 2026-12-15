@@ -18,7 +18,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const DIST_PACKAGES = path.join(REPO_ROOT, 'dist-packages');
 
 describe('Component Package Preparation & Injectable Registry Publishing', () => {
-  it('prepares all 14 granular @openclient/* packages and publishes topologically via @build-once-spa/npm-publisher', async () => {
+  it('prepares all 14 granular @openwebclient/* packages and publishes topologically via @build-once-spa/npm-publisher', async () => {
     await execFileAsync(process.execPath, ['scripts/prepare-component-packages.ts'], {
       cwd: REPO_ROOT,
     });
@@ -42,7 +42,7 @@ describe('Component Package Preparation & Injectable Registry Publishing', () =>
       const plan = await buildPublishPlan({
         packagesDir: DIST_PACKAGES,
         registryUrl,
-        scope: '@openclient',
+        scope: '@openwebclient',
       });
       assert.equal(plan.ok, true, JSON.stringify(plan.entries, null, 2));
       assert.equal(plan.counts.total, 14);
@@ -50,32 +50,32 @@ describe('Component Package Preparation & Injectable Registry Publishing', () =>
 
       // Verify strict topological order: foundational primitives first, opt-in domain packages middle, umbrella last
       const order = plan.entries.map((e) => e.name);
-      assert.ok(order.indexOf('@openclient/core') < order.indexOf('@openclient/ui-kit'));
-      assert.ok(order.indexOf('@openclient/backend-contract') < order.indexOf('@openclient/backend-jellyfin'));
-      assert.ok(order.indexOf('@openclient/media-core') < order.indexOf('@openclient/media-shaka'));
-      assert.ok(order.indexOf('@openclient/media-shaka') < order.indexOf('@openclient/ui-player'));
-      assert.ok(order.indexOf('@openclient/ui-kit') < order.indexOf('@openclient/ui-catalog'));
-      assert.equal(order[order.length - 1], '@openclient/all');
+      assert.ok(order.indexOf('@openwebclient/core') < order.indexOf('@openwebclient/ui-kit'));
+      assert.ok(order.indexOf('@openwebclient/backend-contract') < order.indexOf('@openwebclient/backend-jellyfin'));
+      assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/media-shaka'));
+      assert.ok(order.indexOf('@openwebclient/media-shaka') < order.indexOf('@openwebclient/ui-player'));
+      assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-catalog'));
+      assert.equal(order[order.length - 1], '@openwebclient/all');
 
-      // Verify zero-Shaka isolation on @openclient/media-core vs opt-in shaka-player on @openclient/media-shaka
+      // Verify zero-Shaka isolation on @openwebclient/media-core vs opt-in shaka-player on @openwebclient/media-shaka
       const mediaCorePkg = JSON.parse(await fs.readFile(path.join(DIST_PACKAGES, 'media-core', 'package.json'), 'utf8'));
       const mediaShakaPkg = JSON.parse(await fs.readFile(path.join(DIST_PACKAGES, 'media-shaka', 'package.json'), 'utf8'));
       assert.equal(mediaCorePkg.dependencies['shaka-player'], undefined);
       assert.ok(mediaShakaPkg.dependencies['shaka-player']);
 
-      // Verify named subpath exports on @openclient/core and @openclient/ui-ecosystem
+      // Verify named subpath exports on @openwebclient/core and @openwebclient/ui-ecosystem
       const corePkg = JSON.parse(await fs.readFile(path.join(DIST_PACKAGES, 'core', 'package.json'), 'utf8'));
       const ecoPkg = JSON.parse(await fs.readFile(path.join(DIST_PACKAGES, 'ui-ecosystem', 'package.json'), 'utf8'));
       assert.ok(corePkg.exports['./consent'] && corePkg.exports['./ssr']);
       assert.ok(ecoPkg.exports['./live-tv'] && ecoPkg.exports['./books']);
 
-      // Verify cross-package imports were rewritten cleanly to @openclient/ui-kit and @openclient/core
+      // Verify cross-package imports were rewritten cleanly to @openwebclient/ui-kit and @openwebclient/core
       const authGateJs = await fs.readFile(
         path.join(DIST_PACKAGES, 'ui-catalog', 'dist', 'account', 'SbcAuthGate.js'),
         'utf8',
       );
-      assert.ok(authGateJs.includes("'@openclient/core/qrSvg'") || authGateJs.includes('"@openclient/core/qrSvg"'));
-      assert.ok(authGateJs.includes("'@openclient/ui-kit/dom-utils'") || authGateJs.includes('"@openclient/ui-kit/dom-utils"'));
+      assert.ok(authGateJs.includes("'@openwebclient/core/qrSvg'") || authGateJs.includes('"@openwebclient/core/qrSvg"'));
+      assert.ok(authGateJs.includes("'@openwebclient/ui-kit/dom-utils'") || authGateJs.includes('"@openwebclient/ui-kit/dom-utils"'));
 
       const report = await executePublishPlan(plan, {
         dryRun: false,
@@ -92,7 +92,7 @@ describe('Component Package Preparation & Injectable Registry Publishing', () =>
       const secondPlan = await buildPublishPlan({
         packagesDir: DIST_PACKAGES,
         registryUrl,
-        scope: '@openclient',
+        scope: '@openwebclient',
       });
       assert.equal(secondPlan.ok, true);
       assert.equal(secondPlan.counts.skipExisting, 14);

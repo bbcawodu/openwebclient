@@ -29,7 +29,7 @@
 
 `shared-browser-client-components` is structured around four strict invariants:
 
-1. **Zero Framework Coupling:** All 60 modular UI components are standard Custom Elements (`HTMLElement` + Shadow DOM) published across 14 granular `@openclient/*` packages—no React, Vue, or runtime virtual DOM.
+1. **Zero Framework Coupling:** All 60 modular UI components are standard Custom Elements (`HTMLElement` + Shadow DOM) published across 14 granular `@openwebclient/*` packages—no React, Vue, or runtime virtual DOM.
 2. **Dependency-Injected Backend (`MediaBackendContract`):** Every view and media controller consumes an abstract contract (`src/backend/contract.ts`), enabling identical UI and playback stacks against both commercial OTT/SVOD APIs and Jellyfin servers.
 3. **Unidirectional Reactive State & EventBus Plugins:** Application state lives in a reactive signal store (`src/core/store/`) accessed exclusively through memoized selectors; cross-cutting concerns (analytics, QoE beacons, playback telemetry, concurrent-stream leases) attach as lifecycle-managed EventBus plugins (`src/core/pluginRegistry.ts`).
 4. **Platform Isolation & Build-Once Delegation:** Device detection and spatial/remote/gamepad input stay inside `src/platform/`, while base-path resolution, subpath deep-link routing, and `file://` packaged TV behavior delegate directly to `@build-once-spa/runtime-base-path`.

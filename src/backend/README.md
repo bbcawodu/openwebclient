@@ -15,13 +15,13 @@
 
 ## Subdirectory → Published Package Map
 
-Emitted as **3 independent `@openclient/*` packages** via [`src/packaging/packageSpecs.ts`](../packaging/packageSpecs.ts) so consumers install only their chosen backend driver:
+Emitted as **3 independent `@openwebclient/*` packages** via [`src/packaging/packageSpecs.ts`](../packaging/packageSpecs.ts) so consumers install only their chosen backend driver:
 
 | Published Package | Source Scope | Install |
 | :--- | :--- | :--- |
-| **`@openclient/backend-contract`** | `contract`, `httpClient`, `httpRetry`, `dataSanitizer`, `serverRegistry`, `inMemory/` | `npm install @openclient/backend-contract` |
-| **`@openclient/backend-jellyfin`** | `jellyfin/` *(REST + WebSocket `/socket`, QuickConnect, Live TV, SyncPlay, Admin)* | `npm install @openclient/backend-jellyfin` |
-| **`@openclient/backend-ott`** | `streamingOtt/` *(SVOD/OTT catalog, profiles, single-flight 401 token refresh)* | `npm install @openclient/backend-ott` |
+| **`@openwebclient/backend-contract`** | `contract`, `httpClient`, `httpRetry`, `dataSanitizer`, `serverRegistry`, `inMemory/` | `npm install @openwebclient/backend-contract` |
+| **`@openwebclient/backend-jellyfin`** | `jellyfin/` *(REST + WebSocket `/socket`, QuickConnect, Live TV, SyncPlay, Admin)* | `npm install @openwebclient/backend-jellyfin` |
+| **`@openwebclient/backend-ott`** | `streamingOtt/` *(SVOD/OTT catalog, profiles, single-flight 401 token refresh)* | `npm install @openwebclient/backend-ott` |
 
 ```bash
 npm run build:lib && node --test src/backend/__tests__/*.test.mjs
