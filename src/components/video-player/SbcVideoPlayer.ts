@@ -1,4 +1,5 @@
 import type { ParsedBif } from '../../media/bifParser.ts';
+import type { LibassSubtitleBridge } from '../../media/jellyfin/assRendererBridge.ts';
 import type { QosMetrics, SubtitleCue } from '../../media/types.ts';
 import { BaseElement, ensureShadowRoot } from '../domUtils.ts';
 import { createBifThumbPreview } from './bifThumbPreview.ts';
@@ -30,6 +31,7 @@ export class SbcVideoPlayer extends BaseElement {
   _cues: SubtitleCue[] = [];
   _bif: ParsedBif | null = null;
   _bifPreview = createBifThumbPreview();
+  _assBridge: LibassSubtitleBridge | null = null;
   _manualCaption = '';
   _qos: QosMetrics | null = null;
   _errorMessage = '';
@@ -54,6 +56,15 @@ export class SbcVideoPlayer extends BaseElement {
     this.updateQos();
   }
 
+  set assBridge(bridge: LibassSubtitleBridge | null | undefined) {
+    if (this._assBridge && this._assBridge !== bridge) this._assBridge.destroy();
+    this._assBridge = bridge || null;
+  }
+
+  get assBridge(): LibassSubtitleBridge | null {
+    return this._assBridge;
+  }
+
   connectedCallback(): void {
     this.ensureDom();
     this.updateView();
@@ -61,6 +72,8 @@ export class SbcVideoPlayer extends BaseElement {
 
   disconnectedCallback(): void {
     this._bifPreview.revoke();
+    this._assBridge?.destroy();
+    this._assBridge = null;
     if (this._unbindVideo) {
       this._unbindVideo();
       this._unbindVideo = null;
@@ -97,6 +110,7 @@ export class SbcVideoPlayer extends BaseElement {
   }
 
   updateCaption(): void {
+    this._assBridge?.syncTime(this._state.positionSec);
     if (this._els) {
       syncCaption(this._els, this._state, this._manualCaption, this._cues);
     }

@@ -56,6 +56,7 @@
     "quality:check": "npx build-once-spa check-quality --root .",
     "deploy:plan": "npx build-once-spa plan --mode preview --dist dist --bucket example-workbench-bucket --pr 1 --site-url https://workbench.example.com",
     "dev:edge": "node ../build-once-spa-platform/tools/local-edge-server/server.mjs --dist dist",
+    "bench:tv": "npm run build:lib && node scripts/benchmark-tv-budgets.ts",
     "test:coverage": "npm run build:lib && node --test --experimental-test-coverage src/core/__tests__/*.test.mjs src/platform/__tests__/*.test.mjs src/backend/__tests__/*.test.mjs src/media/__tests__/*.test.mjs src/components/__tests__/*.test.mjs",
     "test": "npm run build:lib && node --test src/core/__tests__/*.test.mjs src/core/errorManager/__tests__/*.test.mjs src/platform/__tests__/*.test.mjs src/backend/__tests__/*.test.mjs src/media/__tests__/*.test.mjs src/components/__tests__/*.test.mjs tests/*.test.mjs"
   },
