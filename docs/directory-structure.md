@@ -46,7 +46,8 @@ shared-browser-client-components/
 │   │   ├── httpClient.ts           #   Single-flight 401 refresh + retry-aware JSON fetch client
 │   │   ├── httpRetry.ts            #   Exponential backoff + full jitter + Retry-After parser
 │   │   ├── streamingOtt/           #   Commercial Streaming OTT / SVOD REST adapter
-│   │   ├── jellyfin/               #   Jellyfin Server REST API + persistent WebSocket /socket client
+│   │   ├── jellyfin/               #   Jellyfin Server REST API (catalog, playback, admin, metadata, wizard) + WebSocket /socket
+│   │   ├── serverRegistry.ts       #   Persisted multi-server profile registry & /System/Info/Public discovery prober
 │   │   └── inMemory/               #   Zero-network deterministic DI adapter ('ott' | 'jellyfin')
 │   ├── media/                      # Adaptive playback, DRM, ads, QoE & ecosystem controllers
 │   │   ├── ads/                    #   VAST/VMAP parsers, IMA/OMID/TrueX/PAL bridges, SSAI timeline/seek-lock

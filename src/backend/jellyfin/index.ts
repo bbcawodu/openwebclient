@@ -1,6 +1,8 @@
+import type { EventBus } from '../../core/types.ts';
 import type { DeviceContext } from '../../platform/types.ts';
 import { assertMediaBackendContract } from '../contract.ts';
 import { createJsonHttpClient, type FetchLike } from '../httpClient.ts';
+import { createJellyfinAdminAndMetadata } from './adminAndMetadata.ts';
 import { createJellyfinAuthAndProfiles, type JellyfinAdapterState } from './authAndProfiles.ts';
 import {
   JELLYFIN_CAPABILITIES,
@@ -8,6 +10,11 @@ import {
 } from './capabilities.ts';
 import { createJellyfinCatalog } from './catalog.ts';
 import { createJellyfinEcosystem } from './ecosystem.ts';
+import {
+  createJellyfinSocketClient,
+  type JellyfinSocketClient,
+  type WebSocketLike,
+} from './socketClient.ts';
 import { createJellyfinUserDataAndPlayback } from './userDataAndPlayback.ts';
 
 export interface CreateJellyfinBackendOptions {
@@ -68,6 +75,20 @@ export function createJellyfinBackendAdapter({
         buildJellyfinDeviceProfile({ deviceContext, deviceName }),
     }),
     ...createJellyfinEcosystem({ request, state, origin }),
+    ...createJellyfinAdminAndMetadata({ request, state }),
+    connectSocket(opts: {
+      eventBus?: EventBus | null;
+      webSocketFactory?: (url: string) => WebSocketLike;
+      accessToken?: string;
+    } = {}): JellyfinSocketClient {
+      return createJellyfinSocketClient({
+        serverUrl: origin,
+        accessToken: opts.accessToken ?? state.accessToken ?? '',
+        deviceId,
+        eventBus: opts.eventBus,
+        webSocketFactory: opts.webSocketFactory,
+      });
+    },
   };
 
   return assertMediaBackendContract(adapter);

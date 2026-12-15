@@ -15,6 +15,7 @@ export {
 } from './httpRetry.ts';
 export { createStreamingOttBackendAdapter } from './streamingOtt/index.ts';
 export { createJellyfinBackendAdapter } from './jellyfin/index.ts';
+export type { JellyfinAdminAndMetadataApi } from './jellyfin/adminAndMetadata.ts';
 export {
   buildJellyfinSocketUrl,
   createJellyfinSocketClient,
@@ -22,6 +23,12 @@ export {
   type JellyfinSocketMessage,
   type WebSocketLike,
 } from './jellyfin/socketClient.ts';
+export {
+  createServerRegistry,
+  type SavedServerProfile,
+  type ServerPingResult,
+  type ServerRegistry,
+} from './serverRegistry.ts';
 export { createInMemoryBackendAdapter } from './inMemory/index.ts';
 export {
   DEFAULT_EPG,
