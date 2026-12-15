@@ -1,6 +1,7 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
 import { renderDesignTokenCssBlock } from '../tokens.ts';
 
+/** Scheduled simulcast or seasonal episode release slot shown in `SbcReleaseCalendar`. */
 export interface ReleaseCalendarEntry {
   id: string;
   day: string;
@@ -47,7 +48,9 @@ export class SbcReleaseCalendar extends BaseElement {
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
+
     const dayItems = this.#entries.filter((e) => e.day === this.#activeDay);
+
     root.innerHTML = `<style>${CALENDAR_CSS}</style>
       <section class="wrap" aria-label="Simulcast Release Calendar">
         <div style="display:flex;justify-content:space-between;align-items:center">

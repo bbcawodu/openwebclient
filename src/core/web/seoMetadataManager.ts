@@ -1,3 +1,4 @@
+/** Page title, description, canonical URL, OpenGraph, and JSON-LD inputs for SEO rendering. */
 export interface SeoMetadataInput {
   title: string;
   description?: string;
@@ -7,6 +8,7 @@ export interface SeoMetadataInput {
   jsonLd?: Record<string, unknown> | null;
 }
 
+/** Minimal `document` and `<head>` DOM subset mutated by `createSeoMetadataManager`. */
 export interface HeadDocumentLike {
   title: string;
   head?: {
@@ -16,6 +18,7 @@ export interface HeadDocumentLike {
   createElement?(tag: string): { setAttribute(name: string, val: string): void; textContent: string | null };
 }
 
+/** Runtime head-tag updater and SSR HTML renderer for OpenGraph, canonical, and JSON-LD metadata. */
 export interface SeoMetadataManager {
   apply(meta: SeoMetadataInput): SeoMetadataInput;
   renderHeadHtml(meta: SeoMetadataInput): string;
@@ -63,15 +66,18 @@ export function createSeoMetadataManager(options: {
   function apply(meta: SeoMetadataInput): SeoMetadataInput {
     const fullTitle = meta.title.includes(siteName) ? meta.title : `${meta.title} · ${siteName}`;
     current = { ...meta, title: fullTitle };
+
     if (doc) {
       doc.title = fullTitle;
       if (meta.description) {
         upsertMeta('name', 'description', meta.description);
         upsertMeta('property', 'og:description', meta.description);
       }
+
       upsertMeta('property', 'og:title', fullTitle);
       upsertMeta('property', 'og:type', meta.ogType || 'website');
       if (meta.imageUrl) upsertMeta('property', 'og:image', meta.imageUrl);
+
       if (meta.canonicalUrl && doc.head?.querySelector && doc.createElement && doc.head.appendChild) {
         let link = doc.head.querySelector('link[rel="canonical"]');
         if (!link) {
@@ -82,6 +88,7 @@ export function createSeoMetadataManager(options: {
         link.setAttribute('href', meta.canonicalUrl);
       }
     }
+
     return { ...current };
   }
 
@@ -92,16 +99,19 @@ export function createSeoMetadataManager(options: {
       `<meta property="og:title" content="${escapeAttr(fullTitle)}" />`,
       `<meta property="og:type" content="${escapeAttr(meta.ogType || 'website')}" />`,
     ];
+
     if (meta.description) {
       tags.push(`<meta name="description" content="${escapeAttr(meta.description)}" />`);
       tags.push(`<meta property="og:description" content="${escapeAttr(meta.description)}" />`);
     }
     if (meta.imageUrl) tags.push(`<meta property="og:image" content="${escapeAttr(meta.imageUrl)}" />`);
     if (meta.canonicalUrl) tags.push(`<link rel="canonical" href="${escapeAttr(meta.canonicalUrl)}" />`);
+
     if (meta.jsonLd) {
       const safeJson = JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c');
       tags.push(`<script type="application/ld+json">${safeJson}</script>`);
     }
+
     return tags.join('\n');
   }
 

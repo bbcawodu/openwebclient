@@ -7,6 +7,7 @@ import type {
   VideoCapabilityProfile,
 } from '../types.ts';
 
+/** Minimal store root shape accepted by platform device-info selectors. */
 export interface DeviceStateLike {
   deviceInfo?: DeviceInfoSlice;
   device?: DeviceContext;

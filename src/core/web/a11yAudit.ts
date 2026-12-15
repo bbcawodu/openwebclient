@@ -1,3 +1,4 @@
+/** Single WCAG 2.1 accessibility audit finding scoped to a DOM or Shadow-DOM selector. */
 export interface A11yViolation {
   readonly rule: string;
   readonly severity: 'error' | 'warning';
@@ -5,6 +6,7 @@ export interface A11yViolation {
   readonly selector: string;
 }
 
+/** Summary report returned by `runA11yAudit` with pass verdict, violations, and traversal counts. */
 export interface A11yAuditReport {
   readonly passed: boolean;
   readonly violations: ReadonlyArray<A11yViolation>;
@@ -12,6 +14,7 @@ export interface A11yAuditReport {
   readonly shadowRootsVisited: number;
 }
 
+/** Minimal DOM/Shadow-DOM element surface traversed by `runA11yAudit` in browser or Node tests. */
 export interface A11yNodeLike {
   readonly tagName?: string;
   readonly id?: string;
@@ -24,9 +27,11 @@ export interface A11yNodeLike {
 function relativeLuminance(hex: string): number {
   const clean = hex.replace('#', '');
   const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+
   const r = Number.parseInt(full.slice(0, 2), 16) / 255;
   const g = Number.parseInt(full.slice(2, 4), 16) / 255;
   const b = Number.parseInt(full.slice(4, 6), 16) / 255;
+
   const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }

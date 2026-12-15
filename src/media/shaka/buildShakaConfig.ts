@@ -1,6 +1,7 @@
 import type { VideoCapabilityProfile } from '../../platform/types.ts';
 import type { DrmConfigInput } from '../types.ts';
 
+/** Structural contract for a Shaka Player instance controlling ABR, audio, and text tracks. */
 export interface ShakaPlayerInstanceLike {
   attach?(video: unknown): Promise<void>;
   configure?(config: Record<string, unknown>): void;
@@ -17,17 +18,20 @@ export interface ShakaPlayerInstanceLike {
   destroy?(): Promise<void> | void;
 }
 
+/** Constructor signature for `shaka.Player` with static MSE capability check. */
 export interface ShakaPlayerConstructorLike {
   new (video?: unknown): ShakaPlayerInstanceLike;
   isBrowserSupported?(): boolean;
   prototype?: { attach?: unknown };
 }
 
+/** Structural contract for the Shaka Player module namespace (`Player` + `polyfill`). */
 export interface ShakaModuleLike {
   Player: ShakaPlayerConstructorLike;
   polyfill?: { installAll?: () => void };
 }
 
+/** Normalized Shaka Player ABR, streaming buffer, retry, and DRM license configuration. */
 export interface ShakaConfig extends Record<string, unknown> {
   abr: { enabled: boolean; restrictions: { maxBandwidth: number } };
   streaming: {
@@ -89,10 +93,12 @@ export async function resolveShakaModule(
   explicitModule: ShakaModuleLike | null = null,
 ): Promise<ShakaModuleLike | null> {
   if (explicitModule) return explicitModule;
+
   const globalShaka = (globalThis as { shaka?: ShakaModuleLike }).shaka;
   if (globalShaka?.Player) {
     return globalShaka;
   }
+
   try {
     const moduleName = 'shaka-player';
     const imported = (await import(moduleName)) as { default?: ShakaModuleLike } & Partial<ShakaModuleLike>;
@@ -101,5 +107,6 @@ export async function resolveShakaModule(
   } catch {
     // Caller falls back cleanly when Shaka is not installed in bare mode.
   }
+
   return null;
 }

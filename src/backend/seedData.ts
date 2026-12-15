@@ -1,10 +1,12 @@
 import type { RawMediaItemInput } from './contract.ts';
 
+/** Public unbranded DASH and HLS reference stream URLs used by in-memory and demo adapters. */
 export const OPEN_REFERENCE_STREAMS = Object.freeze({
   dash: 'https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd',
   hls: 'https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8',
 } as const);
 
+/** Live TV Electronic Program Guide slot bound to a channel with ISO-8601 start/end timestamps. */
 export interface EpgProgram {
   id: string;
   channelId: string;

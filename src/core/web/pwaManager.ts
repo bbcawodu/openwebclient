@@ -1,21 +1,25 @@
 import type { EventBus } from '../types.ts';
 
+/** Structural subset of `ServiceWorkerRegistration` used to detect and activate SW updates. */
 export interface ServiceWorkerRegistrationLike {
   waiting?: { postMessage(msg: unknown): void } | null;
   update?(): Promise<void>;
   addEventListener?(type: string, fn: () => void): void;
 }
 
+/** Structural subset of `navigator.serviceWorker` injected for registration or tests. */
 export interface ServiceWorkerContainerLike {
   register(scriptUrl: string, options?: { scope?: string }): Promise<ServiceWorkerRegistrationLike>;
 }
 
+/** Versioned cache name and precache URL list describing an offline SPA shell. */
 export interface OfflineShellManifest {
   cacheName: string;
   version: string;
   precacheUrls: ReadonlyArray<string>;
 }
 
+/** Service-worker registration, update polling, and offline manifest controller. */
 export interface PwaManager {
   readonly supported: boolean;
   register(): Promise<{ registered: boolean; reason?: string }>;

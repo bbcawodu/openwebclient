@@ -3,6 +3,7 @@ import { SBC_DESIGN_TOKENS } from '../tokens.ts';
 
 export type AdminConsoleTab = 'overview' | 'users' | 'streams' | 'transcoding' | 'plugins' | 'tasks' | 'apikeys' | 'logs';
 
+/** Aggregated server health, user, stream, transcoding, plugin, task, and log snapshot. */
 export interface ServerAdminConsoleState {
   serverName?: string;
   version?: string;
@@ -37,32 +38,39 @@ export class SbcServerAdminConsole extends BaseElement {
         .join('');
       return `${list || '<div class="muted">No users loaded.</div>'}<button type="button" data-op="create-user">Add User</button>`;
     }
+
     if (this._tab === 'streams') {
       return (st.activeStreams ?? [])
         .map((s) => `<div class="row"><span>${escapeHtml(s.userName)} · ${escapeHtml(s.title)} (${escapeHtml(s.playMethod)})</span><button type="button" class="danger" data-op="stop-stream" data-id="${escapeHtml(s.sessionId)}">Stop</button></div>`)
         .join('') || '<div class="muted">No active streams.</div>';
     }
+
     if (this._tab === 'transcoding') {
       const modes = ['none', 'vaapi', 'nvenc', 'qsv', 'videotoolbox'];
       return `<label>Hardware Acceleration: <select id="hw-accel">${modes.map((m) => `<option value="${m}" ${m === (st.hwAcceleration || 'none') ? 'selected' : ''}>${m.toUpperCase()}</option>`).join('')}</select></label>`;
     }
+
     if (this._tab === 'plugins') {
       return (st.plugins ?? [])
         .map((p) => `<div class="row"><span>${escapeHtml(p.name)} v${escapeHtml(p.version)}</span><button type="button" data-op="${p.installed ? 'uninstall-plugin' : 'install-plugin'}" data-id="${escapeHtml(p.id)}">${p.installed ? 'Uninstall' : 'Install'}</button></div>`)
         .join('') || '<div class="muted">No plugins in catalog.</div>';
     }
+
     if (this._tab === 'tasks') {
       return (st.scheduledTasks ?? [])
         .map((t) => `<div class="row"><span>${escapeHtml(t.name)} (${escapeHtml(t.state)})</span><button type="button" data-op="run-task" data-id="${escapeHtml(t.id)}">Run Now</button></div>`)
         .join('') || '<div class="muted">No scheduled tasks.</div>';
     }
+
     if (this._tab === 'apikeys') {
       const rows = (st.apiKeys ?? []).map((k) => `<div class="row"><span>${escapeHtml(k.appName)} · <code>${escapeHtml(k.tokenPreview)}</code></span><button type="button" class="danger" data-op="revoke-key" data-id="${escapeHtml(k.appName)}">Revoke</button></div>`).join('');
       return `${rows || '<div class="muted">No API keys.</div>'}<button type="button" data-op="create-key">Generate API Key</button>`;
     }
+
     if (this._tab === 'logs') {
       return `<pre class="logs">${escapeHtml((st.logs ?? ['No log entries']).join('\n'))}</pre>`;
     }
+
     return `<div><strong>${escapeHtml(st.serverName || 'OpenClient Server')}</strong> · Version <code>${escapeHtml(st.version || '10.10.0')}</code></div>
       <div class="row"><button type="button" data-op="refresh-library">Scan All Libraries</button><button type="button" data-op="restart-server">Restart Server</button></div>`;
   }

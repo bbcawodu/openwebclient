@@ -1,5 +1,6 @@
 import { PLAYER_STYLES } from './styles.ts';
 
+/** Queried shadow DOM element handles backing `SbcVideoPlayer` controls and overlays. */
 export interface PlayerElements {
   stage: HTMLElement;
   title: HTMLElement;

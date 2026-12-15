@@ -1,6 +1,7 @@
 import type { PersistedStorage } from '../core/web/persistedStorage.ts';
 import type { FetchLike } from './httpClient.ts';
 
+/** Persisted server endpoint metadata for multi-server Jellyfin or OTT switching. */
 export interface SavedServerProfile {
   readonly id: string;
   readonly name: string;
@@ -9,6 +10,7 @@ export interface SavedServerProfile {
   readonly version?: string;
 }
 
+/** Health and discovery metadata returned from probing `/System/Info/Public`. */
 export interface ServerPingResult {
   readonly ok: boolean;
   readonly url: string;
@@ -17,6 +19,7 @@ export interface ServerPingResult {
   readonly startupWizardCompleted?: boolean;
 }
 
+/** Persistent registry for managing, switching, and probing saved media server profiles. */
 export interface ServerRegistry {
   listServers(): ReadonlyArray<SavedServerProfile>;
   getActiveServer(): SavedServerProfile | null;

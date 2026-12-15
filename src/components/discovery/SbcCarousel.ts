@@ -5,6 +5,7 @@ import {
   escapeHtml,
 } from '../domUtils.ts';
 
+/** Focusable catalog rail card item rendered inside `SbcCarousel`. */
 export interface CarouselCardItem {
   id: string;
   title: string;

@@ -61,6 +61,7 @@ export class SbcSetupWizard extends BaseElement {
         this._values[inp.name] = inp.type === 'checkbox' ? inp.checked : inp.value;
       });
     };
+
     root.querySelector('button[data-dir="back"]')?.addEventListener('click', () => {
       captureInputs();
       this._stepIndex = Math.max(0, this._stepIndex - 1);

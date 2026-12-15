@@ -14,9 +14,11 @@ export function bindVideoEvents({
       Number.isFinite(video.duration) && video.duration > 0
         ? video.duration
         : host._state.durationSec;
+
     host._state = { ...host._state, positionSec: pos, durationSec: dur };
     host.updateTimeline();
     host.updateCaption();
+
     emitComponentEvent(host, 'sbc-player-timeupdate', {
       positionSec: pos,
       durationSec: dur,
@@ -47,6 +49,7 @@ export function bindVideoEvents({
   function onEnded(): void {
     host._state = { ...host._state, status: 'ended' };
     host.updateStatusAndButtons();
+
     if (host._state.isLive) {
       emitComponentEvent(host, 'sbc-live-ended', {
         itemId: host._state.item?.id ?? null,

@@ -4,6 +4,7 @@ import type {
   Unsubscribe,
 } from '../../core/types.ts';
 
+/** Configuration injecting the analytics sink callback for playback lifecycle events. */
 export interface PlayerAnalyticsPluginConfig {
   track(eventName: string, payload: unknown): void;
 }
@@ -25,6 +26,7 @@ export function createPlayerAnalyticsPlugin(
     install(context: PluginInstallContext = { eventBus: null, store: null }) {
       const { eventBus } = context;
       if (!eventBus) return;
+
       const events = [
         'playback:loaded',
         'playback:play',
@@ -50,6 +52,7 @@ export function createPlayerAnalyticsPlugin(
         'drm:license-updated',
         'drm:error',
       ];
+
       for (const eventName of events) {
         unsubscribers.push(
           eventBus.on(eventName, function onPlayerAnalyticsEvent(payload) {

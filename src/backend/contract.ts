@@ -1,10 +1,7 @@
-import type {
-  BackendCapabilities,
-  MediaEpisode,
-  MediaItem,
-  MediaSeason,
-  SkipSegment,
-} from './types.ts';
+import type { RawMediaItemInput } from './mediaTypes.ts';
+import type { BackendCapabilities, MediaItem } from './types.ts';
+
+export type { RawMediaItemInput } from './mediaTypes.ts';
 
 export const REQUIRED_BACKEND_DOMAINS = Object.freeze([
   'auth',
@@ -19,6 +16,7 @@ export const REQUIRED_BACKEND_DOMAINS = Object.freeze([
   'admin',
 ] as const);
 
+/** Conservative baseline backend capability flags (all optional domains disabled except email/password auth). */
 export const DEFAULT_BACKEND_CAPABILITIES: Readonly<BackendCapabilities> = Object.freeze({
   emailPasswordAuth: true,
   devicePinAuth: false,
@@ -49,60 +47,25 @@ export function createCapabilityMap(
 }
 
 export function assertMediaBackendContract<T extends object>(adapter: T): T {
-  const rec = adapter as Record<string, unknown>;
   if (!adapter || typeof adapter !== 'object') {
     throw new Error('Injected media backend adapter must be an object.');
   }
+
+  const rec = adapter as Record<string, unknown>;
   if (!rec['id'] || typeof rec['id'] !== 'string') {
     throw new Error('Injected media backend adapter must define a string "id".');
   }
   if (!rec['capabilities'] || typeof rec['capabilities'] !== 'object') {
     throw new Error(`Backend "${rec['id']}" must expose a "capabilities" map.`);
   }
+
   for (const domain of REQUIRED_BACKEND_DOMAINS) {
     if (!rec[domain] || typeof rec[domain] !== 'object') {
       throw new Error(`Backend "${rec['id']}" is missing required domain "${domain}".`);
     }
   }
-  return adapter;
-}
 
-export interface RawMediaItemInput {
-  id?: string | number;
-  Id?: string | number;
-  title?: string;
-  Name?: string;
-  kind?: string;
-  Type?: string;
-  libraryId?: string | null;
-  ParentId?: string | null;
-  synopsis?: string;
-  Overview?: string;
-  rating?: string;
-  OfficialRating?: string;
-  year?: number | null;
-  ProductionYear?: number | null;
-  genres?: readonly string[];
-  Genres?: readonly string[];
-  durationSec?: number;
-  RunTimeTicks?: number;
-  durationLabel?: string;
-  resumeSec?: number;
-  isLive?: boolean;
-  played?: boolean;
-  isFavorite?: boolean;
-  UserData?: { PlaybackPositionTicks?: number; Played?: boolean; IsFavorite?: boolean };
-  communityRating?: number | null;
-  CommunityRating?: number | null;
-  skipSegments?: readonly SkipSegment[];
-  seasons?: readonly MediaSeason[];
-  episodes?: readonly MediaEpisode[];
-  tracks?: readonly unknown[];
-  artist?: string | null;
-  AlbumArtist?: string | null;
-  album?: string | null;
-  Album?: string | null;
-  number?: string;
+  return adapter;
 }
 
 export function normalizeMediaItem(raw: RawMediaItemInput = {}): MediaItem {

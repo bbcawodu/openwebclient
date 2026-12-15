@@ -10,6 +10,7 @@ import {
 
 let polyfillsInstalled = false;
 
+/** Dependency injection options for attaching a Shaka Player adapter to a video element. */
 export interface CreateShakaAdapterOptions {
   videoElement?: VideoElementLike;
   streamUrl?: string;

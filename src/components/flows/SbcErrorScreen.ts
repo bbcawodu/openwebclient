@@ -1,5 +1,6 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
+/** Structured error code, category, user message, and retry flag rendered by `SbcErrorScreen`. */
 export interface ErrorScreenInfo {
   code?: string;
   category?: string;

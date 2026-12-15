@@ -1,32 +1,17 @@
+import type { PluginInstallContext, Unsubscribe } from '../../core/types.ts';
 import type {
-  PluginDescriptor,
-  PluginInstallContext,
-  Unsubscribe,
-} from '../../core/types.ts';
+  WatchHistoryPlugin,
+  WatchHistoryPluginConfig,
+  WatchProgressPayload,
+} from './types.ts';
+
+export type {
+  WatchHistoryPlugin,
+  WatchHistoryPluginConfig,
+  WatchProgressPayload,
+} from './types.ts';
 
 const DEFAULT_CHECKPOINT_INTERVAL_MS = 30000;
-
-export interface WatchProgressPayload {
-  videoId?: string | null;
-  checkpoint?: number;
-  durationSec?: number;
-  audioLocale?: string;
-}
-
-export interface WatchHistoryPluginConfig {
-  reportProgress(args: {
-    videoId: string;
-    checkpointSec: number;
-    durationSec?: number;
-    audioLocale?: string;
-  }): Promise<unknown> | unknown;
-  intervalMs?: number;
-  windowRef?: Pick<Window, 'addEventListener' | 'removeEventListener'> | null;
-}
-
-export interface WatchHistoryPlugin extends PluginDescriptor {
-  submitProgress(payload: WatchProgressPayload | null | undefined): Promise<unknown>;
-}
 
 export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): WatchHistoryPlugin {
   if (!config || typeof config.reportProgress !== 'function') {
@@ -137,10 +122,12 @@ export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): Watc
         clearInterval(timerId);
         timerId = null;
       }
+
       for (const unsub of unsubscribers) {
         if (typeof unsub === 'function') unsub();
       }
       unsubscribers = [];
+
       if (targetWindow?.removeEventListener) {
         targetWindow.removeEventListener('beforeunload', handleUnloadFlush);
         targetWindow.removeEventListener('unload', handleUnloadFlush);

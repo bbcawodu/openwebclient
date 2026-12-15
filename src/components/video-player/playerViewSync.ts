@@ -3,6 +3,7 @@ import type { QosMetrics, SubtitleCue } from '../../media/types.ts';
 import type { PlayerViewState } from './constants.ts';
 import { formatTimecode, type PlayerElements } from './template.ts';
 
+/** Structural playback driver contract consumed by `SbcVideoPlayer` UI sync helpers. */
 export interface PlayerDriverLike {
   getQos(): QosMetrics;
   getActiveAdapter(): { getStats?(): unknown } | null;
@@ -25,6 +26,7 @@ export function syncSelectOptions(
   prefix: string,
 ): void {
   if (!selectEl) return;
+
   const signature = list.join('|');
   if (selectEl.getAttribute('data-sig') !== signature) {
     selectEl.setAttribute('data-sig', signature);
@@ -38,6 +40,7 @@ export function syncSelectOptions(
       }
     }
   }
+
   selectEl.value = selected;
 }
 
@@ -58,20 +61,24 @@ export function syncCaption(
 ): void {
   const el = els.caption;
   let text = manualCaption;
+
   if (!text && state.subtitleTrack && state.subtitleTrack !== 'off' && cues.length > 0) {
     text = getActiveCues(cues, state.positionSec || 0)
       .map((c) => c.text)
       .join('\n');
   }
+
   if (!text) {
     el.style.display = 'none';
     el.textContent = '';
     return;
   }
+
   const css = formatSubtitleStyleCss(state.subtitleStyle);
   el.style.display = 'block';
   el.style.fontSize = css.fontSize;
   el.style.backgroundColor = css.backgroundColor;
+
   el.style.textShadow = css.textShadow;
   el.style.color = css.color;
   el.textContent = text;
@@ -81,11 +88,13 @@ export function syncStatusAndButtons(els: PlayerElements, state: PlayerViewState
   els.title.textContent = state.item?.title || 'Media Player';
   const liveEdge = state.liveEdgeSec ?? (state.durationSec > 0 ? state.durationSec : null);
   const behindLiveSec = state.isLive && liveEdge !== null ? Math.max(0, liveEdge - (state.positionSec || 0)) : 0;
+
   els.pill.textContent = state.isLive
     ? behindLiveSec > 5 ? `LIVE (-${formatTimecode(behindLiveSec)})` : 'LIVE'
     : `${String(state.status || 'idle').toUpperCase()} · ${state.playMethod || 'DirectStream'}`;
   els.pill.className = state.isLive ? 'pill live' : 'pill';
   els.btnPlay.textContent = state.status === 'playing' ? 'Pause' : 'Play';
+
   if (els.btnJumpLive) {
     els.btnJumpLive.style.display = state.isLive && behindLiveSec > 5 ? 'inline-block' : 'none';
     els.btnJumpLive.textContent = `Jump to Live (-${formatTimecode(behindLiveSec)})`;
@@ -95,6 +104,7 @@ export function syncStatusAndButtons(els: PlayerElements, state: PlayerViewState
   if (state.activeSkipSegment) {
     els.btnSkip.textContent = `Skip ${state.activeSkipSegment.label || 'Segment'}`;
   }
+
   if (els.ratingOverlay) {
     const ratingCode = state.contentRating?.rating || state.item?.rating || '';
     const visibleSec = state.contentRating?.visibleSec ?? 8;
@@ -117,9 +127,11 @@ export function syncTrackSelectors(els: PlayerElements, state: PlayerViewState):
 export function syncBanners(els: PlayerElements, state: PlayerViewState, errorMessage: string): void {
   els.adBanner.style.display = state.activeAdBreak ? 'flex' : 'none';
   if (state.activeAdBreak) els.adBanner.textContent = `Ad Break (${state.activeAdBreak.remainingSec || 15}s) — Seek locked`;
+
   const showUpNext = Boolean(state.upNextItem && state.upNextCountdownSec > 0);
   els.upNextBanner.style.display = showUpNext ? 'flex' : 'none';
   if (showUpNext && state.upNextItem) els.upNextText.textContent = `Up Next: ${state.upNextItem.title ?? ''} in ${state.upNextCountdownSec}s`;
+
   els.errBanner.style.display = errorMessage ? 'flex' : 'none';
   if (errorMessage) els.errBanner.textContent = `Playback Error: ${errorMessage}`;
 }

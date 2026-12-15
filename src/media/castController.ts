@@ -1,5 +1,6 @@
 import type { EventBus } from '../core/types.ts';
 
+/** Structural backend contract required to discover remote cast targets and dispatch commands. */
 export interface CastBackendLike {
   id?: string;
   capabilities?: { remoteCast?: boolean };
@@ -54,11 +55,13 @@ export function createCastController({
       throw new Error(`Backend "${backend?.id ?? 'unknown'}" does not support remote casting.`);
     }
     if (!sessionId) throw new Error('Select a target cast session first.');
+
     const res = await backend.sessions.sendRemoteCommand({
       sessionId,
       command: 'playItem',
       itemId,
     });
+
     sessions = await backend.sessions.listRemoteSessions();
     emit('cast:command-sent', { sessionId, command: 'playItem', itemId });
     return res;

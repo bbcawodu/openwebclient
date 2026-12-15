@@ -37,11 +37,14 @@ export async function decodeEpubArchive(
   if (options.epubjsAdapter) {
     return Object.freeze({ state: await options.epubjsAdapter.decode(bytes, options.title), revoke() {} });
   }
+
   const archive = await parseZipArchive(bytes);
   const containerXml = await archive.get('META-INF/container.xml')?.readText();
   if (!containerXml) throw new Error('Invalid EPUB archive: missing META-INF/container.xml.');
+
   const opfPath = /full-path="([^"]+)"/i.exec(containerXml)?.[1];
   if (!opfPath) throw new Error('Invalid EPUB archive: missing OPF rootfile path.');
+
   const opfXml = await archive.get(opfPath)?.readText();
   if (!opfXml) throw new Error(`Invalid EPUB archive: missing OPF manifest "${opfPath}".`);
 
@@ -92,8 +95,10 @@ export async function decodePdfDocument(
     const runs = [...inner.matchAll(/\(([^()]*)\)\s*Tj/g)].map((m) => m[1] ?? '');
     if (runs.length > 0) textBlocks.push(runs.join(' ').trim());
   }
+
   const pageMatches = latin1.match(/\/Type\s*\/Page\b/g);
   const pageCount = Math.max(1, textBlocks.length, pageMatches?.length ?? 0);
+
   const pages: DecodedBookPage[] = Array.from({ length: pageCount }, (_, i) => ({
     index: i,
     chapterTitle: `Page ${i + 1}`,

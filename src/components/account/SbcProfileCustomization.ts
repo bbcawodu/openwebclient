@@ -7,6 +7,7 @@ import {
   computeProfileDowngradePlan,
 } from './profileAssets.ts';
 
+/** Mode and profile data controlling `SbcProfileCustomization` (customize, welcome, or downgrade). */
 export interface ProfileCustomizationConfig {
   mode: 'customize' | 'welcome' | 'downgrade';
   profileId?: string;
@@ -98,6 +99,7 @@ export class SbcProfileCustomization extends BaseElement {
         if (next) this._config = { ...this._config, avatarId: next };
       });
     }
+
     const bgPicker = root.querySelector('#backdrop-picker') as SbcBackdropPicker | null;
     if (bgPicker) {
       bgPicker.selectedId = selectedBackdrop;
@@ -106,6 +108,7 @@ export class SbcProfileCustomization extends BaseElement {
         if (next) this._config = { ...this._config, backdropId: next };
       });
     }
+
     const delConfirm = root.querySelector('#delete-confirm');
     delConfirm?.addEventListener('sbc-confirm', () => {
       emitComponentEvent(this, 'sbc-profile-customize', { action: 'delete', profileId: cfg.profileId });
@@ -114,6 +117,7 @@ export class SbcProfileCustomization extends BaseElement {
       this._pendingDeleteConfirm = false;
       this.render();
     });
+
     root.querySelector('button[data-action="save"]')?.addEventListener('click', () => {
       emitComponentEvent(this, 'sbc-profile-customize', {
         action: 'save', profileId: cfg.profileId, avatarId: this._config.avatarId || selectedAvatar,
@@ -124,6 +128,7 @@ export class SbcProfileCustomization extends BaseElement {
       this._pendingDeleteConfirm = true;
       this.render();
     });
+
     root.querySelector('button[data-action="continue-welcome"]')?.addEventListener('click', () => {
       emitComponentEvent(this, 'sbc-profile-customize', { action: 'welcome-complete', profileId: cfg.profileId });
     });

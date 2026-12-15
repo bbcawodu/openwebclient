@@ -1,6 +1,7 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
 import { SBC_DESIGN_TOKENS } from '../tokens.ts';
 
+/** Gallery image record with optional camera EXIF metadata for `SbcPhotoViewer`. */
 export interface PhotoItem {
   id: string;
   title: string;

@@ -5,11 +5,13 @@ import type {
   TelemetryPipeline,
 } from './types.ts';
 
+/** Minimal device identity subset stamped onto every emitted telemetry envelope. */
 export interface TelemetryDeviceContextLike {
   targetId?: string;
   clientClass?: string;
 }
 
+/** Configuration for `createTelemetryPipeline` including sinks, session ID, and base context. */
 export interface CreateTelemetryPipelineOptions {
   deviceContext?: TelemetryDeviceContextLike | null;
   sinks?: ReadonlyArray<(envelope: TelemetryEnvelope) => void>;
@@ -48,6 +50,7 @@ export function createTelemetryPipeline({
       properties: Object.freeze({ ...context, ...properties }),
     });
     queue.push(envelope);
+
     for (const sink of sinks) {
       try {
         sink(envelope);
@@ -55,6 +58,7 @@ export function createTelemetryPipeline({
         // Telemetry sink failures must never crash client playback or navigation.
       }
     }
+
     if (eventBus) {
       eventBus.emit('telemetry:tracked', envelope);
     }
@@ -82,6 +86,7 @@ export function createTelemetryPipeline({
   });
 }
 
+/** Optional TTS callback and EventBus wiring for `createAccessibilityAnnouncer`. */
 export interface CreateAccessibilityAnnouncerOptions {
   ttsAdapter?: ((text: string, politeness: 'polite' | 'assertive') => void) | null;
   eventBus?: EventBus | null;

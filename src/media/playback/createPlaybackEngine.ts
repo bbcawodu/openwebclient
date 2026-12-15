@@ -10,6 +10,7 @@ import type {
 import { createInitialPlaybackState } from './initialState.ts';
 import { computeSeekState, emitPlaybackEvent } from './playbackHelpers.ts';
 
+/** Dependency injection and stream concurrency options for the playback state engine. */
 export interface CreatePlaybackEngineOptions {
   deviceContext?: Pick<DeviceContext, 'playbackProfile'> | null;
   eventBus?: EventBus | null;

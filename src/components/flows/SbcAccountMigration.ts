@@ -37,6 +37,7 @@ export class SbcAccountMigration extends BaseElement {
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
+
     const mode = this.#mode;
     const body = mode === 'migrate'
       ? `<p class="muted">${escapeHtml(tComponent('migration.desc', `Merge your ${this.#legacyBrand} watchlist and watch history into OpenClient.`))}</p>

@@ -1,3 +1,4 @@
+/** Synchronous Web Storage subset (`localStorage`/`sessionStorage`) injected for persistence or tests. */
 export interface StorageBackendLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -10,6 +11,7 @@ interface StoredEnvelope<T> {
   data: T;
 }
 
+/** Namespaced, schema-versioned, TTL-aware key-value persistence helper. */
 export interface PersistedStorage {
   get<T>(key: string, fallback: T): T;
   set<T>(key: string, value: T, opts?: { ttlMs?: number }): boolean;
@@ -32,12 +34,14 @@ export function createPersistedStorage(options: {
     schemaVersion = 1,
     now = () => Date.now(),
   } = options;
+
   const fallbackMap = new Map<string, string>();
   const memoryBackend: StorageBackendLike = {
     getItem: (k) => fallbackMap.get(k) ?? null,
     setItem: (k, v) => { fallbackMap.set(k, v); },
     removeItem: (k) => { fallbackMap.delete(k); },
   };
+
   const backend: StorageBackendLike =
     options.backend ??
     (typeof localStorage !== 'undefined' ? localStorage : memoryBackend);
@@ -48,15 +52,18 @@ export function createPersistedStorage(options: {
     try {
       const raw = backend.getItem(qualify(key));
       if (!raw) return fallback;
+
       const parsed = JSON.parse(raw) as StoredEnvelope<T>;
       if (!parsed || parsed.v !== schemaVersion) {
         backend.removeItem(qualify(key));
         return fallback;
       }
+
       if (parsed.expiresAt !== null && now() > parsed.expiresAt) {
         backend.removeItem(qualify(key));
         return fallback;
       }
+
       return parsed.data;
     } catch {
       return fallback;

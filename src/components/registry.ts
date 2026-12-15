@@ -7,6 +7,7 @@ import * as Primitives from './primitives/index.ts';
 import * as Recycler from './recycler/index.ts';
 import * as Player from './video-player/index.ts';
 
+/** Complete tag-name to Custom Element class map for all `sbc-*` components. */
 export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-badge': Atoms.SbcBadge,
   'sbc-progress-bar': Atoms.SbcProgressBar,
@@ -70,6 +71,7 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-music-hub': Ecosystem.SbcMusicHub,
 });
 
+/** Structural subset of `CustomElementRegistry` supporting SSR-safe registration. */
 export interface CustomElementsRegistryLike {
   get(name: string): CustomElementConstructor | undefined;
   define(name: string, constructor: CustomElementConstructor): void;
@@ -79,15 +81,17 @@ export function registerAllComponents(
   registry: CustomElementsRegistryLike | null =
     typeof customElements !== 'undefined' ? customElements : null,
 ): string[] {
-  const registered: string[] = [];
   if (!registry || typeof registry.define !== 'function') {
-    return registered;
+    return [];
   }
+
+  const registered: string[] = [];
   for (const [tag, ctor] of Object.entries(COMPONENT_REGISTRY)) {
     if (!registry.get(tag)) {
       registry.define(tag, ctor as unknown as CustomElementConstructor);
       registered.push(tag);
     }
   }
+
   return registered;
 }

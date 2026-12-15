@@ -1,16 +1,19 @@
 import type { EventBus } from '../core/types.ts';
 
+/** Single linear ad creative with duration in seconds and optional skip threshold. */
 export interface AdCreative {
   id: string;
   durationSec: number;
   skippableAfterSec?: number | null;
 }
 
+/** Ordered sequence of ad creatives scheduled within one ad break pod. */
 export interface AdPod {
   id: string;
   ads: AdCreative[];
 }
 
+/** Timestamped tracking beacon emitted during ad pod playback lifecycle. */
 export interface AdBeaconEntry {
   eventType: string;
   adId: string | null;
@@ -18,6 +21,7 @@ export interface AdBeaconEntry {
   timestamp: number;
 }
 
+/** Snapshot of active ad pod progress, remaining duration, and skip eligibility. */
 export interface AdBreakState {
   active: boolean;
   podId: string | null;
@@ -66,6 +70,7 @@ export function createAdBreakManager({
     const remainingSec = Math.max(0, durationSec - elapsedSec);
     const skipAfter = typeof ad?.skippableAfterSec === 'number' ? ad.skippableAfterSec : null;
     const canSkip = skipAfter !== null && elapsedSec >= skipAfter;
+
     return {
       active: Boolean(activePod && ad),
       podId: activePod?.id ?? null,
@@ -83,10 +88,12 @@ export function createAdBreakManager({
     if (!pod || !Array.isArray(pod.ads) || pod.ads.length === 0) {
       throw new Error('Ad pod must contain at least one ad.');
     }
+
     activePod = pod;
     adIndex = 0;
     elapsedSec = 0;
     firedQuartiles.clear();
+
     const ad = currentAd();
     fireBeacon('impression', ad);
     fireBeacon('start', ad);
@@ -135,10 +142,7 @@ export function createAdBreakManager({
   }
 
   return Object.freeze({
-    getState,
-    startPod,
-    advance,
-    skipAd,
+    getState, startPod, advance, skipAd,
     getBeacons: () => beacons.slice(),
   });
 }

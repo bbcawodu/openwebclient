@@ -1,5 +1,6 @@
 import type { EventBus } from '../../core/types.ts';
 
+/** Structural contract for an active Google PAL nonce manager instance. */
 export interface PalNonceManagerLike {
   getNonce(): string;
   sendPlaybackStart?(): void;
@@ -8,6 +9,7 @@ export interface PalNonceManagerLike {
   sendTouch?(event: unknown): void;
 }
 
+/** Structural contract for the Google Programmatic Access Library (PAL) SDK namespace. */
 export interface PalSdkLike {
   NonceRequest: new () => Record<string, unknown>;
   NonceLoader: new (settings?: unknown) => {
@@ -16,6 +18,7 @@ export interface PalSdkLike {
   ConsentSettings?: new () => Record<string, unknown>;
 }
 
+/** Dependency injection and player identity options for the PAL nonce adapter. */
 export interface CreatePalNonceAdapterOptions {
   palSdk?: PalSdkLike | null;
   eventBus?: EventBus | null;
@@ -23,6 +26,7 @@ export interface CreatePalNonceAdapterOptions {
   playerVersion?: string;
 }
 
+/** Playback context parameters submitted when generating a PAL ad nonce. */
 export interface PalRequestParams {
   descriptionUrl: string;
   adWillAutoPlay?: boolean;
@@ -56,11 +60,13 @@ export function createPalNonceAdapter({
         typeof resolvedSdk.ConsentSettings === 'function' ? new resolvedSdk.ConsentSettings() : {};
       settings['allowStorage'] = params.allowStorage !== false;
       const loader = new resolvedSdk.NonceLoader(settings);
+
       const req = new resolvedSdk.NonceRequest();
       req['descriptionUrl'] = params.descriptionUrl;
       req['adWillAutoPlay'] = Boolean(params.adWillAutoPlay);
       req['adWillPlayMuted'] = Boolean(params.adWillPlayMuted);
       req['continuousPlayback'] = Boolean(params.continuousPlayback);
+
       req['playerType'] = playerType;
       req['playerVersion'] = playerVersion;
       if (params.videoWidth) req['videoWidth'] = params.videoWidth;

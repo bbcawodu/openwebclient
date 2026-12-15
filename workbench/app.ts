@@ -20,6 +20,10 @@ import {
   type WorkbenchSampleItem,
 } from './sampleItems.ts';
 import { mountWorkbenchDevTools } from './catalogAndDevTools.ts';
+import {
+  dispatchWorkbenchPlayerAction,
+  type WorkbenchPlayerActionDetail,
+} from './playerCommands.ts';
 
 registerAllComponents();
 
@@ -43,10 +47,12 @@ let streamLoaded = false;
 function renderState(): void {
   const st = store.getState();
   const route = router.getCurrent().path;
+
   if (navEl) navEl.activePath = route;
   if (heroEl) heroEl.item = SAMPLE_ITEMS[0];
   if (carouselEl) carouselEl.items = SAMPLE_ITEMS;
   if (playerEl) playerEl.playerState = player.getState();
+
   if (settingsEl) {
     settingsEl.settings = st.settings;
     settingsEl.deviceInfo = {
@@ -55,6 +61,7 @@ function renderState(): void {
       packaged: router.packaged, playbackProfile: deviceContext.playbackProfile,
     };
   }
+
   if (notifEl) notifEl.notifications = st.notifications;
   if (diagEl) {
     diagEl.textContent = JSON.stringify({
@@ -109,19 +116,8 @@ document.addEventListener('sbc-select-item', (e) => {
 });
 
 document.addEventListener('sbc-player-action', async (e) => {
-  const detail = (e as CustomEvent<{ command?: string; subtitleTrack?: string; audioTrack?: string; rate?: number }>).detail;
-  const cmd = detail?.command;
-  const cur = player.getState();
-  if (cmd === 'toggle-play') {
-    if (!streamLoaded) await startDemoStream('OpenClient Workbench — Live Shaka Player Stream');
-    else if (cur.status === 'playing') player.pause();
-    else player.play();
-  } else if (cmd === 'seek-back') player.seek(cur.positionSec - 10);
-  else if (cmd === 'seek-forward') player.seek(cur.positionSec + 10);
-  else if (cmd === 'set-subtitle' && detail.subtitleTrack) player.setSubtitleTrack(detail.subtitleTrack);
-  else if (cmd === 'set-audio' && detail.audioTrack) player.setAudioTrack(detail.audioTrack);
-  else if (cmd === 'set-rate' && detail.rate !== undefined) player.setPlaybackRate(detail.rate);
-  else if (cmd === 'skip') player.skipActiveSegment();
+  const detail = (e as CustomEvent<WorkbenchPlayerActionDetail>).detail;
+  await dispatchWorkbenchPlayerAction(player, detail, () => streamLoaded, startDemoStream);
   renderState();
 });
 

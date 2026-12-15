@@ -11,6 +11,7 @@ import {
 import { createStreamingOttCatalogAndUserData } from './catalogAndUserData.ts';
 import { createStreamingOttPlaybackAndEcosystem } from './playbackAndEcosystem.ts';
 
+/** Base URL, client ID, and transport DI options for `createStreamingOttBackendAdapter`. */
 export interface CreateStreamingOttBackendOptions {
   baseUrl?: string;
   clientId?: string;

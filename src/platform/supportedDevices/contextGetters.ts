@@ -21,6 +21,7 @@ import { getDeviceContext as getXboxDeviceContext } from './xbox/index.ts';
 
 export type DeviceContextGetter = (options?: DeviceContextOptions) => DeviceContext;
 
+/** Registry mapping every canonical `DeployedDeviceValue` target key to its context factory. */
 export const DEVICE_CONTEXT_GETTERS: Readonly<Record<DeployedDeviceValue, DeviceContextGetter>> =
   Object.freeze({
     [DeployedDeviceKey.DESKTOP_WEB]: getDefaultDeviceContext,

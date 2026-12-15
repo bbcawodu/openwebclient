@@ -5,6 +5,7 @@ export type PackageSourceKind =
   | { type: 'components-barrel' }
   | { type: 'umbrella' };
 
+/** Publishable `@openclient/*` package descriptor defining source layout and dependency graph. */
 export interface ComponentPackageSpec {
   readonly id: string;
   readonly name: string;

@@ -1,6 +1,7 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 import type { ComplianceGateKind } from '../../core/complianceGate.ts';
 
+/** Configuration controlling compliance gate mode (`tos`, `force-update`, or `session-expired`). */
 export interface ComplianceGateConfig {
   kind: Exclude<ComplianceGateKind, 'onboarding'>;
   title?: string;
@@ -47,10 +48,12 @@ export class SbcComplianceGate extends BaseElement {
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
+
     const cfg = this._config;
     const defaults = DEFAULT_COPY[cfg.kind] ?? DEFAULT_COPY.tos;
     const title = cfg.title || defaults.title;
     const body = cfg.body || defaults.body;
+
     const meta =
       cfg.kind === 'force-update' && (cfg.version || cfg.minVersion)
         ? `Installed: ${cfg.version || 'unknown'} · Minimum Required: ${cfg.minVersion || 'latest'}`

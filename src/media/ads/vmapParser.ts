@@ -2,6 +2,7 @@ import { parseVastTimecodeSec, parseVastXml, type ParsedVastResponse } from './v
 
 export type VmapBreakPosition = 'pre-roll' | 'mid-roll' | 'post-roll';
 
+/** Parsed VMAP `<AdBreak>` slot with resolved roll position, offset in seconds, and ad source. */
 export interface VmapAdBreak {
   readonly breakId: string;
   readonly breakType: string;
@@ -12,6 +13,7 @@ export interface VmapAdBreak {
   readonly inlineVast: ParsedVastResponse | null;
 }
 
+/** Normalized VMAP 1.0 ad break schedule ordered from pre-roll through post-roll. */
 export interface ParsedVmapSchedule {
   readonly version: string;
   readonly breaks: ReadonlyArray<VmapAdBreak>;
@@ -61,10 +63,12 @@ export function parseVmapXml(xml: string): ParsedVmapSchedule {
     const breakId = readAttr(attrs, 'breakId') || `break-${idx + 1}`;
     const breakType = readAttr(attrs, 'breakType') || 'linear';
     const timeOffset = readAttr(attrs, 'timeOffset') || 'start';
+
     const { position, offsetSec } = resolveOffset(timeOffset);
     const adTagUri = extractTagText(body, 'AdTagURI');
     const vastDataMatch = body.match(/<(?:[a-z0-9_-]+:)?VAST[\s\S]*?<\/(?:[a-z0-9_-]+:)?VAST>/i);
     const inlineVast = vastDataMatch?.[0] ? parseVastXml(vastDataMatch[0]) : null;
+
     breaks.push(Object.freeze({
       breakId,
       breakType,
@@ -74,6 +78,7 @@ export function parseVmapXml(xml: string): ParsedVmapSchedule {
       adTagUri,
       inlineVast,
     }));
+
     idx += 1;
     match = breakRe.exec(xml);
   }

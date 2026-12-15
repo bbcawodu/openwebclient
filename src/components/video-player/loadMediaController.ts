@@ -8,6 +8,7 @@ import type { DeviceContext } from '../../platform/types.ts';
 import type { VideoPlayerHostLike } from './bindControlEvents.ts';
 import type { PlayerDriverLike } from './playerViewSync.ts';
 
+/** Stream URL, format, DRM, subtitle, and `.bif` trickplay options passed to `loadMedia()`. */
 export interface LoadPlayerMediaOptions {
   streamUrl?: string;
   format?: string;
@@ -71,11 +72,13 @@ export async function loadPlayerMedia(
       drm,
       autoplay,
     });
+
     host._qos = host._driver.getQos();
     const shakaLangs = result.adapter?.getAudioLanguages?.();
     if (Array.isArray(shakaLangs) && shakaLangs.length > 0) {
       host._state = { ...host._state, audioTracks: shakaLangs };
     }
+
     host.updateView();
     return result;
   } catch (err: unknown) {

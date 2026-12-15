@@ -4,6 +4,7 @@ import type {
   Unsubscribe,
 } from '../../core/types.ts';
 
+/** Configuration injecting the QoS metric sink callback for playback health events. */
 export interface PlayerQoSPluginConfig {
   recordMetric(eventName: string, payload: unknown): void;
 }
@@ -23,6 +24,7 @@ export function createPlayerQoSPlugin(config: PlayerQoSPluginConfig): PluginDesc
     install(context: PluginInstallContext = { eventBus: null, store: null }) {
       const { eventBus } = context;
       if (!eventBus) return;
+
       const qosEvents = [
         'playback:stall',
         'playback:recovered',
@@ -31,6 +33,7 @@ export function createPlayerQoSPlugin(config: PlayerQoSPluginConfig): PluginDesc
         'drm:error',
         'error:reported',
       ];
+
       for (const eventName of qosEvents) {
         unsubscribers.push(
           eventBus.on(eventName, function onPlayerQoSEvent(payload) {

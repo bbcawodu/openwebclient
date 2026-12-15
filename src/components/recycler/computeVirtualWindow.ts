@@ -1,3 +1,4 @@
+/** Viewport geometry and scroll offset inputs (in pixels) for virtual rail windowing. */
 export interface ComputeVirtualWindowOptions {
   totalItems?: number;
   itemSize?: number;
@@ -6,6 +7,7 @@ export interface ComputeVirtualWindowOptions {
   overscan?: number;
 }
 
+/** Computed visible item index bounds and pixel track offsets for a virtualized rail. */
 export interface VirtualWindow {
   startIndex: number;
   endIndex: number;

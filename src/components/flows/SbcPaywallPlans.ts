@@ -2,6 +2,7 @@ import { renderQrSvg } from '../../core/qrSvg.ts';
 import type { BillingProviderKind } from '../../platform/billing/index.ts';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
+/** Subscription tier offer detailing price label, stream concurrency, offline entitlement, and trial days. */
 export interface SubscriptionPlan {
   id: string;
   name: string;

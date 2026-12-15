@@ -17,6 +17,7 @@ import {
 } from './socketClient.ts';
 import { createJellyfinUserDataAndPlayback } from './userDataAndPlayback.ts';
 
+/** Connection, client-header, and transport DI options for `createJellyfinBackendAdapter`. */
 export interface CreateJellyfinBackendOptions {
   serverUrl?: string;
   clientName?: string;

@@ -1,5 +1,6 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
+/** Single onboarding walkthrough slide with title and description copy. */
 export interface OnboardingStep {
   id: string;
   title: string;

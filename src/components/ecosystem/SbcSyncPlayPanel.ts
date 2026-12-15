@@ -1,6 +1,7 @@
 import type { SyncPlayGroup } from '../../media/syncPlayController.ts';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
+/** SyncPlay support flag, active room, and joinable watch-party list for `SbcSyncPlayPanel`. */
 export interface SyncPlayPanelState {
   supported: boolean;
   activeGroup?: SyncPlayGroup | null;

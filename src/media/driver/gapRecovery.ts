@@ -1,3 +1,4 @@
+/** Structural subset of DOM `TimeRanges` representing buffered media intervals in seconds. */
 export interface BufferedTimeRangesLike {
   length: number;
   start(index: number): number;

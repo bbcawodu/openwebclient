@@ -1,3 +1,4 @@
+/** Cache version, precache asset list, and API/offline routing rules for generated `sw.js` output. */
 export interface ServiceWorkerConfig {
   readonly cacheVersion: string;
   readonly precacheUrls: ReadonlyArray<string>;

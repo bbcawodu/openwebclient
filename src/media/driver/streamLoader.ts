@@ -11,6 +11,7 @@ export type EngineFactoryFn = (args: {
   eventBus?: EventBus | null;
 }) => Promise<StreamAdapterLike> | StreamAdapterLike;
 
+/** Parameters controlling adaptive engine selection and media stream attachment. */
 export interface AttachStreamOptions {
   videoElement: VideoElementLike;
   streamUrl: string;

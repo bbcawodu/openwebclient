@@ -15,6 +15,7 @@ import { createInMemoryCatalogAndPlayback } from './catalogAndPlayback.ts';
 import { createInMemoryEcosystem } from './ecosystem.ts';
 import { createInMemoryUserData } from './userData.ts';
 
+/** Seed overrides and backend flavor (`jellyfin` or `streaming-ott`) for the local DI backend. */
 export interface CreateInMemoryBackendOptions {
   flavor?: 'jellyfin' | 'streaming-ott' | string;
   items?: ReadonlyArray<RawMediaItemInput>;

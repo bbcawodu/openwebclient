@@ -1,6 +1,7 @@
 import type { RouteDefinition } from '../src/core/types.ts';
 import type { SkipSegment } from '../src/backend/types.ts';
 
+/** Static catalog entry used to seed workbench hero, carousel, and playback demos. */
 export interface WorkbenchSampleItem {
   id: string;
   title: string;

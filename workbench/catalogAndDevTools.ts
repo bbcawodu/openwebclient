@@ -9,6 +9,7 @@ import {
   type SbcDevToolsOverlay,
 } from '../src/index.ts';
 
+/** Runtime accessors passed to the workbench DevTools overlay and automation bridge. */
 export interface WorkbenchDevToolsContext {
   getDeviceContext(): DeviceContext;
   getInputManager(): InputManager;

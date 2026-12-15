@@ -1,12 +1,14 @@
 import type { SkipSegment } from '../../backend/types.ts';
 import type { SubtitleStyleOptions } from '../../media/types.ts';
 
+/** Content rating badge code, advisory descriptors, and display window in seconds. */
 export interface ContentRatingAdvisory {
   rating?: string;
   descriptors?: readonly string[];
   visibleSec?: number;
 }
 
+/** Renderable view state synchronized into `SbcVideoPlayer` shadow DOM controls. */
 export interface PlayerViewState {
   status: string;
   item?: { id?: string; title?: string; rating?: string; [key: string]: unknown } | null;
@@ -28,6 +30,7 @@ export interface PlayerViewState {
   upNextCountdownSec: number;
 }
 
+/** Initial idle `PlayerViewState` defaults applied before any media stream is loaded. */
 export const DEFAULT_PLAYER_STATE: PlayerViewState = Object.freeze({
   status: 'idle',
   item: { title: 'No Media Loaded' },

@@ -1,6 +1,7 @@
 import { BaseElement, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
 import { SBC_DESIGN_TOKENS } from '../tokens.ts';
 
+/** Real-time playback telemetry metrics rendered in the compact `SbcQosHud` overlay. */
 export interface QosHudMetrics {
   playMethod?: string;
   bitrateKbps?: number;
@@ -24,6 +25,7 @@ export class SbcQosHud extends BaseElement {
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
+
     const m = this._metrics;
     root.innerHTML = `
       <style>

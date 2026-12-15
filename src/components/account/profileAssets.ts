@@ -1,3 +1,4 @@
+/** Selectable viewer profile avatar token with display label, glyph, and accent color. */
 export interface ProfileAvatarAsset {
   id: string;
   label: string;
@@ -5,6 +6,7 @@ export interface ProfileAvatarAsset {
   color: string;
 }
 
+/** Selectable viewer profile theme backdrop defined by a CSS gradient string. */
 export interface ProfileBackdropAsset {
   id: string;
   label: string;
@@ -26,6 +28,7 @@ export const PROFILE_BACKDROPS: ReadonlyArray<ProfileBackdropAsset> = Object.fre
   { id: 'bg-amber', label: 'Warm Horizon', gradient: 'linear-gradient(135deg,#451a03,#b45309)' },
 ]);
 
+/** Excess profile quota calculation identifying non-primary profiles eligible for removal. */
 export interface ProfileDowngradeSummary {
   overLimit: boolean;
   maxAllowed: number;

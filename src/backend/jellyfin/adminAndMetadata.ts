@@ -1,6 +1,7 @@
 import type { JsonHttpRequest } from '../types.ts';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
 
+/** Extended Jellyfin REST surface for server administration, metadata editing, and setup wizard flows. */
 export interface JellyfinAdminAndMetadataApi {
   readonly adminExtended: {
     listUsers(): Promise<ReadonlyArray<Record<string, unknown>>>;

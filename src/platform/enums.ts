@@ -1,9 +1,11 @@
+/** Broad client form-factor classes used to steer input and layout capability profiles. */
 export const CLIENT_CLASSES = Object.freeze({
   BROWSER: 'browser',
   SMART_TV: 'smart-tv',
   CONSOLE: 'console',
 } as const);
 
+/** Canonical target identifiers for all 14 supported browser, Smart TV, and console runtimes. */
 export const DeployedDevice = Object.freeze({
   DESKTOP_WEB: 'desktop-web',
   MOBILE_WEB: 'mobile-web',
@@ -21,8 +23,10 @@ export const DeployedDevice = Object.freeze({
   XBOX: 'xbox',
 } as const);
 
+/** Frozen alias of `DeployedDevice` preserved for target-key lookup parity. */
 export const DeployedDeviceKey = Object.freeze({ ...DeployedDevice });
 
+/** Lowercase user-agent substrings quarantined to `platform/` target detection probes. */
 export const DeviceUserAgent = Object.freeze({
   TIZEN_BASE: 'tizen',
   TIZEN_4_DOT_0: 'tizen 4.0',
@@ -48,12 +52,14 @@ export const DeviceUserAgent = Object.freeze({
   IPAD: 'ipad',
 } as const);
 
+/** Standard EME DRM key-system identifiers supported across browser and living-room targets. */
 export const DRM = Object.freeze({
   WIDEVINE: 'com.widevine.alpha',
   PLAYREADY: 'com.microsoft.playready',
   FAIRPLAY: 'com.apple.fps.1_0',
 } as const);
 
+/** Runtime OEM Web API namespace identifiers mapped to each deployed device target. */
 export const WebAPIEnum = Object.freeze({
   BROWSER: 'browser',
   TIZEN: 'tizen',
@@ -70,6 +76,7 @@ export const WebAPIEnum = Object.freeze({
   XBOX: 'xbox',
 } as const);
 
+/** Lifecycle status values for asynchronous device-capability discovery in store slices. */
 export const FetchDeviceInfoStatus = Object.freeze({
   IDLE: 'idle',
   LOADING: 'loading',

@@ -1,11 +1,13 @@
 import type { EventBus } from '../core/types.ts';
 
+/** Backend-issued offline download URL and license expiration window in hours. */
 export interface DownloadEntitlement {
   downloadUrl?: string;
   url?: string;
   expiresInHours?: number;
 }
 
+/** Structural backend contract providing offline download entitlement requests. */
 export interface DownloadBackendLike {
   id?: string;
   capabilities?: { offlineDownloads?: boolean };
@@ -14,6 +16,7 @@ export interface DownloadBackendLike {
   };
 }
 
+/** Persisted offline download item record with completion status and expiry window. */
 export interface DownloadEntry {
   id: string;
   title: string;
@@ -45,6 +48,7 @@ export function createDownloadManager({
     if (!backend?.capabilities?.offlineDownloads) {
       throw new Error(`Backend "${backend?.id ?? 'unknown'}" does not support offline downloads.`);
     }
+
     const entitlement = await backend.downloads.requestOfflineEntitlement(item.id);
     const entry: DownloadEntry = {
       id: item.id,
@@ -55,6 +59,7 @@ export function createDownloadManager({
       expiresInHours: entitlement.expiresInHours ?? 72,
       savedAt: Date.now(),
     };
+
     downloads.set(item.id, entry);
     emit('downloads:updated', { item: entry });
     return entry;

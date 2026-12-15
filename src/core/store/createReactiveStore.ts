@@ -9,6 +9,7 @@ import type {
 import { BUILT_IN_REDUCERS, createDefaultClientState, type ClientState } from './defaultState.ts';
 import { createSignal } from './signals.ts';
 
+/** Initial state, custom action reducers, and EventBus options for `createReactiveStore`. */
 export interface CreateReactiveStoreOptions<
   TState extends Record<string, unknown> = ClientState,
 > {

@@ -1,3 +1,4 @@
+/** Stitched SSAI ad pod interval in stream seconds (`startSec < endSec`). */
 export interface SsaiAdRange {
   id: string;
   startSec: number;
@@ -5,6 +6,7 @@ export interface SsaiAdRange {
   watched?: boolean;
 }
 
+/** Bidirectional content/stream timeline mapper enforcing unwatched SSAI seek locks. */
 export interface SsaiTimeline {
   readonly ranges: readonly SsaiAdRange[];
   contentToStreamTime(contentSec: number): number;
@@ -36,6 +38,7 @@ export function createSsaiTimeline(initialRanges: ReadonlyArray<SsaiAdRange> = [
   function streamToContentTime(streamSec: number): number {
     const t = Math.max(0, Number(streamSec) || 0);
     let adOffset = 0;
+
     for (const r of ranges) {
       if (t >= r.endSec) {
         adOffset += r.endSec - r.startSec;
@@ -46,6 +49,7 @@ export function createSsaiTimeline(initialRanges: ReadonlyArray<SsaiAdRange> = [
         break;
       }
     }
+
     return Math.max(0, Number((t - adOffset).toFixed(3)));
   }
 

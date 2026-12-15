@@ -8,6 +8,7 @@ export type DeepLinkGateKind =
   | 'profile'
   | 'maturity';
 
+/** Current compliance, auth, profile, and maturity flags inspected before resuming a deep link. */
 export interface DeepLinkGateStatus {
   forceUpdateRequired?: boolean;
   sessionExpired?: boolean;
@@ -18,12 +19,14 @@ export interface DeepLinkGateStatus {
   requiresMaturity?: boolean;
 }
 
+/** Captured deep-link destination queued until all blocking startup gates clear. */
 export interface PendingDeepLink {
   targetPath: string;
   capturedAt: number;
   blockedBy: DeepLinkGateKind | null;
 }
 
+/** Stateful coordinator holding and resuming incoming deep links across startup gates. */
 export interface DeepLinkCoordinator {
   capture(targetPath: string): PendingDeepLink | null;
   getPending(): PendingDeepLink | null;
@@ -57,9 +60,11 @@ function findBlockingGate(status: DeepLinkGateStatus): DeepLinkGateKind | null {
   if (status.forceUpdateRequired) return 'force-update';
   if (status.sessionExpired) return 'session-expired';
   if (status.tosRequired) return 'tos';
+
   if (status.authenticated === false) return 'auth';
   if (status.profileSelected === false) return 'profile';
   if (status.requiresMaturity && !status.maturityUnlocked) return 'maturity';
+
   return null;
 }
 
@@ -95,12 +100,14 @@ export function createDeepLinkCoordinator(
       if (pending) pending = { ...pending, blockedBy: blockingGate };
       return { action: 'gate', gate: blockingGate, route: GATE_ROUTES[blockingGate] };
     }
+
     if (pending) {
       const target = pending.targetPath;
       pending = null;
       eventBus?.emit('deeplink:resumed', { targetPath: target });
       return { action: 'resume', gate: null, route: target };
     }
+
     return { action: 'none', gate: null, route: null };
   }
 

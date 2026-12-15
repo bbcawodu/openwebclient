@@ -1,3 +1,4 @@
+/** Lowercase canonical error taxonomy used for classification, retries, and alert routing. */
 export const ERROR_CATEGORIES = Object.freeze({
   NETWORK: 'network',
   AUTH: 'auth',
@@ -14,6 +15,7 @@ export const ERROR_CATEGORIES = Object.freeze({
 
 export type ErrorCategoryValue = (typeof ERROR_CATEGORIES)[keyof typeof ERROR_CATEGORIES];
 
+/** Uppercase diagnostic category labels emitted in support and crash reports. */
 export const ErrorCategories = Object.freeze({
   API: 'API',
   APPLICATION_CRASH: 'APPLICATION_CRASH',
@@ -25,6 +27,7 @@ export const ErrorCategories = Object.freeze({
   DEEPLINK: 'DEEPLINK',
 } as const);
 
+/** Two- and three-letter service origin codes embedded in customer support codes. */
 export const ErrorCodesService = Object.freeze({
   ACCOUNT_SERVICE: 'AS',
   BROWSE_SERVICE: 'BS',
@@ -42,6 +45,7 @@ export const ErrorCodesService = Object.freeze({
 
 export type ErrorServiceCode = (typeof ErrorCodesService)[keyof typeof ErrorCodesService];
 
+/** Numeric application-domain fault identifiers mapped to playback and catalog failures. */
 export const AppErrorCodes = Object.freeze({
   NOT_FOUND_EPISODE_ERROR: 1,
   NOT_FOUND_SERIES_ERROR: 2,
@@ -60,6 +64,7 @@ export const AppErrorCodes = Object.freeze({
 
 export type AppErrorCode = (typeof AppErrorCodes)[keyof typeof AppErrorCodes];
 
+/** Business policy restriction codes (`BEX-*`) separated from technical operational faults. */
 export const BusinessRestrictionErrorCodes = Object.freeze({
   MATURE_CONTENT: 'BEX-MATURED-CONTENT',
   PREMIUM_REQUIRED: 'BEX-PREMIUM-REQUIRED',
@@ -74,6 +79,7 @@ export const BusinessRestrictionErrorCodes = Object.freeze({
 export type BusinessRestrictionCode =
   (typeof BusinessRestrictionErrorCodes)[keyof typeof BusinessRestrictionErrorCodes];
 
+/** Two-letter route prefixes identifying the active screen in generated support codes. */
 export const ErrorPrefixes = Object.freeze({
   PLAYER: 'PL',
   HOME_SCREEN: 'HS',
@@ -92,6 +98,7 @@ export const ErrorPrefixes = Object.freeze({
 
 export type ErrorPrefix = (typeof ErrorPrefixes)[keyof typeof ErrorPrefixes];
 
+/** Route-path-to-error-prefix lookup table consulted when formatting support codes. */
 export const ROUTE_CATEGORIES: Readonly<Record<string, ErrorPrefix>> = Object.freeze({
   '/': ErrorPrefixes.HOME_SCREEN,
   '/home': ErrorPrefixes.HOME_SCREEN,

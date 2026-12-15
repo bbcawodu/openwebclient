@@ -32,6 +32,7 @@ export function createQosTracker({ eventBus = null }: { eventBus?: EventBus | nu
     recordPlaying(): void {
       const now = Date.now();
       const wasRebuffering = rebufferStartedAt > 0;
+
       if (qos.startupTimeMs === null && loadStartedAt > 0) {
         qos.startupTimeMs = now - loadStartedAt;
       }
@@ -39,6 +40,7 @@ export function createQosTracker({ eventBus = null }: { eventBus?: EventBus | nu
         qos.rebufferDurationMs += now - rebufferStartedAt;
         rebufferStartedAt = 0;
       }
+
       if (eventBus) {
         const snap = { qos: { ...qos } };
         eventBus.emit('video:playing', snap);

@@ -27,6 +27,7 @@ interface RuntimeWindowLike {
   removeEventListener?(type: string, listener: () => void): void;
 }
 
+/** Route table, EventBus, and runtime base-path options for `createClientRouter`. */
 export interface CreateClientRouterOptions {
   routes?: ReadonlyArray<RouteDefinition>;
   eventBus?: EventBus | null;
@@ -117,10 +118,12 @@ export function createClientRouter({
     const onChange = (): void => {
       resolveCurrent();
     };
+
     if (win && typeof win.addEventListener === 'function') {
       win.addEventListener(packaged ? 'hashchange' : 'popstate', onChange);
     }
     resolveCurrent();
+
     return () => {
       if (win && typeof win.removeEventListener === 'function') {
         win.removeEventListener(packaged ? 'hashchange' : 'popstate', onChange);

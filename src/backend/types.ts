@@ -1,51 +1,13 @@
-export interface SkipSegment {
-  label: string;
-  startSec: number;
-  endSec: number;
-}
+import type { MediaItem, SkipSegment } from './mediaTypes.ts';
 
-export interface MediaEpisode {
-  id: string;
-  seasonId?: string;
-  title: string;
-  durationSec?: number;
-  durationLabel?: string;
-  [key: string]: unknown;
-}
+export type {
+  MediaEpisode,
+  MediaItem,
+  MediaSeason,
+  SkipSegment,
+} from './mediaTypes.ts';
 
-export interface MediaSeason {
-  id: string;
-  title: string;
-  seasonNumber?: number;
-  [key: string]: unknown;
-}
-
-export interface MediaItem {
-  id: string;
-  title: string;
-  kind: string;
-  libraryId: string | null;
-  synopsis: string;
-  rating: string;
-  year: number | null;
-  genres: string[];
-  durationSec: number;
-  durationLabel: string;
-  resumeSec: number;
-  isLive: boolean;
-  played: boolean;
-  isFavorite: boolean;
-  communityRating: number | null;
-  skipSegments: SkipSegment[];
-  seasons: MediaSeason[];
-  episodes: MediaEpisode[];
-  tracks: unknown[];
-  artist: string | null;
-  album: string | null;
-  number?: string;
-  [key: string]: unknown;
-}
-
+/** Declarative feature flags advertised by a backend adapter so UI flows avoid backend identity checks. */
 export interface BackendCapabilities {
   readonly emailPasswordAuth: boolean;
   readonly devicePinAuth: boolean;
@@ -69,6 +31,7 @@ export interface BackendCapabilities {
   readonly serverAdmin: boolean;
 }
 
+/** Per-request JSON payload, query parameters, and auth toggle passed to `JsonHttpRequest`. */
 export interface HttpRequestOptions {
   body?: unknown;
   query?: Record<string, string | number | boolean | null | undefined>;
@@ -81,6 +44,7 @@ export type JsonHttpRequest = <T = Record<string, unknown>>(
   options?: HttpRequestOptions,
 ) => Promise<T>;
 
+/** Authenticated account identity returned by backend auth domains. */
 export interface BackendUser {
   id: string;
   name?: string;
@@ -89,6 +53,7 @@ export interface BackendUser {
   isAdmin: boolean;
 }
 
+/** Household or server user profile entry selectable within a backend session. */
 export interface ProfileRecord {
   id?: string;
   name?: string;
@@ -97,6 +62,7 @@ export interface ProfileRecord {
   [key: string]: unknown;
 }
 
+/** Resolved stream manifest, tracks, DRM, trickplay, and ad-break metadata for starting playback. */
 export interface PlaybackInfoResult {
   itemId: string;
   mediaSourceId?: string;
@@ -116,6 +82,7 @@ export interface PlaybackInfoResult {
   activeStreams?: number;
 }
 
+/** Structured home screen payload pairing a featured hero with continue-watching, next-up, and curated rails. */
 export interface HomeFeedResult {
   hero: MediaItem | null;
   continueWatching: MediaItem[];
@@ -123,6 +90,7 @@ export interface HomeFeedResult {
   rails: Array<{ id: string; title: string; items: MediaItem[] }>;
 }
 
+/** Dependency-inversion contract implemented by all interchangeable media backend adapters. */
 export interface MediaBackendContract {
   readonly id: string;
   readonly label?: string;

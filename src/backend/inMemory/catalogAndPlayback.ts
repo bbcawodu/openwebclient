@@ -29,6 +29,7 @@ export function createInMemoryCatalogAndPlayback(store: InMemoryStore) {
         }));
         const continueWatching = hydrated.filter((i) => i.resumeSec > 0);
         const nextUp = hydrated.filter((i) => i.kind === 'SERIES');
+
         return {
           hero: hydrated[0] ?? null,
           continueWatching,
@@ -102,6 +103,7 @@ export function createInMemoryCatalogAndPlayback(store: InMemoryStore) {
         const resolvedId = item?.id ?? itemId;
         const resolvedTitle = item?.title ?? 'Reference Media';
         const useHls = isJellyfin;
+
         return {
           itemId: resolvedId,
           streamUrl: useHls ? OPEN_REFERENCE_STREAMS.hls : OPEN_REFERENCE_STREAMS.dash,

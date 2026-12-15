@@ -32,12 +32,14 @@ export {
   type NormalizedClientError,
 };
 
+/** Dependency-injection options wiring `createErrorManager` to EventBus, store, and router. */
 export interface CreateErrorManagerOptions {
   eventBus?: EventBus | null;
   store?: ReactiveStore | null;
   getCurrentRoute?: (() => string) | null;
 }
 
+/** Client error classifier and reporter distinguishing technical faults from policy gates. */
 export interface ErrorManager {
   classify(error: unknown, fallbackCategory?: string): NormalizedClientError | null;
   report(error: unknown, fallbackCategory?: string): NormalizedClientError | null;
@@ -114,6 +116,7 @@ export function createErrorManager({
   function report(error: unknown, fallbackCategory?: string): NormalizedClientError | null {
     const normalized = classify(error, fallbackCategory);
     if (!normalized) return null;
+
     if (store) store.dispatch('ERROR/SET', normalized);
     if (eventBus) {
       eventBus.emit(
@@ -124,6 +127,7 @@ export function createErrorManager({
         eventBus.emit('error:reported', normalized);
       }
     }
+
     return normalized;
   }
 

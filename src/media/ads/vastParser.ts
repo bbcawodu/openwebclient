@@ -1,26 +1,7 @@
-import type { AdCreative, AdPod } from '../adBreakManager.ts';
+import type { AdPod } from '../adBreakManager.ts';
+import type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './vastTypes.ts';
 
-export interface VastMediaFile {
-  url: string;
-  type: string;
-  bitrate?: number;
-  width?: number;
-  height?: number;
-}
-
-export interface VastParsedAd extends AdCreative {
-  title: string;
-  impressions: string[];
-  trackingEvents: Record<string, string[]>;
-  mediaFiles: VastMediaFile[];
-  clickThroughUrl: string | null;
-}
-
-export interface ParsedVastResponse {
-  version: string;
-  ads: VastParsedAd[];
-  toAdPod(podId?: string): AdPod;
-}
+export type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './vastTypes.ts';
 
 function unwrapCdata(raw: string): string {
   return raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim();
@@ -104,13 +85,16 @@ export function parseVastXml(xml: string): ParsedVastResponse {
     const mediaFiles: VastMediaFile[] = [];
     const mfRe = /<MediaFile\b([^>]*)>([\s\S]*?)<\/MediaFile>/gi;
     let mm: RegExpExecArray | null;
+
     while ((mm = mfRe.exec(linearBody)) !== null) {
       const attrs = mm[1] ?? '';
       const url = unwrapCdata(mm[2] ?? '');
       if (!url) continue;
+
       const bitrate = Number(parseAttr(attrs, 'bitrate'));
       const width = Number(parseAttr(attrs, 'width'));
       const height = Number(parseAttr(attrs, 'height'));
+
       mediaFiles.push({
         url,
         type: parseAttr(attrs, 'type') || 'video/mp4',

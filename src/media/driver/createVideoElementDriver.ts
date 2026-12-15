@@ -6,6 +6,7 @@ import { findBufferedGapJumpTarget } from './gapRecovery.ts';
 import { createQosTracker } from './qosTracker.ts';
 import { attachStreamToVideo, type EngineFactoryFn } from './streamLoader.ts';
 
+/** Dependency injection options configuring the HTML5/adaptive video element driver. */
 export interface CreateVideoElementDriverOptions {
   videoElement?: VideoElementLike;
   deviceContext?: Pick<DeviceContext, 'playbackProfile'> | null;

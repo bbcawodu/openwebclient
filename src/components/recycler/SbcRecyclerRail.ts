@@ -6,6 +6,7 @@ import {
 } from '../domUtils.ts';
 import { computeVirtualWindow } from './computeVirtualWindow.ts';
 
+/** Catalog card item rendered inside a virtualized `SbcRecyclerRail` window. */
 export interface RecyclerRailItem {
   id: string;
   title: string;

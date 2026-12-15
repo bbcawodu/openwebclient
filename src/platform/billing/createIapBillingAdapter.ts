@@ -11,6 +11,7 @@ import {
 
 export { resolveBillingProvider };
 
+/** Configuration for wiring an OEM or web-QR subscription billing adapter. */
 export interface CreateIapBillingAdapterOptions {
   targetId: string;
   skuPrefix?: string;
@@ -41,6 +42,7 @@ export function createIapBillingAdapter({
     const skus = plans.map((p) => toSku(p.id));
     const storeOverrides = oemBridge?.getProducts ? await oemBridge.getProducts(skus) : [];
     const bySku = new Map(storeOverrides.map((item) => [item.sku, item]));
+
     return plans.map((plan) => {
       const sku = toSku(plan.id);
       const override = bySku.get(sku);

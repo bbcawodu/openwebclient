@@ -6,6 +6,7 @@ import type { PlayerViewState } from './constants.ts';
 import type { PlayerDriverLike } from './playerViewSync.ts';
 import { formatTimecode, type PlayerElements } from './template.ts';
 
+/** Internal host contract shared between `SbcVideoPlayer` and its event/loader controllers. */
 export interface VideoPlayerHostLike extends EventTarget {
   _els: PlayerElements | null;
   _driver: PlayerDriverLike | null;
@@ -56,15 +57,18 @@ export function bindControlEvents({
 
   els.scrubber.addEventListener('input', function onScrubberInput() {
     if (host._state.status === 'ad-break') return;
+
     const targetSec = Number(els.scrubber.value) || 0;
     video.currentTime = targetSec;
     host._state = { ...host._state, positionSec: targetSec };
     host.updateTimeline();
     host.updateCaption();
+
     const frame = host._bif?.getFrameAt(targetSec);
     if (frame) {
       const thumbUrl = host._bifPreview.getFrameUrl(frame);
       els.scrubPreview.style.display = 'block';
+
       if (els.scrubThumb) {
         if (thumbUrl) {
           els.scrubThumb.src = thumbUrl;
@@ -73,6 +77,7 @@ export function bindControlEvents({
           els.scrubThumb.style.display = 'none';
         }
       }
+
       const text = `Trickplay Frame #${frame.index} @ ${formatTimecode(frame.timestampSec)} (${frame.length}B)`;
       if (els.scrubLabel) els.scrubLabel.textContent = text;
       else els.scrubPreview.textContent = text;

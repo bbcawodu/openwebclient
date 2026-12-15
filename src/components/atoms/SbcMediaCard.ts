@@ -1,6 +1,7 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 import { computeProgressPercent } from './SbcProgressBar.ts';
 
+/** Media card summary metadata and optional watch progress percentage (`0..100`). */
 export interface MediaCardData {
   id: string;
   title: string;

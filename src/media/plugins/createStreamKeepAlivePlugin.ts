@@ -1,31 +1,19 @@
 import {
   BusinessRestrictionErrorCodes,
   createBusinessRestrictionError,
-  type ErrorManager,
 } from '../../core/errorManager/index.ts';
-import type { EventBus, PluginDescriptor, PluginInstallContext, Unsubscribe } from '../../core/types.ts';
+import type { EventBus, PluginInstallContext, Unsubscribe } from '../../core/types.ts';
+import type {
+  StreamKeepAlivePlugin,
+  StreamKeepAlivePluginConfig,
+  StreamLeaseResult,
+} from './types.ts';
 
-export interface StreamLeaseResult {
-  ok: boolean;
-  evicted?: boolean;
-  activeStreams?: number;
-  maxConcurrentStreams?: number;
-  reason?: string;
-}
-
-export interface StreamKeepAlivePluginConfig {
-  renewLease(args: { itemId: string; sessionToken?: string | null; positionSec: number }): Promise<StreamLeaseResult>;
-  releaseLease?(args: { itemId: string; sessionToken?: string | null; positionSec: number }): Promise<unknown> | void;
-  intervalMs?: number;
-  errorManager?: ErrorManager | null;
-  windowRef?: Pick<Window, 'addEventListener' | 'removeEventListener'> | null;
-}
-
-export interface StreamKeepAlivePlugin extends PluginDescriptor {
-  tick(): Promise<StreamLeaseResult | null>;
-  releaseNow(): Promise<void>;
-  getLeaseState(): { active: boolean; itemId: string | null; evicted: boolean; renewalCount: number };
-}
+export type {
+  StreamKeepAlivePlugin,
+  StreamKeepAlivePluginConfig,
+  StreamLeaseResult,
+} from './types.ts';
 
 export function createStreamKeepAlivePlugin(
   config: StreamKeepAlivePluginConfig,
@@ -36,11 +24,13 @@ export function createStreamKeepAlivePlugin(
 
   const intervalMs = Number.isFinite(config.intervalMs) ? (config.intervalMs as number) : 30000;
   const targetWindow = config.windowRef ?? (typeof window !== 'undefined' ? window : null);
+
   let active = false;
   let evicted = false;
   let itemId: string | null = null;
   let sessionToken: string | null = null;
   let positionSec = 0;
+
   let renewalCount = 0;
   let timerId: ReturnType<typeof setInterval> | null = null;
   let activeBus: EventBus | null = null;
@@ -54,8 +44,10 @@ export function createStreamKeepAlivePlugin(
     evicted = true;
     active = false;
     stopTimer();
+
     activeBus?.emit('player:concurrency-limit', { itemId: currentId, ...detail });
     activeBus?.emit('playback:evicted', { itemId: currentId, ...detail });
+
     config.errorManager?.report(
       createBusinessRestrictionError({
         code: BusinessRestrictionErrorCodes.STREAM_LIMIT_REACHED,
@@ -88,11 +80,13 @@ export function createStreamKeepAlivePlugin(
   async function releaseNow(): Promise<void> {
     stopTimer();
     if (!active || !itemId) return;
+
     const releasingId = itemId;
     const releasingToken = sessionToken;
     active = false;
     itemId = null;
     sessionToken = null;
+
     try {
       await config.releaseLease?.({ itemId: releasingId, sessionToken: releasingToken, positionSec });
       activeBus?.emit('playback:lease-released', { itemId: releasingId });
@@ -111,15 +105,18 @@ export function createStreamKeepAlivePlugin(
 
     install(context: PluginInstallContext = { eventBus: null, store: null }) {
       activeBus = context.eventBus;
+
       if (activeBus) {
         unsubscribers.push(
           activeBus.on<{ itemId?: string; playbackInfo?: { sessionToken?: string } }>('playback:loaded', (ev) => {
             if (!ev?.itemId) return;
+
             itemId = ev.itemId;
             sessionToken = ev.playbackInfo?.sessionToken ?? null;
             positionSec = 0;
             evicted = false;
             active = true;
+
             stopTimer();
             if (intervalMs > 0) {
               timerId = setInterval(() => { void tick(); }, intervalMs);
@@ -135,6 +132,7 @@ export function createStreamKeepAlivePlugin(
           activeBus.on('playback:ended', () => { void releaseNow(); }),
         );
       }
+
       targetWindow?.addEventListener?.('beforeunload', handleUnload);
       targetWindow?.addEventListener?.('unload', handleUnload);
     },

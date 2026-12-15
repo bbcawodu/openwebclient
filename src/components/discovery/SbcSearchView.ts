@@ -5,6 +5,7 @@ import {
   escapeHtml,
 } from '../domUtils.ts';
 
+/** Minimal catalog search match item rendered as a selectable result chip. */
 export interface SearchResultItem {
   id: string;
   title: string;

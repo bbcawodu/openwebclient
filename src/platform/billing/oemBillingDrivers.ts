@@ -1,32 +1,15 @@
 import type { OemStoreBridge } from './types.ts';
+import type {
+  ConsoleStoreSdkLike,
+  TizenBillingApiLike,
+  WebOsLunaServiceLike,
+} from './oemDriverTypes.ts';
 
-export interface TizenBillingApiLike {
-  getProductsList(
-    appId: string,
-    countryCode: string,
-    pageSize: number,
-    pageNumber: number,
-    checkValue: string,
-    onSuccess: (items: ReadonlyArray<{ ItemID: string; Price?: string; CurrencyID?: string }>) => void,
-    onError: (err: unknown) => void,
-  ): void;
-  buyItem(
-    appId: string,
-    serverType: string,
-    detailJson: string,
-    onSuccess: (result: { PayResult?: string; InvoiceID?: string }) => void,
-    onError: (err: unknown) => void,
-  ): void;
-  getUserPurchaseList?(
-    appId: string,
-    customId: string,
-    countryCode: string,
-    pageNumber: number,
-    checkValue: string,
-    onSuccess: (items: ReadonlyArray<{ ItemID: string; InvoiceID: string }>) => void,
-    onError: (err: unknown) => void,
-  ): void;
-}
+export type {
+  ConsoleStoreSdkLike,
+  TizenBillingApiLike,
+  WebOsLunaServiceLike,
+} from './oemDriverTypes.ts';
 
 /** Samsung Tizen `webapis.billing` OEM checkout driver implementing `OemStoreBridge`. */
 export function createTizenBillingDriver(options: {
@@ -38,6 +21,7 @@ export function createTizenBillingDriver(options: {
 }): OemStoreBridge {
   const { billingApi, appId, countryCode = 'US', customId = 'user-1', serverType = 'PRD' } = options;
   const toErr = (e: unknown) => (e instanceof Error ? e : new Error(String(e)));
+
   const bridge: OemStoreBridge = {
     getProducts: (skus) =>
       new Promise((resolve, reject) => {
@@ -66,19 +50,8 @@ export function createTizenBillingDriver(options: {
             );
           }),
   };
-  return Object.freeze(bridge);
-}
 
-export interface WebOsLunaServiceLike {
-  request(
-    uri: string,
-    params: {
-      method: string;
-      parameters?: Record<string, unknown>;
-      onSuccess: (res: Record<string, unknown>) => void;
-      onFailure: (err: unknown) => void;
-    },
-  ): void;
+  return Object.freeze(bridge);
 }
 
 /** LG webOS `luna://com.webos.service.iap` checkout driver implementing `OemStoreBridge`. */
@@ -120,18 +93,14 @@ export function createWebOsBillingDriver(options: {
       return list.map((p) => ({ sku: String(p['productId'] ?? ''), transactionId: String(p['purchaseId'] ?? '') }));
     },
   };
-  return Object.freeze(bridge);
-}
 
-export interface ConsoleStoreSdkLike {
-  queryCatalog(skus: ReadonlyArray<string>): Promise<ReadonlyArray<{ sku: string; formattedPrice?: string; currencyCode?: string }>>;
-  checkout(sku: string): Promise<{ entitlementId?: string; userCancelled?: boolean }>;
-  listEntitlements(): Promise<ReadonlyArray<{ sku: string; entitlementId: string }>>;
+  return Object.freeze(bridge);
 }
 
 /** PlayStation / Xbox Console Store SDK driver implementing `OemStoreBridge`. */
 export function createConsoleStoreDriver(options: { storeSdk: ConsoleStoreSdkLike }): OemStoreBridge {
   const { storeSdk } = options;
+
   const bridge: OemStoreBridge = {
     async getProducts(skus) {
       const rows = await storeSdk.queryCatalog(skus);
@@ -146,5 +115,6 @@ export function createConsoleStoreDriver(options: { storeSdk: ConsoleStoreSdkLik
       return rows.map((r) => ({ sku: r.sku, transactionId: r.entitlementId }));
     },
   };
+
   return Object.freeze(bridge);
 }

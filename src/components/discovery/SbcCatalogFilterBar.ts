@@ -1,6 +1,7 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
 import { renderDesignTokenCssBlock } from '../tokens.ts';
 
+/** Active faceted catalog filter selection emitted on `sbc-catalog-filter`. */
 export interface CatalogFilterState {
   audio: 'all' | 'sub' | 'dub';
   mediaType: 'all' | 'series' | 'movie' | 'music';

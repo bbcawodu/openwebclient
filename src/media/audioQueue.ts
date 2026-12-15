@@ -1,5 +1,6 @@
 import type { EventBus } from '../core/types.ts';
 
+/** Audio track metadata queued for sequential, shuffled, or repeated playback. */
 export interface AudioTrackItem {
   id?: string;
   title?: string;
@@ -11,6 +12,7 @@ export interface AudioTrackItem {
 
 export type RepeatMode = 'off' | 'all' | 'one';
 
+/** Immutable snapshot of the active audio playback queue and transport flags. */
 export interface AudioQueueState {
   tracks: AudioTrackItem[];
   currentIndex: number;
@@ -62,6 +64,7 @@ export function createAudioQueue({ eventBus = null }: { eventBus?: EventBus | nu
   function next(): AudioQueueState {
     if (state.tracks.length === 0) return getState();
     if (state.repeat === 'one') return emit('audio:track-change');
+
     if (state.shuffle && state.tracks.length > 1) {
       state.currentIndex =
         (state.currentIndex + 1 + Math.floor(Math.random() * (state.tracks.length - 1))) %
@@ -73,6 +76,7 @@ export function createAudioQueue({ eventBus = null }: { eventBus?: EventBus | nu
     } else {
       state.playing = false;
     }
+
     return emit('audio:track-change');
   }
 

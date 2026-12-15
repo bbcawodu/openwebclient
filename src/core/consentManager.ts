@@ -2,6 +2,7 @@ import type { EventBus } from './types.ts';
 
 export type ConsentCategory = 'necessary' | 'analytics' | 'advertising' | 'personalization';
 
+/** Immutable GDPR/CCPA consent flags and IAB TCF string snapshot. */
 export interface ConsentSnapshot {
   readonly gdprApplies: boolean;
   readonly ccpaDoNotSell: boolean;
@@ -9,6 +10,7 @@ export interface ConsentSnapshot {
   readonly categories: Readonly<Record<ConsentCategory, boolean>>;
 }
 
+/** Structural subset of the IAB TCF v2.2 `__tcfapi` global callback function. */
 export interface TcfApiLike {
   (
     command: 'getTCData',
@@ -21,10 +23,12 @@ export interface TcfApiLike {
   ): void;
 }
 
+/** Minimal OneTrust global surface exposing active consent group IDs. */
 export interface OneTrustLike {
   OptanonActiveGroups?: string;
 }
 
+/** Runtime privacy consent controller gating telemetry, personalization, and ads. */
 export interface ConsentManager {
   getSnapshot(): ConsentSnapshot;
   canTrack(category: ConsentCategory): boolean;

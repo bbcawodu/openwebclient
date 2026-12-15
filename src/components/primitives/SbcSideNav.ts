@@ -5,6 +5,7 @@ import {
   escapeHtml,
 } from '../domUtils.ts';
 
+/** Route path and label entry rendered as a navigation destination in `SbcSideNav`. */
 export interface SideNavItem {
   path: string;
   label: string;

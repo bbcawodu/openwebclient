@@ -1,5 +1,6 @@
 import type { BackendUser, JsonHttpRequest, ProfileRecord } from '../types.ts';
 
+/** Mutable authentication session state shared across Jellyfin REST domain factories. */
 export interface JellyfinAdapterState {
   accessToken: string | null;
   userId: string | null;
@@ -39,6 +40,7 @@ export function createJellyfinAuthAndProfiles({
       const data = await request<JellyfinAuthResponse>('POST', '/Users/AuthenticateByName', {
         body: { Username: username || email, Pw: password },
       });
+
       state.accessToken = data.AccessToken ?? null;
       state.userId = data.User?.Id || 'jf-user-1';
       state.currentUser = {
@@ -46,6 +48,7 @@ export function createJellyfinAuthAndProfiles({
         name: data.User?.Name || username || email || 'User',
         isAdmin: Boolean(data.User?.Policy?.IsAdministrator),
       };
+
       return {
         authenticated: true,
         user: state.currentUser,
@@ -64,11 +67,13 @@ export function createJellyfinAuthAndProfiles({
         query: { secret },
       });
       if (!status?.Authenticated) return { authenticated: false };
+
       const data = await request<JellyfinAuthResponse>(
         'POST',
         '/Users/AuthenticateWithQuickConnect',
         { body: { Secret: secret } },
       );
+
       state.accessToken = data.AccessToken ?? null;
       state.userId = data.User?.Id || 'jf-user-1';
       state.currentUser = {
@@ -76,6 +81,7 @@ export function createJellyfinAuthAndProfiles({
         name: data.User?.Name || 'QuickConnect User',
         isAdmin: Boolean(data.User?.Policy?.IsAdministrator),
       };
+
       return {
         authenticated: true,
         user: state.currentUser,

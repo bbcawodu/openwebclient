@@ -30,6 +30,7 @@ export function evaluateTrialEligibility(input: {
   if (input.hasPriorSubscription) {
     return { eligible: false, trialDays: 0, reason: 'Returning subscribers are billed immediately' };
   }
+
   return {
     eligible: true,
     trialDays: input.trialDays,

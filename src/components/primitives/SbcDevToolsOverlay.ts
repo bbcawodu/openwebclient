@@ -1,5 +1,6 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
+/** Diagnostic snapshot of target metadata, feature flags, QoS metrics, and recent events. */
 export interface DevToolsSnapshot {
   targetId?: string;
   backendId?: string;

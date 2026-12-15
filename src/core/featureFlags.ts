@@ -1,5 +1,6 @@
 import type { EventBus, FeatureFlags } from './types.ts';
 
+/** Layered default, platform, and runtime feature-flag overrides plus optional EventBus. */
 export interface CreateFeatureFlagsOptions {
   defaults?: Record<string, unknown>;
   platformOverrides?: Record<string, unknown>;

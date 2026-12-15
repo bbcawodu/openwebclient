@@ -34,6 +34,7 @@ export function getRouteErrorPrefix(pathname = ''): ErrorPrefix {
   return normalized === '/' ? ErrorPrefixes.HOME_SCREEN : ErrorPrefixes.UNKNOWN;
 }
 
+/** Loose error-like object shape inspected when classifying arbitrary thrown values. */
 export interface ErrorInputLike {
   code?: string;
   message?: string;
@@ -46,6 +47,7 @@ export interface ErrorInputLike {
   recoverable?: boolean;
 }
 
+/** Frozen, support-coded error record emitted on the EventBus and persisted in store state. */
 export interface NormalizedClientError {
   readonly code: string;
   readonly category: string;
@@ -61,6 +63,7 @@ export interface NormalizedClientError {
   readonly timestamp: number;
 }
 
+/** Constructor options for instantiating a structured `ClientError`. */
 export interface ClientErrorOptions {
   message?: string;
   code?: string;
@@ -98,6 +101,7 @@ export class ClientError extends Error {
     this.category = category;
     this.serviceCode = serviceCode;
     this.appErrorCode = appErrorCode;
+
     this.routePrefix = getRouteErrorPrefix(routePath);
     this.isBusinessRestriction = isBusinessRestrictionCode(code);
     this.recoverable = recoverable;
@@ -105,6 +109,7 @@ export class ClientError extends Error {
   }
 }
 
+/** Parameters for constructing a validated `BEX-*` business-restriction `ClientError`. */
 export interface CreateBusinessRestrictionErrorOptions {
   code?: string;
   message?: string;

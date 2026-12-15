@@ -12,6 +12,7 @@ export function parseQuery(search: string | null | undefined): Record<string, st
   return out;
 }
 
+/** Result of matching a route path against `RouteDefinition[]`, including decoded `:param` values. */
 export interface RouteMatchResult {
   matched: RouteDefinition | null;
   params: Record<string, string>;
@@ -35,6 +36,7 @@ export function matchRoutePattern(
 
     const params: Record<string, string> = {};
     let ok = true;
+
     for (let i = 0; i < patternSegs.length; i += 1) {
       const pSeg = patternSegs[i];
       const uSeg = segments[i];
@@ -42,6 +44,7 @@ export function matchRoutePattern(
         ok = false;
         break;
       }
+
       if (pSeg.startsWith(':')) {
         params[pSeg.slice(1)] = decodeURIComponent(uSeg);
       } else if (pSeg !== uSeg) {
@@ -49,6 +52,7 @@ export function matchRoutePattern(
         break;
       }
     }
+
     if (ok) return { matched: route, params };
   }
   return { matched: null, params: {} };

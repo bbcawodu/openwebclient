@@ -1,10 +1,12 @@
 import type { EventBus } from '../../core/types.ts';
 
+/** Minimal Web Speech API surface injected for browser TTS playback or unit tests. */
 export interface SpeechSynthesisLike {
   speak(utterance: { text: string; lang?: string; rate?: number }): void;
   cancel(): void;
 }
 
+/** Unified text-to-speech controller routing announcements to OEM, browser, or noop backends. */
 export interface TtsEngine {
   readonly backend: 'oem-bridge' | 'speech-synthesis' | 'noop';
   speak(text: string, options?: { interrupt?: boolean; locale?: string; rate?: number }): boolean;

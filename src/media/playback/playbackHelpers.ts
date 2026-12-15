@@ -35,6 +35,7 @@ export function emitPlaybackEvent(
   extra: Record<string, unknown> = {},
 ): void {
   if (!eventBus || !eventName) return;
+
   const payload = {
     itemId: state.item?.id ?? null,
     videoId: state.item?.id ?? null,
@@ -45,6 +46,7 @@ export function emitPlaybackEvent(
     state: { ...state },
     ...extra,
   };
+
   eventBus.emit(eventName, payload);
   if (eventName.startsWith('player:')) {
     eventBus.emit(`playback:${eventName.slice(7)}`, payload);

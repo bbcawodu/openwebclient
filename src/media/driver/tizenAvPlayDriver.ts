@@ -1,5 +1,6 @@
 import type { EventBus } from '../../core/types.ts';
 
+/** Event callback table registered with Samsung Tizen `webapis.avplay.setListener`. */
 export interface TizenAvPlayListener {
   onbufferingstart?(): void;
   onbufferingprogress?(percent: number): void;
@@ -9,6 +10,7 @@ export interface TizenAvPlayListener {
   onerror?(eventType: string): void;
 }
 
+/** Structural contract for the Samsung Tizen `webapis.avplay` native media API. */
 export interface TizenAvPlayApiLike {
   open(url: string): void;
   setDisplayRect?(x: number, y: number, width: number, height: number): void;
@@ -23,6 +25,7 @@ export interface TizenAvPlayApiLike {
   getDuration?(): number;
 }
 
+/** Normalized playback driver wrapping Samsung Tizen AVPlay with seconds-based controls. */
 export interface TizenAvPlayDriver {
   readonly available: boolean;
   load(streamUrl: string, drm?: { type: 'PLAYREADY' | 'WIDEVINE'; licenseServer: string; customData?: string }): Promise<void>;
@@ -61,9 +64,11 @@ export function createTizenAvPlayDriver(options: {
       avplay.stop();
       avplay.close();
     }
+
     avplay.open(streamUrl);
     opened = true;
     avplay.setDisplayRect?.(displayRect.x, displayRect.y, displayRect.width, displayRect.height);
+
     if (drm && avplay.setDrm) {
       avplay.setDrm(
         drm.type,
@@ -74,6 +79,7 @@ export function createTizenAvPlayDriver(options: {
         }),
       );
     }
+
     avplay.setListener({
       onbufferingstart: () => eventBus?.emit('avplay:buffering', { buffering: true }),
       onbufferingprogress: (pct) => eventBus?.emit('avplay:buffering-progress', { percent: pct }),
@@ -85,6 +91,7 @@ export function createTizenAvPlayDriver(options: {
       onstreamcompleted: () => eventBus?.emit('avplay:ended', {}),
       onerror: (code) => eventBus?.emit('avplay:error', { code }),
     });
+
     await new Promise<void>((resolve, reject) => {
       avplay.prepareAsync(resolve, (err) => reject(err instanceof Error ? err : new Error(String(err))));
     });
@@ -92,15 +99,18 @@ export function createTizenAvPlayDriver(options: {
 
   function play(): void { avplay?.play(); }
   function pause(): void { avplay?.pause(); }
+
   function seekToSec(sec: number): void {
     const ms = Math.max(0, Math.round(sec * 1000));
     currentTimeSec = ms / 1000;
     avplay?.seekTo(ms);
   }
+
   function stop(): void {
     if (!opened || !avplay) return;
     avplay.stop();
   }
+
   function destroy(): void {
     if (!opened || !avplay) return;
     avplay.stop();

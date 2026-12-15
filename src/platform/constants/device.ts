@@ -21,6 +21,7 @@ export const DEFAULT_VIDEO_CAPABILITY_PROFILE: VideoCapabilityProfile = Object.f
   drmSystems: [DRM.WIDEVINE, DRM.FAIRPLAY, DRM.PLAYREADY],
 });
 
+/** Mid-bitrate playback profile tuned for mobile web browsers (8 Mbps cap, 20 s buffer). */
 export const MOBILE_VIDEO_CAPABILITY_PROFILE: VideoCapabilityProfile = Object.freeze({
   ...DEFAULT_VIDEO_CAPABILITY_PROFILE,
   maxBitrateKbps: 8000,
@@ -28,6 +29,7 @@ export const MOBILE_VIDEO_CAPABILITY_PROFILE: VideoCapabilityProfile = Object.fr
   drmSystems: [DRM.WIDEVINE, DRM.FAIRPLAY],
 });
 
+/** Memory-conscious 720p ad / 6 Mbps playback profile for standard Smart TV runtimes. */
 export const SMART_TV_VIDEO_CAPABILITY_PROFILE: VideoCapabilityProfile = Object.freeze({
   ...DEFAULT_VIDEO_CAPABILITY_PROFILE,
   maxBitrateKbps: 6000,
@@ -41,6 +43,7 @@ export const SMART_TV_VIDEO_CAPABILITY_PROFILE: VideoCapabilityProfile = Object.
   drmSystems: [DRM.WIDEVINE, DRM.PLAYREADY],
 });
 
+/** Aggressive low-memory playback profile for constrained legacy Smart TV hardware. */
 export const LOW_SPEC_VIDEO_CAPABILITY_PROFILE: VideoCapabilityProfile = Object.freeze({
   ...SMART_TV_VIDEO_CAPABILITY_PROFILE,
   maxBitrateKbps: 4500,
@@ -52,6 +55,7 @@ export const LOW_SPEC_VIDEO_CAPABILITY_PROFILE: VideoCapabilityProfile = Object.
   drmSystems: [DRM.WIDEVINE],
 });
 
+/** High-bitrate playback profile tuned for PlayStation and Xbox living-room consoles. */
 export const CONSOLE_VIDEO_CAPABILITY_PROFILE: VideoCapabilityProfile = Object.freeze({
   ...DEFAULT_VIDEO_CAPABILITY_PROFILE,
   maxBitrateKbps: 15000,

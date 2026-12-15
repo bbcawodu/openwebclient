@@ -1,3 +1,4 @@
+/** Raw stream source candidate inspected for missing URLs or backend playback errors. */
 export interface VideoSourceCandidate {
   url?: string;
   errorName?: string;
@@ -5,6 +6,7 @@ export interface VideoSourceCandidate {
   [key: string]: unknown;
 }
 
+/** Quarantine summary partitioning tagged sources from playable valid sources. */
 export interface QuarantineVideosResult {
   sources: Array<VideoSourceCandidate & { corruptVideo: boolean }>;
   validSources: Array<VideoSourceCandidate & { corruptVideo: boolean }>;

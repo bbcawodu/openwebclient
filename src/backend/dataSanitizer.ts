@@ -2,6 +2,7 @@ import type { StructuredLogger } from '../core/logger.ts';
 import { normalizeMediaItem, type RawMediaItemInput } from './contract.ts';
 import type { MediaItem } from './types.ts';
 
+/** Summary of healthy, healed, and quarantined entries after catalog sanitization. */
 export interface QuarantineCatalogResult {
   readonly items: MediaItem[];
   readonly healedCount: number;

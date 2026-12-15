@@ -1,5 +1,6 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
+/** Remote cast capability flag, active session ID, and discovered companion targets. */
 export interface CastPickerState {
   supported: boolean;
   selectedSessionId?: string | null;

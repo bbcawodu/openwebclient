@@ -1,6 +1,7 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 import { renderDesignTokenCssBlock } from '../tokens.ts';
 
+/** Poster and trailer media URLs bound to a hover/focus `SbcTrailerPreview` card. */
 export interface TrailerPreviewInput {
   itemId: string;
   title: string;

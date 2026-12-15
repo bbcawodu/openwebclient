@@ -1,6 +1,7 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
 import { SBC_DESIGN_TOKENS } from '../tokens.ts';
 
+/** Editable media library metadata record submitted by `SbcMetadataEditor`. */
 export interface EditableMetadataItem {
   id: string;
   title: string;

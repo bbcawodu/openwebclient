@@ -1,5 +1,6 @@
 import type { EventBus } from '../../core/types.ts';
 
+/** Minimal WebSocket transport interface injected for browser sockets or unit test doubles. */
 export interface WebSocketLike {
   readyState: number;
   send(data: string): void;
@@ -7,12 +8,14 @@ export interface WebSocketLike {
   addEventListener(type: string, listener: (ev: { data?: unknown }) => void): void;
 }
 
+/** Parsed JSON envelope exchanged over the Jellyfin `/socket` WebSocket endpoint. */
 export interface JellyfinSocketMessage {
   MessageType?: string;
   MessageId?: string;
   Data?: unknown;
 }
 
+/** Lifecycle handle for managing a persistent Jellyfin WebSocket connection and outbound frames. */
 export interface JellyfinSocketClient {
   readonly url: string;
   isConnected(): boolean;
@@ -86,6 +89,7 @@ export function createJellyfinSocketClient(options: {
     if (typeof raw !== 'string') return;
     let msg: JellyfinSocketMessage;
     try { msg = JSON.parse(raw) as JellyfinSocketMessage; } catch { return; }
+
     const type = msg.MessageType || '';
     if (type === 'ForceKeepAlive') {
       const intervalSec = Math.max(5, Math.floor(Number(msg.Data || 30) / 2));
@@ -95,6 +99,7 @@ export function createJellyfinSocketClient(options: {
       sendMessage('KeepAlive');
       return;
     }
+
     if (type === 'Playstate') eventBus?.emit('jellyfin:playstate', msg.Data);
     else if (type === 'GeneralCommand') eventBus?.emit('jellyfin:command', msg.Data);
     else if (type === 'SyncPlayGroupUpdate' || type === 'SyncPlayCommand') eventBus?.emit('jellyfin:syncplay', { type, data: msg.Data });
@@ -106,6 +111,7 @@ export function createJellyfinSocketClient(options: {
     intentionalClose = false;
     clearTimers();
     ws = webSocketFactory(url);
+
     ws.addEventListener('open', () => {
       connected = true;
       reconnectCount = 0;

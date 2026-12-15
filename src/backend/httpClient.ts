@@ -5,6 +5,7 @@ import {
 } from './httpRetry.ts';
 import type { HttpRequestOptions, JsonHttpRequest } from './types.ts';
 
+/** Minimal Fetch `Response` subset consumed by the DI JSON HTTP client. */
 export interface HttpResponseLike {
   ok: boolean;
   status: number;
@@ -17,6 +18,7 @@ export type FetchLike = (
   init?: { method?: string; headers?: Record<string, string>; body?: string },
 ) => Promise<HttpResponseLike>;
 
+/** Configuration for `createJsonHttpClient` including origin, headers, 401 refresh, and retry backoff. */
 export interface CreateJsonHttpClientOptions {
   origin?: string;
   fetchImpl?: FetchLike | null;
@@ -30,6 +32,7 @@ export interface CreateJsonHttpClientOptions {
   rng?: () => number;
 }
 
+/** Structured non-2xx HTTP error carrying status code and backend-prefixed error code. */
 export interface HttpApiError extends Error {
   status: number;
   code: string;
@@ -121,6 +124,7 @@ export function createJsonHttpClient({
           );
           continue;
         }
+
         const err = new Error(
           `${errorPrefix} API ${method} ${pathname} failed (${res.status})`,
         ) as HttpApiError;

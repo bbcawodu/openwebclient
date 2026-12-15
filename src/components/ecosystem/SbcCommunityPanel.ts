@@ -1,6 +1,7 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
 import { renderDesignTokenCssBlock } from '../tokens.ts';
 
+/** Viewer comment or review entry with optional star rating and spoiler masking. */
 export interface CommunityComment {
   id: string;
   author: string;

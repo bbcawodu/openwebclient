@@ -1,16 +1,19 @@
 import type { EventBus } from './types.ts';
 
+/** Minimal window event-target subset inspected by `createNetworkMonitor`. */
 export interface NetworkMonitorWindowLike {
   addEventListener?(type: string, listener: () => void): void;
   removeEventListener?(type: string, listener: () => void): void;
 }
 
+/** Dependency-injected window, navigator, and EventBus hooks for `createNetworkMonitor`. */
 export interface CreateNetworkMonitorOptions {
   eventBus?: EventBus | null;
   windowRef?: NetworkMonitorWindowLike | null;
   navigatorRef?: { onLine?: boolean } | null;
 }
 
+/** Connectivity tracker exposing online status, manual overrides, and listener teardown. */
 export interface NetworkMonitor {
   isOnline(): boolean;
   setOnline(nextOnline: boolean): boolean;

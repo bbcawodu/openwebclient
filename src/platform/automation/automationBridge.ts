@@ -1,3 +1,4 @@
+/** Host-supplied state readers and key injector exposed through the automation bridge. */
 export interface AutomationBridgeTarget {
   getRoute(): string;
   getFocusedId(): string | null;
@@ -6,6 +7,7 @@ export interface AutomationBridgeTarget {
   dispatchRemoteKey(key: string, keyCode?: number): unknown;
 }
 
+/** Versioned read-and-dispatch interface attached to `globalThis.__OPENCLIENT_AUTOMATION__`. */
 export interface AutomationBridgeApi {
   readonly version: '1.0';
   getRoute(): string;

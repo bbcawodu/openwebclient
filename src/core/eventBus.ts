@@ -1,5 +1,6 @@
 import type { EventBus, EventBusHandler, EventBusHistoryEntry, Unsubscribe } from './types.ts';
 
+/** Configuration for `createEventBus`, including bounded diagnostic history retention. */
 export interface CreateEventBusOptions {
   maxHistory?: number;
 }

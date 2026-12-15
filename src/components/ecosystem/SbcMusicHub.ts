@@ -1,6 +1,7 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
 import { SBC_DESIGN_TOKENS } from '../tokens.ts';
 
+/** Album tracklist, time-synced lyrics, and audiobook chapter markers for `SbcMusicHub`. */
 export interface MusicHubState {
   albumTitle?: string;
   artistName?: string;
@@ -76,9 +77,11 @@ export class SbcMusicHub extends BaseElement {
         this.render();
       }),
     );
+
     root.querySelector('button[data-action="instant-mix"]')?.addEventListener('click', () => {
       emitComponentEvent(this, 'sbc-music-action', { action: 'instant-mix', artistName: st.artistName });
     });
+
     root.querySelectorAll('button[data-play]').forEach((b) =>
       b.addEventListener('click', () => {
         emitComponentEvent(this, 'sbc-music-action', { action: 'play-track', trackId: b.getAttribute('data-play') });

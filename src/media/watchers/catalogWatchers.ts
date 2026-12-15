@@ -1,5 +1,6 @@
 import type { Unsubscribe } from '../../core/types.ts';
 
+/** Store state slice watched to trigger episode metadata and stream manifest fetches. */
 export interface CatalogWatcherStateLike {
   route?: { params?: { episodeId?: string } };
   selectedItemId?: string;
@@ -8,6 +9,7 @@ export interface CatalogWatcherStateLike {
   userReady?: boolean;
 }
 
+/** Minimal reactive store contract required to install catalog watcher subscriptions. */
 export interface CatalogWatcherContext {
   subscribe(listener: (state: CatalogWatcherStateLike) => void): Unsubscribe;
   dispatch(actionType: string, payload?: unknown): unknown;

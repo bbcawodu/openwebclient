@@ -1,25 +1,30 @@
 import type { ConsentManager } from './consentManager.ts';
 import type { TelemetryEnvelope } from './types.ts';
 
+/** Structural subset of the Sentry browser SDK used for exception and breadcrumb forwarding. */
 export interface SentryLike {
   captureException(err: unknown, context?: Record<string, unknown>): void;
   addBreadcrumb?(crumb: { category: string; message: string; data?: Record<string, unknown> }): void;
 }
 
+/** Structural subset of Datadog RUM used for user action and error forwarding. */
 export interface DatadogRumLike {
   addAction(name: string, context?: Record<string, unknown>): void;
   addError(error: unknown, context?: Record<string, unknown>): void;
 }
 
+/** Structural subset of Mux Data / QoE emitter receiving playback telemetry events. */
 export interface MuxDataLike {
   emit(eventName: string, data?: Record<string, unknown>): void;
 }
 
+/** Structural subset of Segment analytics SDK for event tracking and user identification. */
 export interface SegmentLike {
   track(eventName: string, properties?: Record<string, unknown>): void;
   identify?(userId: string, traits?: Record<string, unknown>): void;
 }
 
+/** Consent-gated multi-vendor observability dispatcher returned by `createObservabilitySinks`. */
 export interface ObservabilitySinks {
   readonly telemetrySink: (event: TelemetryEnvelope) => void;
   captureError(error: unknown, context?: Record<string, unknown>): void;
@@ -51,9 +56,11 @@ export function createObservabilitySinks(options: {
 
   function telemetrySink(event: TelemetryEnvelope): void {
     if (!canEmitAnalytics()) return;
+
     const payload = { ...event.properties, ts: event.timestamp };
     datadogRum?.addAction(event.eventName, payload);
     segment?.track(event.eventName, payload);
+
     if (event.eventName.startsWith('playback:') || event.eventName.startsWith('player:')) {
       muxData?.emit(event.eventName, payload);
     }

@@ -1,11 +1,13 @@
 import type { EventBus, FeatureFlags } from '../../core/types.ts';
 
+/** Payload returned by a remote feature-flag fetcher with optional conditional ETag metadata. */
 export interface RemoteFlagFetchResult {
   flags: Record<string, unknown>;
   etag?: string | null;
   notModified?: boolean;
 }
 
+/** TTL-cached remote flag synchronizer writing fetched overrides into `FeatureFlags`. */
 export interface RemoteFeatureFlagSync {
   sync(options?: { force?: boolean }): Promise<{
     updated: boolean;
@@ -54,9 +56,11 @@ export function createRemoteFeatureFlagSync(options: {
       if (result.notModified) {
         return { updated: false, source: 'cache', flags: featureFlags.getAll() };
       }
+
       for (const [key, value] of Object.entries(result.flags || {})) {
         featureFlags.setOverride(key, value);
       }
+
       const snapshot = featureFlags.getAll();
       eventBus?.emit('flags:remote-synced', { etag: lastEtag, count: Object.keys(result.flags || {}).length });
       return { updated: true, source: 'remote', flags: snapshot };

@@ -1,3 +1,4 @@
+/** Normalized episode slot metadata stored under catalog state keys. */
 export interface EpisodeSlotLike {
   id?: string;
   title?: string | Record<string, string>;
@@ -9,6 +10,7 @@ export interface EpisodeSlotLike {
   posterUrl?: string;
 }
 
+/** Store state slice shape read by episode metadata selectors. */
 export interface EpisodeSelectorStateLike {
   locale?: string;
   catalog?: Record<string, EpisodeSlotLike | null | undefined>;
@@ -83,6 +85,7 @@ export function createEpisodeSelectors<K extends string = 'currentEpisode'>(
   } as Record<string, (state?: EpisodeSelectorStateLike | null) => unknown>;
 }
 
+/** Prebuilt selector map reading `currentEpisode*` and `nextEpisode*` fields from state. */
 export const episodeSelectors = Object.freeze({
   ...createEpisodeSelectors('currentEpisode'),
   ...createEpisodeSelectors('nextEpisode'),

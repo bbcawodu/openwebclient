@@ -1,5 +1,6 @@
 export const RETRYABLE_HTTP_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
 
+/** Tuning parameters (in milliseconds) and RNG hook for full-jitter exponential retry backoff. */
 export interface BackoffOptions {
   baseDelayMs?: number;
   maxDelayMs?: number;
@@ -9,15 +10,18 @@ export interface BackoffOptions {
 
 export function parseRetryAfterMs(headerValue: string | null | undefined): number | null {
   if (!headerValue) return null;
+
   const trimmed = headerValue.trim();
   const seconds = Number(trimmed);
   if (Number.isFinite(seconds) && seconds >= 0) {
     return Math.round(seconds * 1000);
   }
+
   const dateMs = Date.parse(trimmed);
   if (!Number.isNaN(dateMs)) {
     return Math.max(0, dateMs - Date.now());
   }
+
   return null;
 }
 

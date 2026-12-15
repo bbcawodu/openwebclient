@@ -7,6 +7,7 @@ import zlib from 'node:zlib';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
+/** Aggregated uncompressed and level-9 gzip byte metrics for a compiled JS directory. */
 export interface DirSizeMetrics {
   readonly files: number;
   readonly rawBytes: number;
@@ -50,6 +51,7 @@ export async function measureJsDirectory(dir: string): Promise<DirSizeMetrics> {
   });
 }
 
+/** Maximum gzipped bundle budgets (in KiB) enforced for constrained smart-TV targets. */
 export const TV_BUDGETS_GZIP_KB = Object.freeze({
   core: 30,
   platform: 25,
@@ -70,12 +72,14 @@ export async function runTvBudgetBenchmark(rootDir = ROOT) {
 
   const corePlusPlatformGzipKb = Number((core.gzipKb + platform.gzipKb).toFixed(2));
   const violations: string[] = [];
+
   if (core.gzipKb > TV_BUDGETS_GZIP_KB.core) {
     violations.push(`core gzip ${core.gzipKb}KB > ${TV_BUDGETS_GZIP_KB.core}KB`);
   }
   if (platform.gzipKb > TV_BUDGETS_GZIP_KB.platform) {
     violations.push(`platform gzip ${platform.gzipKb}KB > ${TV_BUDGETS_GZIP_KB.platform}KB`);
   }
+
   if (corePlusPlatformGzipKb > TV_BUDGETS_GZIP_KB.corePlusPlatform) {
     violations.push(`core+platform gzip ${corePlusPlatformGzipKb}KB > ${TV_BUDGETS_GZIP_KB.corePlusPlatform}KB`);
   }

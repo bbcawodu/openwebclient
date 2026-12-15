@@ -26,13 +26,16 @@ export function resolveDeviceContextKey(probe: DeviceDetectionProbe = {}): Deplo
   if (getIsVidaaDevice(probe)) return DeployedDeviceKey.VIDAA;
   if (getIsVizioDevice(probe)) return DeployedDeviceKey.VIZIO;
   if (getIsSkyDevice(probe)) return DeployedDeviceKey.SKY;
+
   if (getIsTitanOSDevice(probe)) return DeployedDeviceKey.TITANOS;
   if (getIsFireboltDevice(probe)) return DeployedDeviceKey.FIREBOLT;
   if (getIsVewdDevice(probe)) return DeployedDeviceKey.VEWD;
   if (getIsFetchTvDevice(probe)) return DeployedDeviceKey.FETCHTV;
   if (getIsClaroDevice(probe)) return DeployedDeviceKey.CLARO;
+
   if (getIsPlayStationDevice(probe)) return DeployedDeviceKey.PLAYSTATION;
   if (getIsXboxDevice(probe)) return DeployedDeviceKey.XBOX;
+
   if (getIsMobileWebDevice(probe)) return DeployedDeviceKey.MOBILE_WEB;
   return DeployedDeviceKey.DESKTOP_WEB;
 }
@@ -55,6 +58,7 @@ async function fetchContext(
   }
 }
 
+/** Probe options plus optional asynchronous OEM script loader for `getCurrentDeviceContext`. */
 export interface GetCurrentDeviceContextOptions extends DeviceDetectionProbe {
   loadScripts?: (contextKey: DeployedDeviceValue) => Promise<void> | void;
 }

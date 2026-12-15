@@ -1,3 +1,4 @@
+/** Structural subset of W3C `navigator.mediaCapabilities` for codec decoding probes. */
 export interface MediaCapabilitiesLike {
   decodingInfo(config: {
     type: 'file' | 'media-source';
@@ -6,6 +7,7 @@ export interface MediaCapabilitiesLike {
   }): Promise<{ supported: boolean; smooth?: boolean; powerEfficient?: boolean }>;
 }
 
+/** Synthesized Jellyfin `DeviceProfile` reflecting probed browser DirectPlay and codec support. */
 export interface JellyfinProbedDeviceProfile {
   readonly Name: string;
   readonly MaxStreamingBitrate: number;

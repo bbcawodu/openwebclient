@@ -94,6 +94,7 @@ export function createJellyfinUserDataAndPlayback({
           },
         },
       );
+
       const source = data.MediaSources?.[0] ?? {};
       const playMethod = source.SupportsDirectPlay
         ? 'DirectPlay'

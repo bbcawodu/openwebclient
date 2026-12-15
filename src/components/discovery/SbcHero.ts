@@ -5,6 +5,7 @@ import {
   escapeHtml,
 } from '../domUtils.ts';
 
+/** Featured showcase title metadata displayed in the `SbcHero` banner. */
 export interface HeroItemLike {
   id: string;
   title: string;

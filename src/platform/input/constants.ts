@@ -1,3 +1,7 @@
+/**
+ * Canonical input actions normalized across keyboard, Smart TV remotes,
+ * spatial D-pad navigation, and standard gamepads.
+ */
 export const INPUT_ACTIONS = Object.freeze({
   UP: 'up',
   DOWN: 'down',
@@ -17,6 +21,9 @@ export const INPUT_ACTIONS = Object.freeze({
 
 export type InputAction = (typeof INPUT_ACTIONS)[keyof typeof INPUT_ACTIONS];
 
+/**
+ * Standard DOM `KeyboardEvent.key` values mapped to normalized input actions.
+ */
 export const KEY_TO_ACTION: Readonly<Record<string, InputAction>> = Object.freeze({
   ArrowUp: INPUT_ACTIONS.UP,
   ArrowDown: INPUT_ACTIONS.DOWN,
@@ -32,6 +39,10 @@ export const KEY_TO_ACTION: Readonly<Record<string, InputAction>> = Object.freez
   MediaFastForward: INPUT_ACTIONS.FAST_FORWARD,
 });
 
+/**
+ * Legacy numeric `keyCode` fallback table covering desktop browsers plus
+ * Tizen (`10009`, `10252`) and webOS (`461`, `415`, `412`, `417`) remote keys.
+ */
 export const KEYCODE_TO_ACTION: Readonly<Record<number, InputAction>> = Object.freeze({
   38: INPUT_ACTIONS.UP,
   40: INPUT_ACTIONS.DOWN,
@@ -52,6 +63,9 @@ export const DEFAULT_GAMEPAD_DEADZONE = 0.65;
 export const DEFAULT_GAMEPAD_REPEAT_DELAY_MS = 350;
 export const DEFAULT_GAMEPAD_REPEAT_INTERVAL_MS = 150;
 
+/**
+ * W3C Standard Gamepad button indices mapped to normalized navigation and media actions.
+ */
 export const GAMEPAD_BUTTON_TO_ACTION: Readonly<Record<number, InputAction>> = Object.freeze({
   0: INPUT_ACTIONS.SELECT,
   1: INPUT_ACTIONS.BACK,

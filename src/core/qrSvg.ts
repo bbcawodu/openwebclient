@@ -69,6 +69,7 @@ export function generateQrMatrix(payload: string, size = 25): (0 | 1)[][] {
   );
 }
 
+/** Dimensions (in pixels) and foreground/background hex colors for inline QR SVG output. */
 export interface RenderQrSvgOptions {
   sizePx?: number;
   fg?: string;

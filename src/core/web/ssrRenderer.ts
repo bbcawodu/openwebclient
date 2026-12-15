@@ -1,5 +1,6 @@
 import type { SeoMetadataInput } from './seoMetadataManager.ts';
 
+/** Inputs for rendering a complete SSR HTML document with `<base href>`, SEO tags, and hydration state. */
 export interface SsrDocumentInput {
   readonly basePath: string;
   readonly lang?: string;

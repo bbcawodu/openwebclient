@@ -2,6 +2,7 @@ import type { PersistedStorage } from '../../core/web/persistedStorage.ts';
 
 export type HdcpVersion = 'hdcp-2.2' | 'hdcp-1.4' | 'none';
 
+/** Video height (px) and bitrate (Kbps) cap enforced for a detected HDCP output tier. */
 export interface HdcpResolutionCap {
   readonly hdcp: HdcpVersion;
   readonly maxHeight: number;
@@ -23,6 +24,7 @@ export function extractFairPlayContentId(skdUri: string): string {
   return String(skdUri || '').replace(/^skd:\/\//i, '').trim();
 }
 
+/** Binary fetch interface for FairPlay application certificate and CKC license requests. */
 export interface FairPlayFetchLike {
   (url: string, init?: { method?: string; headers?: Record<string, string>; body?: Uint8Array | string }): Promise<{
     ok: boolean;
@@ -31,6 +33,7 @@ export interface FairPlayFetchLike {
   }>;
 }
 
+/** Safari FairPlay Streaming (FPS) controller for certificate, SPC/CKC, and HDCP caps. */
 export interface FairPlayController {
   fetchAppCertificate(): Promise<Uint8Array>;
   exchangeSpcForCkc(spcPayload: Uint8Array, contentId: string): Promise<Uint8Array>;
@@ -79,6 +82,7 @@ export function createFairPlayController(options: {
   });
 }
 
+/** Persisted EME `persistent-license` session entry tracked with an epoch ms expiry. */
 export interface OfflineLicenseRecord {
   readonly itemId: string;
   readonly sessionId: string;
@@ -86,6 +90,7 @@ export interface OfflineLicenseRecord {
   readonly expiresAtMs: number;
 }
 
+/** Store managing offline DRM license persistence, expiry pruning, and revocation. */
 export interface OfflineLicenseManager {
   saveLicense(record: OfflineLicenseRecord): void;
   getLicense(itemId: string): OfflineLicenseRecord | null;

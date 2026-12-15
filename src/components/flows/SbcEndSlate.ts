@@ -1,5 +1,6 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
+/** Title summary displayed as the finished, up-next, or recommended item in `SbcEndSlate`. */
 export interface EndSlateItem {
   id: string;
   title: string;
@@ -9,6 +10,7 @@ export interface EndSlateItem {
   [key: string]: unknown;
 }
 
+/** Post-playback end-slate configuration including countdown seconds and recommendation pagination. */
 export interface EndSlateConfig {
   completedItem?: EndSlateItem | null;
   upNextItem?: EndSlateItem | null;

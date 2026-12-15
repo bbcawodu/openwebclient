@@ -1,11 +1,13 @@
 import type { SubtitleCue } from '../types.ts';
 
+/** Player-ready skip segment normalized from server ticks to whole seconds. */
 export interface NormalizedMediaSegment {
   label: string;
   startSec: number;
   endSec: number;
 }
 
+/** Minimal runtime handle for a WASM `libass` subtitle renderer instance. */
 export interface LibassRendererInstance {
   setTrack(assContent: string): void;
   setCurrentTime?(timeSec: number): void;
@@ -13,6 +15,7 @@ export interface LibassRendererInstance {
   dispose(): void;
 }
 
+/** Bridge managing ASS/SSA subtitle track loading, sync timing, and ±ms delay offsets. */
 export interface LibassSubtitleBridge {
   readonly backend: 'wasm-libass' | 'dom-fallback';
   loadAssTrack(assContent: string): boolean;
@@ -77,6 +80,7 @@ export function mergeDualSubtitleCues(
   return [primaryText?.trim(), secondaryText?.trim()].filter(Boolean).join('\n');
 }
 
+/** Raw Jellyfin 10.10+ `/MediaSegments` record using 100-nanosecond server ticks. */
 export interface RawJellyfinMediaSegment {
   Id?: string;
   Type?: string;

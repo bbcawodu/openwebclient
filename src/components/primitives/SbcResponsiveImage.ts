@@ -1,5 +1,6 @@
 import { BaseElement, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
+/** Responsive image descriptor specifying base URL, breakpoint widths, sizes, and formats. */
 export interface ResponsiveImageSource {
   src: string;
   widths?: ReadonlyArray<number>;
@@ -49,6 +50,7 @@ export class SbcResponsiveImage extends BaseElement {
       this._visible = true;
       return;
     }
+
     this._observer?.disconnect();
     this._observer = new IntersectionObserver(
       (entries) => {
@@ -60,15 +62,18 @@ export class SbcResponsiveImage extends BaseElement {
       },
       { rootMargin: '160px' },
     );
+
     this._observer.observe(this as unknown as Element);
   }
 
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
+
     const src = this._source?.src || this.getAttribute('src') || '';
     const alt = this._source?.alt || this.getAttribute('alt') || '';
     const sizes = this._source?.sizes || this.getAttribute('sizes') || '(max-width: 768px) 100vw, 320px';
+
     const ratio = this._source?.aspectRatio || this.getAttribute('aspect-ratio') || '16 / 9';
     const widths = this._source?.widths?.length ? this._source.widths : [320, 640, 960, 1280];
     const formats = this._source?.formats ?? ['avif', 'webp'];

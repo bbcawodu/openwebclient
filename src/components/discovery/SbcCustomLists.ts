@@ -1,6 +1,7 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
 import { renderDesignTokenCssBlock } from '../tokens.ts';
 
+/** User-created named playlist referencing ordered catalog item IDs. */
 export interface CustomMediaList {
   id: string;
   name: string;

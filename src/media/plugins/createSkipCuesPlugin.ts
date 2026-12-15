@@ -5,15 +5,18 @@ import type {
   Unsubscribe,
 } from '../../core/types.ts';
 
+/** Configuration providing the backend fetcher for intro/outro skip segments. */
 export interface SkipCuesPluginConfig {
   fetchSkipCues(contentId: string): Promise<SkipSegment[] | unknown>;
 }
 
+/** Minimal loaded media descriptor supplying item ID and total duration in seconds. */
 export interface SkipCuesContentLike {
   id?: string;
   durationSec?: number;
 }
 
+/** Lifecycle plugin fetching and caching validated skip segments for active content. */
 export interface SkipCuesPlugin extends PluginDescriptor {
   loadSkipCues(content: SkipCuesContentLike | null | undefined, isEnabled?: boolean): Promise<SkipSegment[] | null | undefined>;
   getSkipCues(): SkipSegment[] | null | undefined;
@@ -46,6 +49,7 @@ export function createSkipCuesPlugin(config: SkipCuesPluginConfig): SkipCuesPlug
       const duration = Number.isFinite(content.durationSec)
         ? (content.durationSec as number)
         : Infinity;
+
       skipCues = Array.isArray(response)
         ? (response as SkipSegment[]).filter(
             (cue) =>
@@ -54,6 +58,7 @@ export function createSkipCuesPlugin(config: SkipCuesPluginConfig): SkipCuesPlug
               cue.endSec < duration,
           )
         : [];
+
       return skipCues;
     } catch {
       skipCues = null;

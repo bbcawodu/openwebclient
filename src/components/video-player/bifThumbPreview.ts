@@ -1,5 +1,6 @@
 import type { BifFrame } from '../../media/bifParser.ts';
 
+/** Controller creating and revoking JPEG ObjectURLs for `.bif` scrubber thumbnails. */
 export interface BifThumbPreviewController {
   getFrameUrl(frame: BifFrame | null | undefined): string | null;
   revoke(): void;
@@ -29,6 +30,7 @@ export function createBifThumbPreview(): BifThumbPreviewController {
     if (frame.index === lastIndex && lastObjectUrl) {
       return lastObjectUrl;
     }
+
     revoke();
     if (
       typeof Blob !== 'undefined' &&
@@ -41,6 +43,7 @@ export function createBifThumbPreview(): BifThumbPreviewController {
       lastIndex = frame.index;
       return lastObjectUrl;
     }
+
     return null;
   }
 

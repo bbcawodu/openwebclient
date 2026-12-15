@@ -63,11 +63,13 @@ function parseAss(text: string): SubtitleCue[] {
   for (const rawLine of lines) {
     const line = rawLine.trim();
     if (!line) continue;
+
     if (line.startsWith('[')) {
       inEvents = line.toLowerCase() === '[events]';
       continue;
     }
     if (!inEvents) continue;
+
     if (line.startsWith('Format:')) {
       formatFields = line.slice('Format:'.length).split(',').map((f) => f.trim());
       continue;
@@ -123,6 +125,7 @@ export function formatSubtitleStyleCss(style: SubtitleStyleOptions = {}) {
       : style.edgeStyle === 'outline'
         ? '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
         : 'none';
+
   return {
     fontSize,
     backgroundColor: `rgba(0, 0, 0, ${bgOpacity})`,

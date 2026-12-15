@@ -1,6 +1,7 @@
 import type { EpgProgram } from '../seedData.ts';
 import type { BackendUser, MediaItem, ProfileRecord } from '../types.ts';
 
+/** Mutable local state container shared across all domains of the in-memory DI backend. */
 export interface InMemoryStore {
   isJellyfin: boolean;
   catalogItems: MediaItem[];
@@ -77,6 +78,7 @@ export function createInMemoryAuthAndProfiles(store: InMemoryStore) {
           store.profiles[idx] = updated;
           return updated;
         }
+
         const created: ProfileRecord = {
           id: `profile-${store.profiles.length + 1}`,
           maturity: 'Standard',

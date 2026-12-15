@@ -1,6 +1,7 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 import { formatTimecode } from '../video-player/template.ts';
 
+/** Scheduled live broadcast window defined by ISO-8601 start and optional end timestamps. */
 export interface LiveEventInfo {
   id: string;
   title: string;

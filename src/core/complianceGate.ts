@@ -4,6 +4,7 @@ export type ComplianceGateKind =
   | 'tos'
   | 'onboarding';
 
+/** Version, session, ToS, and onboarding inputs evaluated by `evaluateComplianceGate`. */
 export interface ComplianceGateState {
   currentVersion: string;
   minSupportedVersion?: string;
@@ -14,6 +15,7 @@ export interface ComplianceGateState {
   onboardingEnabled?: boolean;
 }
 
+/** Priority-ordered gate verdict specifying whether app boot is blocked and which route to show. */
 export interface ComplianceGateDecision {
   blocked: boolean;
   gate: ComplianceGateKind | null;

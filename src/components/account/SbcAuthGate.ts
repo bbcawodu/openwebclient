@@ -45,6 +45,7 @@ export class SbcAuthGate extends BaseElement {
         </div>
       </form>`;
     }
+
     if (mode === 'register') {
       return `<form>
         <input name="displayName" type="text" placeholder="Display name" required />
@@ -57,6 +58,7 @@ export class SbcAuthGate extends BaseElement {
         </div>
       </form>`;
     }
+
     if (mode === 'forgot-password') {
       return `<form>
         <input name="email" type="email" placeholder="Account email" required />
@@ -66,6 +68,7 @@ export class SbcAuthGate extends BaseElement {
         </div>
       </form>`;
     }
+
     const instructions =
       mode === 'quick-connect'
         ? 'Approve this Quick Connect code on an authenticated companion client:'

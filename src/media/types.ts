@@ -1,5 +1,6 @@
 import type { MediaItem, PlaybackInfoResult, SkipSegment } from '../backend/types.ts';
 
+/** Timed subtitle cue interval in playback seconds (`startSec < endSec`). */
 export interface SubtitleCue {
   id: string;
   startSec: number;
@@ -7,6 +8,7 @@ export interface SubtitleCue {
   text: string;
 }
 
+/** User-configurable closed-caption appearance settings mapped to CSS overlay styles. */
 export interface SubtitleStyleOptions {
   fontSize?: 'small' | 'medium' | 'large' | string;
   backgroundOpacity?: number;
@@ -14,6 +16,7 @@ export interface SubtitleStyleOptions {
   color?: string;
 }
 
+/** Scrubbing thumbnail cue range in seconds with an optional sprite URL. */
 export interface TrickplayCue {
   startSec: number;
   endSec: number;
@@ -21,6 +24,7 @@ export interface TrickplayCue {
   [key: string]: unknown;
 }
 
+/** Device-derived playback ceiling for bitrate (Kbps), buffering, and DRM preference. */
 export interface PlaybackHardwareConfig {
   maxBitrateKbps: number;
   bufferGoalSec: number;
@@ -29,6 +33,7 @@ export interface PlaybackHardwareConfig {
   preferredDrm: string | null;
 }
 
+/** Complete immutable state snapshot of the media playback engine. */
 export interface PlaybackState {
   status: string;
   item: (Partial<MediaItem> & { id: string; skipSegments?: SkipSegment[] }) | null;
@@ -51,12 +56,14 @@ export interface PlaybackState {
   hardwareConfig: PlaybackHardwareConfig;
 }
 
+/** Optional stream concurrency, up-next item, and backend playback info passed to `load()`. */
 export interface LoadPlaybackOptions {
   activeStreams?: number;
   upNextItem?: Record<string, unknown> | null;
   playbackInfo?: Partial<PlaybackInfoResult> | null;
 }
 
+/** Core playback state machine exposing transport, track selection, ad breaks, and skip cues. */
 export interface PlaybackEngine {
   getState(): PlaybackState;
   load(item: Partial<MediaItem> & { id: string }, options?: LoadPlaybackOptions): PlaybackState;
@@ -75,6 +82,7 @@ export interface PlaybackEngine {
   complete(): PlaybackState;
 }
 
+/** Aggregated playback quality-of-service counters (startup latency, rebuffers, gap jumps). */
 export interface QosMetrics {
   startupTimeMs: number | null;
   rebufferCount: number;
@@ -83,6 +91,7 @@ export interface QosMetrics {
   activeEngine: string;
 }
 
+/** Uniform adapter surface implemented by adaptive streaming engines (Shaka, DASH, HLS). */
 export interface StreamAdapterLike {
   engine?: string;
   selectAudioLanguage?(lang: string): void;
@@ -93,6 +102,7 @@ export interface StreamAdapterLike {
   destroy?(): Promise<void> | void;
 }
 
+/** License server URLs keyed by DRM scheme (Widevine, PlayReady, FairPlay, or custom map). */
 export interface DrmConfigInput {
   widevineUrl?: string;
   playreadyUrl?: string;
@@ -100,6 +110,7 @@ export interface DrmConfigInput {
   servers?: Record<string, string>;
 }
 
+/** Structural subset of `HTMLVideoElement` required by playback drivers and DRM controllers. */
 export interface VideoElementLike {
   src: string;
   currentTime: number;

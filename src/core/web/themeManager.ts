@@ -1,5 +1,6 @@
 export type BuiltInThemeId = 'midnight' | 'jellyfin-dark' | 'purple-haze' | 'high-contrast' | 'light';
 
+/** User-configurable theme preset, layout density, backdrop opacity, home order, and custom CSS. */
 export interface DisplayPreferences {
   themeId: BuiltInThemeId;
   density: 'comfortable' | 'compact';
@@ -8,6 +9,7 @@ export interface DisplayPreferences {
   customCss: string;
 }
 
+/** Built-in CSS custom-property palettes mapping each `BuiltInThemeId` to `--sbc-*` tokens. */
 export const BUILT_IN_THEMES: Readonly<Record<BuiltInThemeId, Readonly<Record<string, string>>>> = Object.freeze({
   midnight: { '--sbc-surface': '#0f172a', '--sbc-surface-deep': '#020617', '--sbc-primary': '#2563eb', '--sbc-text': '#f8fafc' },
   'jellyfin-dark': { '--sbc-surface': '#101010', '--sbc-surface-deep': '#080808', '--sbc-primary': '#00a4dc', '--sbc-text': '#f5f5f5' },
@@ -16,6 +18,7 @@ export const BUILT_IN_THEMES: Readonly<Record<BuiltInThemeId, Readonly<Record<st
   light: { '--sbc-surface': '#f8fafc', '--sbc-surface-deep': '#e2e8f0', '--sbc-primary': '#2563eb', '--sbc-text': '#0f172a' },
 });
 
+/** Display-preferences store and sanitized `:root` theme stylesheet generator. */
 export interface ThemeManager {
   getPreferences(): DisplayPreferences;
   setTheme(themeId: BuiltInThemeId): DisplayPreferences;

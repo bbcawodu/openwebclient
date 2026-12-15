@@ -1,16 +1,19 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
+/** Live TV channel descriptor displayed as a row header in `SbcLiveTvGuide`. */
 export interface LiveChannelLike {
   id: string;
   title: string;
 }
 
+/** Scheduled EPG program entry linked to a live channel by `channelId`. */
 export interface LiveProgramLike {
   id: string;
   channelId: string;
   title: string;
 }
 
+/** Active or scheduled DVR recording timer displayed in the live TV guide. */
 export interface LiveTimerLike {
   id: string;
   name?: string;

@@ -1,3 +1,4 @@
+/** Cached scroll coordinates, focused element ID, and rail cursor indices for a route. */
 export interface SavedPageState {
   routeKey: string;
   scrollTop: number;
@@ -7,6 +8,7 @@ export interface SavedPageState {
   savedAt: number;
 }
 
+/** Partial scroll and focus snapshot submitted to `PageStateSaver.save`. */
 export interface PageStateInput {
   scrollTop?: number;
   scrollLeft?: number;
@@ -14,6 +16,7 @@ export interface PageStateInput {
   railIndices?: Record<string, number>;
 }
 
+/** Bounded LRU cache persisting and restoring per-route scroll and spatial focus state. */
 export interface PageStateSaver {
   save(routeKey: string, snapshot: PageStateInput): SavedPageState;
   restore(routeKey: string): SavedPageState | null;
@@ -82,8 +85,10 @@ export function createPageStateSaver(
   ): SavedPageState | null {
     const saved = restore(routeKey);
     if (!saved || !container) return saved;
+
     container.scrollTop = saved.scrollTop;
     container.scrollLeft = saved.scrollLeft;
+
     if (saved.focusedId && typeof container.querySelector === 'function') {
       const safeId = saved.focusedId.replace(/["\\]/g, '\\$&');
       const target =
@@ -91,6 +96,7 @@ export function createPageStateSaver(
         container.querySelector(`[data-focus-id="${safeId}"]`);
       target?.focus?.();
     }
+
     return saved;
   }
 

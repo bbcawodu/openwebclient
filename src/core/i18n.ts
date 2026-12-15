@@ -5,12 +5,14 @@ const RTL_LOCALES = new Set(['ar', 'he', 'fa', 'ur']);
 
 export type TextDirection = 'ltr' | 'rtl';
 
+/** Initial locale, translation dictionaries, and EventBus options for `createI18n`. */
 export interface CreateI18nOptions {
   locale?: string;
   dictionaries?: LocaleCatalog;
   eventBus?: EventBus | null;
 }
 
+/** Runtime localization service supporting interpolation, plurals, and RTL direction metadata. */
 export interface I18nInstance {
   getLocale(): string;
   getSupportedLocales(): string[];

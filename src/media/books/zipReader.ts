@@ -7,6 +7,7 @@ const SIG_LOCAL = 0x04034b50;
 const SIG_CENTRAL = 0x02014b50;
 const SIG_EOCD = 0x06054b50;
 
+/** Indexed file entry within a parsed ZIP archive with lazy byte and UTF-8 text readers. */
 export interface ZipEntry {
   readonly name: string;
   readonly method: number;
@@ -16,6 +17,7 @@ export interface ZipEntry {
   readText(): Promise<string>;
 }
 
+/** Parsed ZIP archive providing ordered entry iteration and sanitized path lookup. */
 export interface ZipArchive {
   readonly entries: ReadonlyArray<ZipEntry>;
   get(name: string): ZipEntry | undefined;
@@ -34,14 +36,17 @@ async function inflateRaw(compressed: Uint8Array): Promise<Uint8Array> {
   if (typeof DecompressionStream !== 'function') {
     throw new Error('DecompressionStream is unavailable in this runtime for deflated ZIP entries.');
   }
+
   const stream = new DecompressionStream('deflate-raw');
   const writer = stream.writable.getWriter();
   const copy = new Uint8Array(compressed.byteLength);
   copy.set(compressed);
   const writeDone = writer.write(copy).then(() => writer.close());
+
   const reader = stream.readable.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
+
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
@@ -50,13 +55,16 @@ async function inflateRaw(compressed: Uint8Array): Promise<Uint8Array> {
       total += value.byteLength;
     }
   }
+
   await writeDone;
   const out = new Uint8Array(total);
   let offset = 0;
+
   for (const chunk of chunks) {
     out.set(chunk, offset);
     offset += chunk.byteLength;
   }
+
   return out;
 }
 
@@ -71,6 +79,7 @@ function findEocdOffset(bytes: Uint8Array, view: DataView): number {
 export async function parseZipArchive(input: Uint8Array | ArrayBuffer): Promise<ZipArchive> {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   if (bytes.byteLength < 22) throw new Error('Invalid ZIP archive: buffer too small.');
+
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const eocdOffset = findEocdOffset(bytes, view);
   const entryCount = view.getUint16(eocdOffset + 10, true);
@@ -85,10 +94,12 @@ export async function parseZipArchive(input: Uint8Array | ArrayBuffer): Promise<
     if (pos + 46 > bytes.byteLength || view.getUint32(pos, true) !== SIG_CENTRAL) {
       throw new Error(`Invalid ZIP central directory header at entry ${i}.`);
     }
+
     const method = view.getUint16(pos + 10, true);
     const compressedSize = view.getUint32(pos + 20, true);
     const uncompressedSize = view.getUint32(pos + 24, true);
     const nameLen = view.getUint16(pos + 28, true);
+
     const extraLen = view.getUint16(pos + 30, true);
     const commentLen = view.getUint16(pos + 32, true);
     const localOffset = view.getUint32(pos + 42, true);
@@ -100,10 +111,12 @@ export async function parseZipArchive(input: Uint8Array | ArrayBuffer): Promise<
     if (localOffset + 30 > bytes.byteLength || view.getUint32(localOffset, true) !== SIG_LOCAL) {
       throw new Error(`Invalid ZIP local file header for "${name}".`);
     }
+
     const localNameLen = view.getUint16(localOffset + 26, true);
     const localExtraLen = view.getUint16(localOffset + 28, true);
     const dataStart = localOffset + 30 + localNameLen + localExtraLen;
     const dataEnd = dataStart + compressedSize;
+
     if (dataEnd > bytes.byteLength) throw new Error(`ZIP entry "${name}" exceeds archive bounds.`);
     const rawSlice = bytes.subarray(dataStart, dataEnd);
 
@@ -112,6 +125,7 @@ export async function parseZipArchive(input: Uint8Array | ArrayBuffer): Promise<
       if (method === 8) return inflateRaw(rawSlice);
       throw new Error(`Unsupported ZIP compression method ${method} for "${name}".`);
     };
+
     const entry: ZipEntry = Object.freeze({
       name,
       method,
@@ -120,6 +134,7 @@ export async function parseZipArchive(input: Uint8Array | ArrayBuffer): Promise<
       readBytes,
       readText: async () => decoder.decode(await readBytes()),
     });
+
     entries.push(entry);
     byName.set(name, entry);
   }

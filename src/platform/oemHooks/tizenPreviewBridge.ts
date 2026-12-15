@@ -1,3 +1,4 @@
+/** App-level tile input serialized into a Samsung Smart Hub 16:9 preview card. */
 export interface TizenPreviewTile {
   id: string;
   title: string;
@@ -7,11 +8,13 @@ export interface TizenPreviewTile {
   isPlayable?: boolean;
 }
 
+/** Named shelf of preview tiles (capped at 12 per section) for Samsung Smart Hub. */
 export interface TizenPreviewSection {
   title: string;
   tiles: ReadonlyArray<TizenPreviewTile>;
 }
 
+/** Wire JSON schema accepted by Samsung `webapis.preview.setPreviewData`. */
 export interface TizenPreviewPayload {
   sections: Array<{
     title: string;
@@ -26,6 +29,7 @@ export interface TizenPreviewPayload {
   }>;
 }
 
+/** Structural subset of Samsung Tizen `webapis.preview` launcher row API. */
 export interface TizenPreviewApiLike {
   setPreviewData(
     jsonPayload: string,
@@ -34,6 +38,7 @@ export interface TizenPreviewApiLike {
   ): void;
 }
 
+/** Safe publisher for Samsung Smart Hub preview shelves with graceful non-Tizen fallback. */
 export interface TizenPreviewBridge {
   readonly available: boolean;
   buildPayload(sections: ReadonlyArray<TizenPreviewSection>): TizenPreviewPayload;
@@ -74,6 +79,7 @@ export function createTizenPreviewBridge(
     if (!api || typeof api.setPreviewData !== 'function') {
       return { ok: false, tileCount, reason: 'TIZEN_PREVIEW_API_UNAVAILABLE' };
     }
+
     return new Promise((resolve) => {
       try {
         api.setPreviewData(

@@ -1,30 +1,16 @@
 import { computeBackoffDelayMs, defaultSleep } from '../../backend/httpRetry.ts';
-import type { PluginDescriptor, PluginInstallContext, Unsubscribe } from '../../core/types.ts';
+import type { PluginInstallContext, Unsubscribe } from '../../core/types.ts';
+import type {
+  CreateQoeBeaconTransportOptions,
+  QoeBeaconRecord,
+  QoeBeaconTransport,
+} from './types.ts';
 
-export interface QoeBeaconRecord {
-  eventName: string;
-  timestamp: number;
-  payload: unknown;
-}
-
-export interface CreateQoeBeaconTransportOptions {
-  endpointUrl: string;
-  fetchImpl?: ((url: string, init?: { method?: string; headers?: Record<string, string>; body?: string; keepalive?: boolean }) => Promise<{ ok: boolean; status: number }>) | null;
-  sendBeaconImpl?: ((url: string, data?: BodyInit | null) => boolean) | null;
-  batchSize?: number;
-  flushIntervalMs?: number;
-  maxRetries?: number;
-  baseDelayMs?: number;
-  sleepImpl?: (ms: number) => Promise<void>;
-  windowRef?: Pick<Window, 'addEventListener' | 'removeEventListener'> | null;
-}
-
-export interface QoeBeaconTransport extends PluginDescriptor {
-  enqueue(eventName: string, payload: unknown): number;
-  flush(options?: { useBeacon?: boolean }): Promise<{ sent: number; failed: number }>;
-  getPendingCount(): number;
-  getStats(): { sentCount: number; failedCount: number; pendingCount: number };
-}
+export type {
+  CreateQoeBeaconTransportOptions,
+  QoeBeaconRecord,
+  QoeBeaconTransport,
+} from './types.ts';
 
 const DEFAULT_QOE_EVENTS = [
   'playback:stall',
@@ -64,7 +50,9 @@ export function createQoeBeaconTransport({
 
   async function postBatch(batch: QoeBeaconRecord[]): Promise<boolean> {
     if (typeof fetchImpl !== 'function') return false;
+
     const body = JSON.stringify({ events: batch });
+
     for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
       try {
         const res = await fetchImpl(endpointUrl, {
@@ -81,6 +69,7 @@ export function createQoeBeaconTransport({
         await sleepImpl(computeBackoffDelayMs(attempt, { baseDelayMs }));
       }
     }
+
     return false;
   }
 
@@ -127,12 +116,14 @@ export function createQoeBeaconTransport({
           unsubscribers.push(eventBus.on(eventName, (payload) => enqueue(eventName, payload)));
         }
       }
+
       if (flushIntervalMs > 0) {
         timerId = setInterval(() => { void flush(); }, flushIntervalMs);
         if (typeof timerId === 'object' && 'unref' in timerId && typeof timerId.unref === 'function') {
           timerId.unref();
         }
       }
+
       windowRef?.addEventListener?.('beforeunload', handleUnload);
       windowRef?.addEventListener?.('pagehide', handleUnload);
     },

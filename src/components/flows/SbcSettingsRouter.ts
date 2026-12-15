@@ -38,12 +38,14 @@ export class SbcSettingsRouter extends BaseElement {
         </select>
       </label>`;
     }
+
     if (this._tab === 'playback') {
       return `
         <label><input type="checkbox" data-setting="closedCaptions" ${s['closedCaptions'] ? 'checked' : ''} /> Enable Closed Captions</label>
         <label><input type="checkbox" data-setting="autoplayNext" ${s['autoplayNext'] !== false ? 'checked' : ''} /> Autoplay Next Episode</label>
       `;
     }
+
     if (this._tab === 'privacy') {
       return `<div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
         <button type="button" class="act" data-privacy="clear-watch-history">Clear Watch History</button>
@@ -51,6 +53,7 @@ export class SbcSettingsRouter extends BaseElement {
         <button type="button" class="act" data-privacy="do-not-sell">Do Not Sell My Data Preferences</button>
       </div>`;
     }
+
     return `<div>MIT Open-Source Reference Client — Terms of Service &amp; Privacy Notice.</div>
       <pre>${escapeHtml(JSON.stringify(this._deviceInfo, null, 2))}</pre>`;
   }

@@ -23,6 +23,7 @@ export type DrmKeySystem =
 
 export type FetchDeviceInfoStatusValue = 'idle' | 'loading' | 'succeeded' | 'failed';
 
+/** Declarative media bitrate, buffer, memory, ad, and DRM limits for a device runtime. */
 export interface VideoCapabilityProfile {
   readonly maxBitrateKbps: number;
   readonly bufferGoalSec: number;
@@ -36,17 +37,20 @@ export interface VideoCapabilityProfile {
   readonly drmSystems: readonly string[];
 }
 
+/** Result returned by a platform's `exitApp` lifecycle hook. */
 export interface ExitAppResult {
   exited: boolean;
   reason: string;
 }
 
+/** Host-provided app exit, wake-lock, and connectivity probes attached to `DeviceContext`. */
 export interface DeviceLifecycleHooks {
   readonly exitApp: () => ExitAppResult;
   readonly keepScreenAwake: () => () => void;
   readonly isOnline: () => boolean;
 }
 
+/** Platform-localized console controller button glyphs for navigation hints. */
 export interface GamepadButtonLabels {
   confirm: string;
   back: string;
@@ -54,6 +58,7 @@ export interface GamepadButtonLabels {
   tabNext: string;
 }
 
+/** Structural subset of `window`/`globalThis` inspected by quarantined platform adapters. */
 export interface RuntimeGlobalLike {
   innerWidth?: number;
   innerHeight?: number;
@@ -80,6 +85,7 @@ export interface RuntimeGlobalLike {
   [key: string]: unknown;
 }
 
+/** Probe inputs evaluated to classify the active target platform without global side effects. */
 export interface DeviceDetectionProbe {
   deployedDeviceKey?: string;
   userAgent?: string;
@@ -87,11 +93,13 @@ export interface DeviceDetectionProbe {
   runtimeGlobal?: RuntimeGlobalLike | null;
 }
 
+/** Inputs accepted by per-target device-context factory getters. */
 export interface DeviceContextOptions {
   userAgent?: string;
   runtimeGlobal?: RuntimeGlobalLike | null;
 }
 
+/** Immutable capability contract injected across components, input, and media subsystems. */
 export interface DeviceContext {
   readonly id: string;
   readonly targetId: string;
@@ -130,6 +138,7 @@ export interface DeviceContext {
   readonly lifecycle: DeviceLifecycleHooks;
 }
 
+/** Store slice holding the resolved `DeviceContext` and async fetch status. */
 export interface DeviceInfoSlice {
   readonly deviceContext: DeviceContext;
   readonly fetchDeviceInfoStatus: FetchDeviceInfoStatusValue;

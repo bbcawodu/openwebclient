@@ -2,30 +2,14 @@
  * Clean-room Binary `.bif` (Base Index Frame) Trickplay Parser & Builder.
  */
 
+import type { BifBuildFrameInput, BifFrame, BifFrameMeta, ParsedBif } from './bifTypes.ts';
+
+export type { BifBuildFrameInput, BifFrame, BifFrameMeta, ParsedBif } from './bifTypes.ts';
+
 export const BIF_MAGIC = new Uint8Array([0x89, 0x42, 0x49, 0x46, 0x0d, 0x0a, 0x1a, 0x0a]);
 const BIF_HEADER_SIZE = 64;
 const BIF_INDEX_ENTRY_SIZE = 8;
 const BIF_EOF_SENTINEL = 0xffffffff;
-
-export interface BifFrameMeta {
-  index: number;
-  timestampMs: number;
-  timestampSec: number;
-  offset: number;
-  length: number;
-}
-
-export interface BifFrame extends BifFrameMeta {
-  data: Uint8Array;
-}
-
-export interface ParsedBif {
-  readonly version: number;
-  readonly imageCount: number;
-  readonly timestampMultiplierMs: number;
-  readonly frames: readonly BifFrameMeta[];
-  getFrameAt(positionSec: number): BifFrame | null;
-}
 
 export function parseBif(input: Uint8Array | ArrayBuffer | ArrayBufferView): ParsedBif {
   const bytes =
@@ -74,6 +58,7 @@ export function parseBif(input: Uint8Array | ArrayBuffer | ArrayBufferView): Par
     if (curr.offset > next.offset || next.offset > bytes.byteLength) {
       throw new Error(`Invalid BIF frame bounds at index ${i}: [${curr.offset}, ${next.offset}].`);
     }
+
     frames.push({
       index: i,
       timestampMs: curr.timestamp * timestampMultiplierMs,
@@ -85,10 +70,12 @@ export function parseBif(input: Uint8Array | ArrayBuffer | ArrayBufferView): Par
 
   function getFrameAt(positionSec: number): BifFrame | null {
     if (frames.length === 0) return null;
+
     const targetMs = Math.max(0, Number(positionSec || 0) * 1000);
     let lo = 0;
     let hi = frames.length - 1;
     let best = 0;
+
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
       if ((frames[mid]?.timestampMs ?? Infinity) <= targetMs) {
@@ -98,6 +85,7 @@ export function parseBif(input: Uint8Array | ArrayBuffer | ArrayBufferView): Par
         hi = mid - 1;
       }
     }
+
     const meta = frames[best]!;
     return { ...meta, data: safeBytes.subarray(meta.offset, meta.offset + meta.length) };
   }
@@ -109,11 +97,6 @@ export function parseBif(input: Uint8Array | ArrayBuffer | ArrayBufferView): Par
     frames: Object.freeze(frames),
     getFrameAt,
   });
-}
-
-export interface BifBuildFrameInput {
-  timestampIndex?: number;
-  data: Uint8Array;
 }
 
 export function buildBifBuffer(

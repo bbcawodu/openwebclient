@@ -1,0 +1,35 @@
+import type { PlaybackEngine } from '../src/index.ts';
+
+/** Command payload emitted by `sbc-video-player` transport controls in the workbench. */
+export interface WorkbenchPlayerActionDetail {
+  command?: string;
+  subtitleTrack?: string;
+  audioTrack?: string;
+  rate?: number;
+}
+
+export async function dispatchWorkbenchPlayerAction(
+  player: PlaybackEngine,
+  detail: WorkbenchPlayerActionDetail | undefined,
+  isStreamLoaded: () => boolean,
+  startDemoStream: (subtitleLine: string) => Promise<void>,
+): Promise<void> {
+  const cmd = detail?.command;
+  if (!cmd) return;
+
+  const cur = player.getState();
+
+  if (cmd === 'toggle-play') {
+    if (!isStreamLoaded()) await startDemoStream('OpenClient Workbench — Live Shaka Player Stream');
+    else if (cur.status === 'playing') player.pause();
+    else player.play();
+    return;
+  }
+
+  if (cmd === 'seek-back') player.seek(cur.positionSec - 10);
+  else if (cmd === 'seek-forward') player.seek(cur.positionSec + 10);
+  else if (cmd === 'set-subtitle' && detail.subtitleTrack) player.setSubtitleTrack(detail.subtitleTrack);
+  else if (cmd === 'set-audio' && detail.audioTrack) player.setAudioTrack(detail.audioTrack);
+  else if (cmd === 'set-rate' && detail.rate !== undefined) player.setPlaybackRate(detail.rate);
+  else if (cmd === 'skip') player.skipActiveSegment();
+}

@@ -31,6 +31,7 @@ export function detectTargetPlatform({
   });
 }
 
+/** Dependency-injection options for composing a `DeviceContext` with probe or lifecycle overrides. */
 export interface CreateDeviceContextOptions {
   targetId?: string;
   overrides?: Partial<DeviceContext> & {

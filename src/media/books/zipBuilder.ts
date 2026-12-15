@@ -34,6 +34,7 @@ export function buildStoredZipArchive(
     lv.setUint32(0, SIG_LOCAL, true);
     lv.setUint16(4, 20, true);
     lv.setUint32(14, crc, true);
+
     lv.setUint32(18, dataBytes.byteLength, true);
     lv.setUint32(22, dataBytes.byteLength, true);
     lv.setUint16(26, nameBytes.byteLength, true);
@@ -47,10 +48,12 @@ export function buildStoredZipArchive(
     cv.setUint16(4, 20, true);
     cv.setUint16(6, 20, true);
     cv.setUint32(16, crc, true);
+
     cv.setUint32(20, dataBytes.byteLength, true);
     cv.setUint32(24, dataBytes.byteLength, true);
     cv.setUint16(28, nameBytes.byteLength, true);
     cv.setUint32(42, offset, true);
+
     ch.set(nameBytes, 46);
     centralParts.push(ch);
     offset += lh.byteLength;
@@ -60,6 +63,7 @@ export function buildStoredZipArchive(
   const eocd = new Uint8Array(22);
   const ev = new DataView(eocd.buffer);
   ev.setUint32(0, SIG_EOCD, true);
+
   ev.setUint16(8, files.length, true);
   ev.setUint16(10, files.length, true);
   ev.setUint32(12, cdSize, true);

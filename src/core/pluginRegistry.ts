@@ -6,6 +6,7 @@ import type {
   Unsubscribe,
 } from './types.ts';
 
+/** Shared EventBus and reactive store references injected into registered plugins on install. */
 export interface CreatePluginRegistryOptions {
   eventBus?: EventBus | null;
   store?: ReactiveStore | null;
@@ -32,10 +33,12 @@ export function createPluginRegistry({
     if (!pluginDescriptor || typeof pluginDescriptor !== 'object') {
       throw new TypeError('pluginRegistry.register: pluginDescriptor must be an object');
     }
+
     const { name, install, destroy } = pluginDescriptor;
     if (typeof name !== 'string' || !name.trim()) {
       throw new TypeError('pluginRegistry.register: pluginDescriptor must contain a non-empty name');
     }
+
     if (typeof install !== 'function') {
       throw new TypeError(`pluginRegistry.register: plugin "${name}" must provide an install() function`);
     }
@@ -72,12 +75,14 @@ export function createPluginRegistry({
   function unregister(name: string): boolean {
     const entry = plugins.get(name);
     if (!entry) return false;
+
     plugins.delete(name);
     try {
       entry.destroy();
     } catch (error: unknown) {
       console.warn(`pluginRegistry: error destroying plugin "${name}":`, error);
     }
+
     if (eventBus) {
       eventBus.emit('plugin:destroyed', { name });
     }

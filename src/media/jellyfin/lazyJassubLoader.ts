@@ -4,6 +4,7 @@ import {
   type LibassSubtitleBridge,
 } from './assRendererBridge.ts';
 
+/** Constructor signature for dynamically imported `jassub` / WASM `libass` renderers. */
 export interface JassubConstructorLike {
   new (options: {
     video: HTMLVideoElement;
@@ -18,6 +19,7 @@ export interface JassubConstructorLike {
   };
 }
 
+/** Configuration for lazy on-demand loading of a WASM `jassub` subtitle worker. */
 export interface LazyJassubOptions {
   video?: HTMLVideoElement | null;
   workerUrl?: string;
@@ -45,6 +47,7 @@ export const SAMPLE_ASS_SUBTITLE_TRACK = [
   'Dialogue: 0,0:00:05.50,0:00:10.00,Default,,0,0,0,,All telemetry links are nominal.',
 ].join('\n');
 
+/** Public DASH/HLS reference stream descriptor bundled with a sample ASS track. */
 export interface PublicDemoStream {
   readonly id: string;
   readonly title: string;

@@ -5,6 +5,7 @@ import type {
   Unsubscribe,
 } from './types.ts';
 
+/** Configuration providing the analytics `track` sink for `createAppAnalyticsPlugin`. */
 export interface AppAnalyticsPluginConfig {
   track(eventName: string, payload: Record<string, unknown>): void;
 }

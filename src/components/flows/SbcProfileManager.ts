@@ -116,8 +116,10 @@ export class SbcProfileManager extends BaseElement {
       e.preventDefault();
       const fd = new FormData(e.target as HTMLFormElement);
       const valid = String(fd.get('pin') || '') === (this.getAttribute('expected-pin') || '1234');
+
       this._pinAttempts = valid ? 0 : this._pinAttempts + 1;
       if (this._pinAttempts >= 3) this._pinLocked = true;
+
       emitComponentEvent(this, 'sbc-pin-verify', {
         valid,
         attempts: this._pinAttempts,

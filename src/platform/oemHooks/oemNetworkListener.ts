@@ -1,11 +1,13 @@
 import type { EventBus } from '../../core/types.ts';
 
+/** Structural subset of Samsung Tizen `webapis.network` gateway connectivity listener API. */
 export interface SamsungNetworkApiLike {
   isConnectedToGateway?(): boolean;
   addNetworkStateChangeListener?(cb: (state: number) => void): number;
   removeNetworkStateChangeListener?(listenerId: number): void;
 }
 
+/** Normalized online/offline monitor backed by Samsung WebAPIs or browser navigator events. */
 export interface OemNetworkListener {
   readonly source: 'samsung-webapis' | 'browser-navigator';
   isOnline(): boolean;

@@ -1,5 +1,6 @@
 import type { EventBus } from '../core/types.ts';
 
+/** Synchronized watch-party room metadata and shared playhead position in seconds. */
 export interface SyncPlayGroup {
   id: string;
   name?: string;
@@ -9,6 +10,7 @@ export interface SyncPlayGroup {
   [key: string]: unknown;
 }
 
+/** Structural backend contract required to manage SyncPlay rooms and transport commands. */
 export interface SyncPlayBackendLike {
   id?: string;
   capabilities?: { syncPlay?: boolean };

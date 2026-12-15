@@ -54,11 +54,13 @@ export function createJellyfinCatalog({
           { query: { Limit: 16 } },
         ),
       ]);
+
       const latest = Array.isArray(latestData)
         ? latestData.map(normalizeMediaItem)
         : (latestData?.Items || []).map(normalizeMediaItem);
       const continueWatching = (resumeData?.Items || []).map(normalizeMediaItem);
       const nextUp = (nextUpData?.Items || []).map(normalizeMediaItem);
+
       return {
         hero: continueWatching[0] ?? latest[0] ?? null,
         continueWatching,

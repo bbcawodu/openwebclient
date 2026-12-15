@@ -1,5 +1,6 @@
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
+/** Immutable structured log record emitted to injected sinks and retained in ring history. */
 export interface LogEntry {
   readonly level: LogLevel;
   readonly scope: string;
@@ -10,6 +11,7 @@ export interface LogEntry {
 
 export type LogSink = (entry: LogEntry) => void;
 
+/** Scoped structured logger with child-scope derivation and isolated sink fan-out. */
 export interface StructuredLogger {
   debug(message: string, context?: Record<string, unknown>): void;
   info(message: string, context?: Record<string, unknown>): void;
@@ -45,6 +47,7 @@ export function createLogger(options: {
 
   function emit(level: LogLevel, message: string, context?: Record<string, unknown>): void {
     if (LEVEL_RANK[level] < minRank) return;
+
     const entry: LogEntry = Object.freeze({
       level,
       scope,
@@ -52,6 +55,7 @@ export function createLogger(options: {
       timestamp: new Date().toISOString(),
       ...(context ? { context: Object.freeze({ ...context }) } : {}),
     });
+
     history.push(entry);
     if (history.length > maxHistory) history.shift();
     for (const sink of sinks) {

@@ -1,8 +1,10 @@
+/** Structural contract for an injected Google IMA `AdsLoader` instance. */
 export interface ImaAdsLoaderLike {
   requestAds(request: { adTagUrl: string; linearAdSlotWidth?: number; linearAdSlotHeight?: number }): void;
   destroy?(): void;
 }
 
+/** Adapter routing ad tag requests to Google IMA or the clean-room fallback. */
 export interface ImaSdkAdapter {
   readonly mode: 'google-ima' | 'clean-room-fallback';
   requestAdTag(adTagUrl: string, dimensions?: { width?: number; height?: number }): { requested: boolean; mode: string };
@@ -32,6 +34,7 @@ export function createImaSdkAdapter(options: { adsLoader?: ImaAdsLoaderLike | nu
   });
 }
 
+/** Structural contract for an injected IAB OMID verification session client. */
 export interface OmidSessionClientLike {
   startSession(config: { partnerName: string; partnerVersion: string; contentUrl?: string }): void;
   recordImpression(): void;
@@ -39,6 +42,7 @@ export interface OmidSessionClientLike {
   finishSession(): void;
 }
 
+/** Adapter tracking OMID ad viewability lifecycle events and quartile beacons. */
 export interface OmidViewabilityAdapter {
   readonly active: boolean;
   start(contentUrl?: string): void;
@@ -85,10 +89,12 @@ export function createOmidViewabilityAdapter(options: {
   });
 }
 
+/** Structural contract for an injected TrueX interactive ad engagement client. */
 export interface TruexClientLike {
   requestInteractiveAd(config: { vastConfigUrl: string; userId?: string }): Promise<{ optedIn: boolean; earnedCredit: boolean }>;
 }
 
+/** Adapter presenting TrueX interactive opt-in offers to bypass linear pods. */
 export interface TruexAdAdapter {
   readonly available: boolean;
   offerInteractiveOptIn(vastConfigUrl: string, userId?: string): Promise<{ optedIn: boolean; skipLinearPod: boolean }>;

@@ -6,6 +6,7 @@ import {
   escapeHtml,
 } from '../domUtils.ts';
 
+/** Title synopsis, rating, and episode list rendered by `SbcContentDetails`. */
 export interface ContentDetailsItem {
   id?: string;
   title?: string;

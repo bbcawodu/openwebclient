@@ -2,6 +2,7 @@ import { decodeBookArchive, type DecodeBookArchiveOptions } from '../../media/bo
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
 import { SBC_DESIGN_TOKENS } from '../tokens.ts';
 
+/** Decoded book or comic page list, active page index, zoom percentage, and layout mode. */
 export interface BookReaderState {
   title: string;
   format?: 'epub' | 'pdf' | 'cbz' | 'cbr';
@@ -27,9 +28,11 @@ export class SbcBookReader extends BaseElement {
   async loadArchive(input: Uint8Array | ArrayBuffer, options?: DecodeBookArchiveOptions): Promise<BookReaderState> {
     this._revokeArchive?.();
     this._revokeArchive = null;
+
     const decoded = await decodeBookArchive(input, options);
     this._revokeArchive = decoded.revoke;
     this.bookState = decoded.state;
+
     emitComponentEvent(this, 'sbc-reader-loaded', {
       title: decoded.state.title,
       format: decoded.state.format,
@@ -50,6 +53,7 @@ export class SbcBookReader extends BaseElement {
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
+
     const st = this._state;
     const total = Math.max(1, st.pages.length);
     const pageIdx = Math.max(0, Math.min(total - 1, st.currentPage ?? 0));

@@ -1,11 +1,13 @@
 import type { EventBus } from '../../core/types.ts';
 
+/** Live Magic Remote pointer, rail helper-arrow, and on-screen keyboard visibility state. */
 export interface LgSystemUiState {
   pointerActive: boolean;
   helperArrowsVisible: boolean;
   keyboardOpen: boolean;
 }
 
+/** Lifecycle handle for subscribing to LG webOS pointer and system-keyboard events. */
 export interface LgSystemUiBridge {
   getState(): LgSystemUiState;
   start(): () => void;
@@ -48,6 +50,7 @@ export function createLgSystemUiBridge(options: {
 
   function start(): () => void {
     stop();
+
     const onCursor = (ev: { detail?: Record<string, unknown> }): void => {
       const visible = Boolean(ev?.detail?.['visibility']);
       update({ pointerActive: visible, helperArrowsVisible: visible });
@@ -55,12 +58,14 @@ export function createLgSystemUiBridge(options: {
     const onKeyboard = (ev: { detail?: Record<string, unknown> }): void => {
       update({ keyboardOpen: Boolean(ev?.detail?.['visibility']) });
     };
+
     doc?.addEventListener?.('cursorStateChange', onCursor);
     doc?.addEventListener?.('keyboardStateChange', onKeyboard);
     cleanup = () => {
       doc?.removeEventListener?.('cursorStateChange', onCursor);
       doc?.removeEventListener?.('keyboardStateChange', onKeyboard);
     };
+
     return stop;
   }
 

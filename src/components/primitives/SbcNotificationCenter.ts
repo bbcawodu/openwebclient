@@ -5,6 +5,7 @@ import {
   escapeHtml,
 } from '../domUtils.ts';
 
+/** Dismissible toast notification entry displayed by `SbcNotificationCenter`. */
 export interface NotificationItem {
   id: string;
   message?: string;

@@ -8,22 +8,11 @@ import {
   type CodedError,
   type DrmFetchLike,
   type DrmKeySessionLike,
+  type DrmNavigatorLike,
+  type MediaKeysLike,
 } from './licenseExchange.ts';
 
-interface MediaKeysLike {
-  createSession(): DrmKeySessionLike;
-}
-
-interface MediaKeySystemAccessLike {
-  createMediaKeys(): Promise<MediaKeysLike>;
-}
-
-export interface DrmNavigatorLike {
-  requestMediaKeySystemAccess?(
-    keySystem: string,
-    supportedConfigurations: unknown[],
-  ): Promise<MediaKeySystemAccessLike>;
-}
+export type { DrmNavigatorLike } from './licenseExchange.ts';
 
 export function createDrmController({
   deviceContext = null,
@@ -54,6 +43,7 @@ export function createDrmController({
     if (!navigatorImpl || typeof navigatorImpl.requestMediaKeySystemAccess !== 'function') {
       return { supported: false, keySystem: null, access: null, reason: 'EME API unavailable' };
     }
+
     const config = [
       {
         initDataTypes: ['cenc'],
@@ -61,6 +51,7 @@ export function createDrmController({
         audioCapabilities: [{ contentType: audioContentType, robustness: 'SW_SECURE_CRYPTO' }],
       },
     ];
+
     for (const system of preferredSystems) {
       try {
         const access = await navigatorImpl.requestMediaKeySystemAccess(system, config);
@@ -71,6 +62,7 @@ export function createDrmController({
         // Try next candidate DRM key system.
       }
     }
+
     return { supported: false, keySystem: null, access: null, reason: 'No matching DRM key system supported' };
   }
 
@@ -103,6 +95,7 @@ export function createDrmController({
     async function openSession(type: string, data: BufferSource): Promise<DrmKeySessionLike> {
       const session = activeMediaKeys!.createSession();
       activeSessions.add(session);
+
       session.addEventListener?.('message', async (ev) => {
         try {
           await exchangeDrmLicense({
@@ -113,9 +106,11 @@ export function createDrmController({
           eventBus?.emit('drm:error', { code: ce?.code || 'DRM_LICENSE_ERR', message: ce?.message || String(err) });
         }
       });
+
       session.addEventListener?.('keystatuseschange', () => {
         emitDrmKeyStatuses({ session, activeKeySystem, eventBus });
       });
+
       await session.generateRequest(type, data);
       return session;
     }

@@ -137,6 +137,7 @@ export class SbcVideoPlayer extends BaseElement {
   updateView(): void {
     this.ensureDom();
     if (!this._els) return;
+
     this.updateStatusAndButtons();
     this.updateTimeline();
     this.updateTrackSelectors();

@@ -1,5 +1,6 @@
 import type { BackendUser, JsonHttpRequest, ProfileRecord } from '../types.ts';
 
+/** Mutable OAuth token and active profile state shared across Streaming OTT adapter domains. */
 export interface StreamingOttState {
   accessToken: string | null;
   refreshToken: string | null;
@@ -41,6 +42,7 @@ export function createStreamingOttAuthAndProfiles({
           auth: false,
           body: { grant_type: 'password', username: email, password },
         });
+
         state.accessToken = data.access_token ?? null;
         state.refreshToken = data.refresh_token ?? null;
         state.currentUser = {
@@ -49,6 +51,7 @@ export function createStreamingOttAuthAndProfiles({
           plan: data.subscription_tier || 'premium',
           isAdmin: false,
         };
+
         return {
           authenticated: true,
           user: state.currentUser,
@@ -71,6 +74,7 @@ export function createStreamingOttAuthAndProfiles({
           auth: false,
           body: { grant_type: 'device_code', device_code: deviceCode },
         });
+
         state.accessToken = data.access_token ?? null;
         state.refreshToken = data.refresh_token ?? null;
         state.currentUser = {
@@ -78,6 +82,7 @@ export function createStreamingOttAuthAndProfiles({
           plan: data.subscription_tier || 'premium',
           isAdmin: false,
         };
+
         return {
           authenticated: true,
           user: state.currentUser,

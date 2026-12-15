@@ -1,5 +1,6 @@
 import type { EventBus } from '../core/types.ts';
 
+/** Viewport bounding box in CSS pixels used for directional focus distance scoring. */
 export interface SpatialRectLike {
   left: number;
   top: number;
@@ -7,10 +8,12 @@ export interface SpatialRectLike {
   height: number;
 }
 
+/** Structural DOM container capable of querying descendant elements for focus discovery. */
 export interface SpatialNodeLike {
   querySelectorAll?(selector: string): Iterable<SpatialElementLike> | ArrayLike<SpatialElementLike>;
 }
 
+/** Focusable DOM or Shadow-DOM element inspected and focused by spatial navigation. */
 export interface SpatialElementLike extends SpatialNodeLike {
   matches?(selector: string): boolean;
   shadowRoot?: SpatialNodeLike | null;
@@ -19,6 +22,7 @@ export interface SpatialElementLike extends SpatialNodeLike {
   scrollIntoView?(options?: ScrollIntoViewOptions): void;
 }
 
+/** Focusable element paired with its measured viewport rectangle. */
 export interface SpatialCandidate {
   element: SpatialElementLike;
   rect: SpatialRectLike;
@@ -85,6 +89,7 @@ export function findNearestRectInDirection(
   return best;
 }
 
+/** Shadow-DOM-aware directional focus navigator for TV remotes and console D-pads. */
 export interface SpatialDomNavigator {
   move(direction: SpatialDirection | string): SpatialElementLike | null;
   focusElement(el: SpatialElementLike | null | undefined): SpatialElementLike | null;
@@ -127,6 +132,7 @@ export function createSpatialDomNavigator({
     if (!first) return null;
     const current = activeElement ? candidates.find((c) => c.element === activeElement) : undefined;
     if (!current) return focusElement(first.element);
+
     const others = candidates.filter((c) => c.element !== activeElement);
     const next = findNearestRectInDirection(current.rect, others, direction);
     return next ? focusElement(next.element) : activeElement;
