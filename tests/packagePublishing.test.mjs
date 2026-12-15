@@ -18,7 +18,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const DIST_PACKAGES = path.join(REPO_ROOT, 'dist-packages');
 
 describe('Component Package Preparation & Injectable Registry Publishing', () => {
-  it('prepares all 6 @openclient/* component packages and publishes topologically via @build-once-spa/npm-publisher', async () => {
+  it('prepares all 14 granular @openclient/* packages and publishes topologically via @build-once-spa/npm-publisher', async () => {
     await execFileAsync(process.execPath, ['scripts/prepare-component-packages.ts'], {
       cwd: REPO_ROOT,
     });
@@ -45,22 +45,25 @@ describe('Component Package Preparation & Injectable Registry Publishing', () =>
         scope: '@openclient',
       });
       assert.equal(plan.ok, true, JSON.stringify(plan.entries, null, 2));
-      assert.equal(plan.counts.total, 6);
-      assert.equal(plan.counts.publish, 6);
+      assert.equal(plan.counts.total, 14);
+      assert.equal(plan.counts.publish, 14);
 
-      // Verify strict topological order: core first, umbrella last, components after core/platform/media
+      // Verify strict topological order: foundational primitives first, family packages middle, components/umbrella last
       const order = plan.entries.map((e) => e.name);
-      assert.equal(order[0], '@openclient/sbc-core');
+      assert.ok(order.indexOf('@openclient/sbc-core') < order.indexOf('@openclient/sbc-atoms'));
+      assert.ok(order.indexOf('@openclient/sbc-dom-utils') < order.indexOf('@openclient/sbc-atoms'));
+      assert.ok(order.indexOf('@openclient/sbc-atoms') < order.indexOf('@openclient/sbc-account'));
+      assert.ok(order.indexOf('@openclient/sbc-media') < order.indexOf('@openclient/sbc-player'));
+      assert.ok(order.indexOf('@openclient/sbc-player') < order.indexOf('@openclient/sbc-components'));
       assert.equal(order[order.length - 1], '@openclient/shared-browser-client-components');
-      assert.ok(order.indexOf('@openclient/sbc-platform') < order.indexOf('@openclient/sbc-media'));
-      assert.ok(order.indexOf('@openclient/sbc-media') < order.indexOf('@openclient/sbc-components'));
 
-      // Verify cross-domain imports in generated component package were rewritten to @openclient/sbc-*
+      // Verify cross-package imports were rewritten cleanly to @openclient/sbc-dom-utils and @openclient/sbc-core
       const authGateJs = await fs.readFile(
-        path.join(DIST_PACKAGES, 'sbc-components', 'dist', 'account', 'SbcAuthGate.js'),
+        path.join(DIST_PACKAGES, 'sbc-account', 'dist', 'SbcAuthGate.js'),
         'utf8',
       );
       assert.ok(authGateJs.includes("'@openclient/sbc-core/qrSvg'") || authGateJs.includes('"@openclient/sbc-core/qrSvg"'));
+      assert.ok(authGateJs.includes("'@openclient/sbc-dom-utils'") || authGateJs.includes('"@openclient/sbc-dom-utils"'));
 
       const report = await executePublishPlan(plan, {
         dryRun: false,
@@ -71,16 +74,16 @@ describe('Component Package Preparation & Injectable Registry Publishing', () =>
         },
       });
       assert.equal(report.ok, true);
-      assert.equal(report.results.filter((r) => r.status === 'published').length, 6);
+      assert.equal(report.results.filter((r) => r.status === 'published').length, 14);
 
-      // Second plan against the same custom registry skips all 6 idempotently!
+      // Second plan against the same custom registry skips all 14 idempotently!
       const secondPlan = await buildPublishPlan({
         packagesDir: DIST_PACKAGES,
         registryUrl,
         scope: '@openclient',
       });
       assert.equal(secondPlan.ok, true);
-      assert.equal(secondPlan.counts.skipExisting, 6);
+      assert.equal(secondPlan.counts.skipExisting, 14);
       assert.equal(secondPlan.counts.publish, 0);
     } finally {
       await new Promise((resolve) => server.close(resolve));

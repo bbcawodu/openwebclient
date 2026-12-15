@@ -25,7 +25,7 @@
 - **Components (`src/components/__tests__/`):** Custom Element registries, rendering, events, and virtualized recycler bounds.
 
 ### 2. Integration & Live Browser Smoke Suite (`tests/*.test.mjs`)
-- Enforces zero-React / zero-Vue invariants, 33 registered Web Components, 14 device targets, and `build-once-spa-platform` delegation.
+- Enforces zero-React / zero-Vue invariants, 47 registered Web Components, 14 publishable `@openclient/*` packages, 14 device targets, and `build-once-spa-platform` delegation.
 - Spins up the local CloudFront + S3 edge simulator, serves the built Workbench under a gated subpath preview (`/previews/pr-142/`), and verifies HTTP headers, deep-link fallback, `version.json`, and headless Chromium DOM rendering.
 
 ---

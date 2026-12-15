@@ -45,7 +45,9 @@ shared-browser-client-components/
 │   │   ├── shaka/                  #   Google Shaka Player DASH/HLS/DRM adapter
 │   │   ├── utils/                  #   Media helpers
 │   │   └── watchers/               #   Playback watchers
-│   └── components/                 # 33 framework-agnostic Custom Elements (sbc-*) + registry.ts
+│   ├── packaging/                  # 14 granular @openclient/* package specs & manifest builder
+│   └── components/                 # 47 modular Custom Elements (sbc-*) + registry.ts
+│       ├── atoms/                  #   badge, progress-bar, spinner, empty-state, qr-code, media-card, pagination, confirm-dialog
 │       ├── primitives/             #   button, modal, side-nav, keyboard, notifications, version, responsive-image, devtools-overlay
 │       ├── discovery/              #   sbc-hero, sbc-carousel, sbc-content-details, sbc-search-view
 │       ├── recycler/               #   sbc-recycler-rail (virtualized DOM window)

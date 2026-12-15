@@ -21,7 +21,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 describe('Workbench & Build-Once Component Integration Suite', () => {
-  it('framework-agnostic & build-once delegation invariants hold (zero React, zero Vue, 33 Web Components)', async () => {
+  it('framework-agnostic & build-once delegation invariants hold (zero React, zero Vue, 47 Web Components)', async () => {
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
   const allDeps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
   assert.equal('react' in allDeps, false);
@@ -34,15 +34,17 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
   const quality = await checkRepoQualityContract(REPO_ROOT);
   assert.equal(quality.ok, true, JSON.stringify(quality));
 
-  // All 33 framework-agnostic Web Components registered in COMPONENT_REGISTRY
-  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 33);
-  assert.ok('sbc-end-slate' in COMPONENT_REGISTRY);
-  assert.ok('sbc-live-countdown' in COMPONENT_REGISTRY);
-  assert.ok('sbc-compliance-gate' in COMPONENT_REGISTRY);
-  assert.ok('sbc-onboarding-splash' in COMPONENT_REGISTRY);
-  assert.ok('sbc-profile-customization' in COMPONENT_REGISTRY);
-  assert.ok('sbc-responsive-image' in COMPONENT_REGISTRY);
-  assert.ok('sbc-devtools-overlay' in COMPONENT_REGISTRY);
+  // All 47 framework-agnostic Web Components registered in COMPONENT_REGISTRY
+  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 47);
+  assert.ok('sbc-badge' in COMPONENT_REGISTRY);
+  assert.ok('sbc-media-card' in COMPONENT_REGISTRY);
+  assert.ok('sbc-qr-code' in COMPONENT_REGISTRY);
+  assert.ok('sbc-confirm-dialog' in COMPONENT_REGISTRY);
+  assert.ok('sbc-live-badge' in COMPONENT_REGISTRY);
+  assert.ok('sbc-skip-button' in COMPONENT_REGISTRY);
+  assert.ok('sbc-qos-hud' in COMPONENT_REGISTRY);
+  assert.ok('sbc-avatar-picker' in COMPONENT_REGISTRY);
+  assert.ok('sbc-backdrop-picker' in COMPONENT_REGISTRY);
   assert.deepEqual(registerAllComponents(null), []);
 });
 

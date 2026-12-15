@@ -1,4 +1,6 @@
 export { SbcAuthGate } from './SbcAuthGate.ts';
+export { SbcAvatarPicker } from './SbcAvatarPicker.ts';
+export { SbcBackdropPicker } from './SbcBackdropPicker.ts';
 export {
   SbcProfileCustomization,
   type ProfileCustomizationConfig,
