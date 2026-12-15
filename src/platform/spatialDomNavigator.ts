@@ -8,7 +8,7 @@ export interface SpatialRectLike {
 }
 
 export interface SpatialNodeLike {
-  querySelectorAll?(selector: string): Iterable<SpatialElementLike>;
+  querySelectorAll?(selector: string): Iterable<SpatialElementLike> | ArrayLike<SpatialElementLike>;
 }
 
 export interface SpatialElementLike extends SpatialNodeLike {
@@ -35,7 +35,7 @@ export function collectFocusableElements(root: SpatialNodeLike | null | undefine
 
   function walk(node: SpatialNodeLike | null | undefined): void {
     if (!node || typeof node.querySelectorAll !== 'function') return;
-    const nodes = node.querySelectorAll('*');
+    const nodes = Array.from(node.querySelectorAll('*'));
     for (const el of nodes) {
       if (typeof el.matches === 'function' && el.matches(FOCUSABLE_SELECTOR)) {
         results.push(el);

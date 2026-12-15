@@ -3,6 +3,12 @@ export {
   registerAllComponents,
   type CustomElementsRegistryLike,
 } from './registry.ts';
+export {
+  setComponentTranslator,
+  tComponent,
+  type ComponentTranslator,
+} from './domUtils.ts';
+export { SBC_DESIGN_TOKENS, renderDesignTokenCssBlock } from './tokens.ts';
 export * from './atoms/index.ts';
 export * from './account/index.ts';
 export * from './discovery/index.ts';

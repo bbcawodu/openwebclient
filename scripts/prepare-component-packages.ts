@@ -36,6 +36,10 @@ function rewriteImports(source: string, ownDomain: string | null): string {
     `$1@openclient/sbc-dom-utils$2`,
   );
   out = out.replace(
+    /(from\s+['"])(?:\.\.\/)+tokens(?:\.js)?(['"])/g,
+    `$1@openclient/sbc-dom-utils/tokens$2`,
+  );
+  out = out.replace(
     /(from\s+['"])((?:\.\.\/)+)(core|platform|backend|media)\/([^'"]+?)(?:\.js)?(['"])/g,
     (full, prefix: string, _dots: string, domain: string, subpath: string, quote: string) => {
       if (domain === ownDomain) return full;
@@ -74,6 +78,8 @@ async function emitPackageFiles(spec: ComponentPackageSpec, pkgDistDir: string):
     for (const ext of ['js', 'd.ts']) {
       const src = await fs.readFile(path.join(DIST_LIB, 'components', `domUtils.${ext}`), 'utf8');
       await fs.writeFile(path.join(pkgDistDir, `index.${ext}`), src, 'utf8');
+      const tok = await fs.readFile(path.join(DIST_LIB, 'components', `tokens.${ext}`), 'utf8');
+      await fs.writeFile(path.join(pkgDistDir, `tokens.${ext}`), tok, 'utf8');
     }
     return;
   }

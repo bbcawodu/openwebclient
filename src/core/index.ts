@@ -80,6 +80,13 @@ export {
   type NetworkMonitor,
 } from './networkMonitor.ts';
 export {
+  createLogger,
+  type LogEntry,
+  type LogLevel,
+  type LogSink,
+  type StructuredLogger,
+} from './logger.ts';
+export {
   compareSemver,
   evaluateComplianceGate,
   type ComplianceGateDecision,

@@ -80,7 +80,7 @@ export function createJellyfinUserDataAndPlayback({
   const playback = {
     async resolvePlaybackInfo(
       itemId: string,
-      { audioStreamIndex, subtitleStreamIndex }: { audioStreamIndex?: number; subtitleStreamIndex?: number } = {},
+      { audioStreamIndex, subtitleStreamIndex }: { audioStreamIndex?: number; subtitleStreamIndex?: number; lowMemoryMode?: boolean } = {},
     ): Promise<PlaybackInfoResult> {
       const data = await request<JellyfinPlaybackInfoResponse>(
         'POST',

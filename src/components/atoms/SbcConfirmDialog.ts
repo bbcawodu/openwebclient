@@ -1,4 +1,5 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
+import { SBC_DESIGN_TOKENS } from '../tokens.ts';
 
 export class SbcConfirmDialog extends BaseElement {
   static get observedAttributes(): string[] {
@@ -16,22 +17,22 @@ export class SbcConfirmDialog extends BaseElement {
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
-    const prompt = this.getAttribute('prompt') || 'Are you sure you want to continue?';
-    const confirmLabel = this.getAttribute('confirm-label') || 'Confirm';
-    const cancelLabel = this.getAttribute('cancel-label') || 'Cancel';
-    const confirmBg = this.getAttribute('tone') === 'danger' ? '#dc2626' : '#2563eb';
+    const prompt = this.getAttribute('prompt') || tComponent('confirm.prompt', 'Are you sure you want to continue?');
+    const confirmLabel = this.getAttribute('confirm-label') || tComponent('confirm.ok', 'Confirm');
+    const cancelLabel = this.getAttribute('cancel-label') || tComponent('confirm.cancel', 'Cancel');
+    const confirmBg = this.getAttribute('tone') === 'danger' ? SBC_DESIGN_TOKENS.danger : SBC_DESIGN_TOKENS.primary;
 
     root.innerHTML = `
       <style>
         .dialog {
-          background: #0f172a; border: 1px solid #334155; border-radius: 10px;
-          padding: 1rem; color: #f8fafc; font-family: system-ui, sans-serif; display: grid; gap: 0.7rem;
+          background: ${SBC_DESIGN_TOKENS.surface}; border: 1px solid ${SBC_DESIGN_TOKENS.border}; border-radius: ${SBC_DESIGN_TOKENS.radiusMd};
+          padding: 1rem; color: ${SBC_DESIGN_TOKENS.text}; font-family: ${SBC_DESIGN_TOKENS.fontSans}; display: grid; gap: 0.7rem;
         }
-        p { margin: 0; font-size: 0.9rem; color: #e2e8f0; }
+        p { margin: 0; font-size: 0.9rem; color: ${SBC_DESIGN_TOKENS.textSecondary}; }
         .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-        button { padding: 0.45rem 0.85rem; border-radius: 6px; border: none; font-weight: 600; cursor: pointer; }
+        button { padding: 0.45rem 0.85rem; border-radius: ${SBC_DESIGN_TOKENS.radiusSm}; border: none; font-weight: 600; cursor: pointer; }
         .confirm { background: ${confirmBg}; color: #fff; }
-        .cancel { background: #334155; color: #f8fafc; }
+        .cancel { background: ${SBC_DESIGN_TOKENS.border}; color: ${SBC_DESIGN_TOKENS.text}; }
       </style>
       <div class="dialog" role="alertdialog" aria-label="${escapeHtml(prompt)}">
         <p>${escapeHtml(prompt)}</p>

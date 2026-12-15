@@ -43,6 +43,7 @@ export interface MediaItem {
   artist: string | null;
   album: string | null;
   number?: string;
+  [key: string]: unknown;
 }
 
 export interface BackendCapabilities {

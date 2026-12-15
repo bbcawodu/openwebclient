@@ -3,7 +3,7 @@ import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '.
 export interface CastPickerState {
   supported: boolean;
   selectedSessionId?: string | null;
-  sessions?: ReadonlyArray<{ id: string; deviceName?: string; nowPlaying?: string | null }>;
+  sessions?: ReadonlyArray<{ id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown }>;
 }
 
 export class SbcCastPicker extends BaseElement {

@@ -41,7 +41,9 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.workbench.json --noEmit",
+    "lint": "node ../build-once-spa-platform/tools/lint-rfc001.ts --no-frameworks .",
     "build:lib": "tsc",
+    "build:legacy": "tsc -p tsconfig.legacy.json",
     "packages:prepare": "npm run build:lib && node scripts/prepare-component-packages.ts",
     "publish:plan": "npm run packages:prepare && npx build-once-spa-publish plan --packages-dir dist-packages --scope @openclient --skip-registry-check",
     "publish:dry-run": "npm run packages:prepare && npx build-once-spa-publish publish --packages-dir dist-packages --scope @openclient --skip-registry-check --dry-run",
@@ -50,6 +52,7 @@
     "quality:check": "npx build-once-spa check-quality --root .",
     "deploy:plan": "npx build-once-spa plan --mode preview --dist dist --bucket example-workbench-bucket --pr 1 --site-url https://workbench.example.com",
     "dev:edge": "node ../build-once-spa-platform/tools/local-edge-server/server.mjs --dist dist",
+    "test:coverage": "npm run build:lib && node --test --experimental-test-coverage src/core/__tests__/*.test.mjs src/platform/__tests__/*.test.mjs src/backend/__tests__/*.test.mjs src/media/__tests__/*.test.mjs src/components/__tests__/*.test.mjs",
     "test": "npm run build:lib && node --test src/core/__tests__/*.test.mjs src/core/errorManager/__tests__/*.test.mjs src/platform/__tests__/*.test.mjs src/backend/__tests__/*.test.mjs src/media/__tests__/*.test.mjs src/components/__tests__/*.test.mjs tests/*.test.mjs"
   },
   "dependencies": {

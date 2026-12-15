@@ -1,5 +1,11 @@
 export type * from './types.ts';
 export * from './contract.ts';
+export {
+  normalizeCatalogItem,
+  quarantineCorruptCatalogItems,
+  type QuarantineCatalogResult,
+} from './dataSanitizer.ts';
+export { mockMediaItem } from './__fixtures__/mediaItem.fixtures.ts';
 export { createJsonHttpClient, type CreateJsonHttpClientOptions, type FetchLike, type HttpApiError, type HttpResponseLike } from './httpClient.ts';
 export {
   RETRYABLE_HTTP_STATUSES,

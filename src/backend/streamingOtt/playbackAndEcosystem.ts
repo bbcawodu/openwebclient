@@ -30,7 +30,7 @@ export function createStreamingOttPlaybackAndEcosystem({
         {
           preferredAudio = 'en-US',
           preferredSubtitle = 'off',
-        }: { preferredAudio?: string; preferredSubtitle?: string } = {},
+        }: { preferredAudio?: string; preferredSubtitle?: string; lowMemoryMode?: boolean } = {},
       ): Promise<PlaybackInfoResult> {
         const data = await request<OttPlayResponse>(
           'GET',

@@ -1,8 +1,30 @@
 /**
  * Shared plain-TypeScript Web Component primitives.
  * Centralizes SSR/Node-safe HTMLElement fallback, XSS HTML escaping,
- * Shadow DOM access, and bubbling/composed CustomEvent dispatch.
+ * Shadow DOM access, bubbling/composed CustomEvent dispatch, and
+ * dependency-injected component localization (`setComponentTranslator` / `tComponent`).
  */
+
+export type ComponentTranslator = (
+  key: string,
+  params?: Record<string, string | number>,
+) => string;
+
+let activeTranslator: ComponentTranslator | null = null;
+
+export function setComponentTranslator(translator: ComponentTranslator | null): void {
+  activeTranslator = translator;
+}
+
+export function tComponent(
+  key: string,
+  fallback: string,
+  params?: Record<string, string | number>,
+): string {
+  if (!activeTranslator) return fallback;
+  const translated = activeTranslator(key, params);
+  return translated && translated !== key ? translated : fallback;
+}
 
 export const BaseElement = (
   typeof HTMLElement !== 'undefined' ? HTMLElement : class {}

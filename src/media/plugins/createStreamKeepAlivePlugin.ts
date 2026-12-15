@@ -123,8 +123,9 @@ export function createStreamKeepAlivePlugin(
             stopTimer();
             if (intervalMs > 0) {
               timerId = setInterval(() => { void tick(); }, intervalMs);
-              const maybe = timerId as unknown as { unref?: () => void };
-              if (typeof maybe.unref === 'function') maybe.unref();
+              if (typeof timerId === 'object' && 'unref' in timerId && typeof timerId.unref === 'function') {
+                timerId.unref();
+              }
             }
           }),
           activeBus.on<{ positionSec?: number }>('playback:timeupdate', (ev) => {

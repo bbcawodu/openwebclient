@@ -2,7 +2,7 @@
  * Composable test fixture factory helper (RFC-001 §10.2).
  * Merges deterministic domain defaults with selective per-test overrides.
  */
-export function mockFactory<T extends Record<string, unknown>>(
+export function mockFactory<T extends object>(
   defaults: T,
 ): (overrides?: Partial<T>) => T {
   if (!defaults || typeof defaults !== 'object') {

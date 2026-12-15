@@ -20,7 +20,7 @@ export function buildComponentPackageManifest(
   const exportsField: Record<string, unknown> = {
     '.': { types: './dist/index.d.ts', import: './dist/index.js' },
   };
-  if (spec.source.type === 'domain' || spec.source.type === 'component-family') {
+  if (spec.source.type === 'domain' || spec.source.type === 'component-family' || spec.source.type === 'dom-utils') {
     exportsField['./*'] = { types: './dist/*.d.ts', import: './dist/*.js' };
   } else if (spec.source.type === 'umbrella') {
     for (const sub of ['core', 'platform', 'backend', 'media', 'components']) {

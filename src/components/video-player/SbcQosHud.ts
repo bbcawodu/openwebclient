@@ -1,4 +1,5 @@
-import { BaseElement, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
+import { BaseElement, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
+import { SBC_DESIGN_TOKENS } from '../tokens.ts';
 
 export interface QosHudMetrics {
   playMethod?: string;
@@ -28,12 +29,12 @@ export class SbcQosHud extends BaseElement {
       <style>
         .hud {
           display: flex; flex-wrap: wrap; gap: 0.65rem; background: rgba(2,6,23,0.85);
-          border: 1px solid #334155; border-radius: 6px; padding: 0.35rem 0.65rem;
-          color: #94a3b8; font: 500 0.74rem/1.3 ui-monospace, monospace;
+          border: 1px solid ${SBC_DESIGN_TOKENS.border}; border-radius: ${SBC_DESIGN_TOKENS.radiusSm}; padding: 0.35rem 0.65rem;
+          color: ${SBC_DESIGN_TOKENS.textMuted}; font: 500 0.74rem/1.3 ${SBC_DESIGN_TOKENS.fontMono};
         }
-        strong { color: #e2e8f0; }
+        strong { color: ${SBC_DESIGN_TOKENS.text}; }
       </style>
-      <div class="hud" role="status" aria-label="Playback QoS Metrics">
+      <div class="hud" role="status" aria-label="${escapeHtml(tComponent('player.qos', 'Playback QoS Metrics'))}">
         <span>Method: <strong>${escapeHtml(m.playMethod || 'DirectPlay')}</strong></span>
         <span>Bitrate: <strong>${Math.round(m.bitrateKbps ?? 0)} kbps</strong></span>
         <span>Buffer: <strong>${(m.bufferSec ?? 0).toFixed(1)}s</strong></span>

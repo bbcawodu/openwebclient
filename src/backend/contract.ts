@@ -48,19 +48,20 @@ export function createCapabilityMap(
   return Object.freeze({ ...DEFAULT_BACKEND_CAPABILITIES, ...overrides });
 }
 
-export function assertMediaBackendContract<T extends Record<string, unknown>>(adapter: T): T {
+export function assertMediaBackendContract<T extends object>(adapter: T): T {
+  const rec = adapter as Record<string, unknown>;
   if (!adapter || typeof adapter !== 'object') {
     throw new Error('Injected media backend adapter must be an object.');
   }
-  if (!adapter['id'] || typeof adapter['id'] !== 'string') {
+  if (!rec['id'] || typeof rec['id'] !== 'string') {
     throw new Error('Injected media backend adapter must define a string "id".');
   }
-  if (!adapter['capabilities'] || typeof adapter['capabilities'] !== 'object') {
-    throw new Error(`Backend "${adapter['id']}" must expose a "capabilities" map.`);
+  if (!rec['capabilities'] || typeof rec['capabilities'] !== 'object') {
+    throw new Error(`Backend "${rec['id']}" must expose a "capabilities" map.`);
   }
   for (const domain of REQUIRED_BACKEND_DOMAINS) {
-    if (!adapter[domain] || typeof adapter[domain] !== 'object') {
-      throw new Error(`Backend "${adapter['id']}" is missing required domain "${domain}".`);
+    if (!rec[domain] || typeof rec[domain] !== 'object') {
+      throw new Error(`Backend "${rec['id']}" is missing required domain "${domain}".`);
     }
   }
   return adapter;

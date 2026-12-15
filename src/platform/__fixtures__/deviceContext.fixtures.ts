@@ -16,7 +16,7 @@ export const mockDeviceContext = (args: MockDeviceContextOverrides = {}): Device
     ...initialDeviceInfoState.deviceContext.playbackProfile,
     ...(args.playbackProfile ?? args.videoCapabilityProfile ?? {}),
   };
-  const base = mockFactory<Record<string, unknown>>({
+  return mockFactory<DeviceContext>({
     ...initialDeviceInfoState.deviceContext,
     id: 'device-fixture-001',
   })({
@@ -24,5 +24,4 @@ export const mockDeviceContext = (args: MockDeviceContextOverrides = {}): Device
     videoCapabilityProfile,
     playbackProfile,
   });
-  return base as unknown as DeviceContext;
 };

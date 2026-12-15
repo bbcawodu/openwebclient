@@ -26,7 +26,7 @@ export function createJellyfinBackendAdapter({
   deviceName = 'Browser Client',
   deviceId = 'openclient-device-1',
   version = '0.1.0',
-  fetchImpl = typeof fetch !== 'undefined' ? (fetch as unknown as FetchLike) : null,
+  fetchImpl = typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null,
   deviceContext = null,
 }: CreateJellyfinBackendOptions = {}) {
   const origin = String(serverUrl).replace(/\/+$/, '');

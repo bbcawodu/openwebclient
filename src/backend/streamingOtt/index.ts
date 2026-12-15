@@ -21,7 +21,7 @@ export interface CreateStreamingOttBackendOptions {
 export function createStreamingOttBackendAdapter({
   baseUrl = 'https://api.ott.example.com',
   clientId = 'openclient-web',
-  fetchImpl = typeof fetch !== 'undefined' ? (fetch as unknown as FetchLike) : null,
+  fetchImpl = typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null,
   deviceContext = null,
 }: CreateStreamingOttBackendOptions = {}) {
   const origin = String(baseUrl).replace(/\/+$/, '');

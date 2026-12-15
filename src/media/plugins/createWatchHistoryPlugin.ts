@@ -121,8 +121,8 @@ export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): Watc
         timerId = setInterval(() => {
           if (latestPayload) void submitProgress(latestPayload);
         }, intervalMs);
-        if (typeof (timerId as unknown as { unref?: () => void })?.unref === 'function') {
-          (timerId as unknown as { unref: () => void }).unref();
+        if (typeof timerId === 'object' && 'unref' in timerId && typeof timerId.unref === 'function') {
+          timerId.unref();
         }
       }
 

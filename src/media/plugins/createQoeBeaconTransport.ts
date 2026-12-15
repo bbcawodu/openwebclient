@@ -41,7 +41,7 @@ const DEFAULT_QOE_EVENTS = [
  */
 export function createQoeBeaconTransport({
   endpointUrl,
-  fetchImpl = typeof fetch !== 'undefined' ? (fetch as unknown as CreateQoeBeaconTransportOptions['fetchImpl']) : null,
+  fetchImpl = typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null,
   sendBeaconImpl = typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function'
     ? navigator.sendBeacon.bind(navigator)
     : null,
@@ -129,8 +129,9 @@ export function createQoeBeaconTransport({
       }
       if (flushIntervalMs > 0) {
         timerId = setInterval(() => { void flush(); }, flushIntervalMs);
-        const maybe = timerId as unknown as { unref?: () => void };
-        if (typeof maybe.unref === 'function') maybe.unref();
+        if (typeof timerId === 'object' && 'unref' in timerId && typeof timerId.unref === 'function') {
+          timerId.unref();
+        }
       }
       windowRef?.addEventListener?.('beforeunload', handleUnload);
       windowRef?.addEventListener?.('pagehide', handleUnload);

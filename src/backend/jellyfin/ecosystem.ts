@@ -49,34 +49,42 @@ export function createJellyfinEcosystem({
     },
 
     syncPlay: {
-      async listGroups() {
-        return request('GET', '/SyncPlay/List');
+      async listGroups(): Promise<Array<{ id: string; name?: string; [key: string]: unknown }>> {
+        const data = await request<unknown>('GET', '/SyncPlay/List');
+        return Array.isArray(data) ? (data as Array<{ id: string; name?: string; [key: string]: unknown }>) : [];
       },
-      async createGroup({ name }: { name: string }) {
-        return request('POST', '/SyncPlay/New', { body: { GroupName: name } });
+      async createGroup({ name }: { name: string }): Promise<{ id: string; name?: string; [key: string]: unknown }> {
+        const res = await request<Record<string, unknown>>('POST', '/SyncPlay/New', { body: { GroupName: name } });
+        return { id: String(res['GroupId'] ?? res['id'] ?? ''), name: String(res['GroupName'] ?? name), ...res };
       },
-      async joinGroup({ groupId }: { groupId: string }) {
-        return request('POST', '/SyncPlay/Join', { body: { GroupId: groupId } });
+      async joinGroup({ groupId }: { groupId: string }): Promise<{ id: string; name?: string; [key: string]: unknown }> {
+        const res = await request<Record<string, unknown>>('POST', '/SyncPlay/Join', { body: { GroupId: groupId } });
+        return { id: String(res?.['GroupId'] ?? res?.['id'] ?? groupId), ...(res || {}) };
       },
       async leaveGroup() {
         return request('POST', '/SyncPlay/Leave');
       },
-      async sendCommand({ command, positionSec }: { command: string; positionSec?: number }) {
-        if (command === 'play') return request('POST', '/SyncPlay/Unpause');
-        if (command === 'pause') return request('POST', '/SyncPlay/Pause');
-        if (command === 'seek') {
-          return request('POST', '/SyncPlay/Seek', {
+      async sendCommand({ groupId, command, positionSec }: { groupId?: string; command: string; positionSec?: number }): Promise<{ id: string; name?: string; [key: string]: unknown }> {
+        let res: Record<string, unknown> | null = null;
+        if (command === 'play') res = await request<Record<string, unknown>>('POST', '/SyncPlay/Unpause');
+        else if (command === 'pause') res = await request<Record<string, unknown>>('POST', '/SyncPlay/Pause');
+        else if (command === 'seek') {
+          res = await request<Record<string, unknown>>('POST', '/SyncPlay/Seek', {
             body: { PositionTicks: Math.round((positionSec || 0) * 10_000_000) },
           });
+        } else {
+          throw new Error(`Unsupported SyncPlay command: ${command}`);
         }
-        throw new Error(`Unsupported SyncPlay command: ${command}`);
+        return { id: String(res?.['GroupId'] ?? res?.['id'] ?? groupId ?? ''), state: command, ...(res || {}) };
       },
     },
 
     sessions: {
-      async listRemoteSessions() {
+      async listRemoteSessions(): Promise<Array<{ id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown }>> {
         const data = await request<unknown>('GET', '/Sessions');
-        return Array.isArray(data) ? data : [];
+        return Array.isArray(data)
+          ? (data as Array<{ id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown }>)
+          : [];
       },
       async sendRemoteCommand({
         sessionId,
