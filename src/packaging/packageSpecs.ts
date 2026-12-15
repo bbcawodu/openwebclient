@@ -72,7 +72,7 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
       type: 'domain-slice',
       domain: 'media',
       files: ['adBreakManager', 'audioQueue', 'bifParser', 'bifTypes', 'castController', 'downloadManager', 'subtitleParser', 'syncPlayController', 'types'],
-      subdirs: ['playback', 'plugins', 'selectors', 'utils', 'watchers', 'jellyfin'],
+      subdirs: ['playback', 'plugins', 'selectors', 'utils', 'watchers', 'jellyfin', 'network'],
     },
     internalDeps: ['@openclient/core', '@openclient/platform'], externalDeps: NO_DEPS,
   },

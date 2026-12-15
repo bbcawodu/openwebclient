@@ -8,3 +8,4 @@ dist-workbench/
 coverage/
 .DS_Store
 *.log
+.npmrc
