@@ -24,12 +24,12 @@ const NO_DEPS: Readonly<Record<string, string>> = {};
 const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   {
     id: 'core', name: '@openclient/sbc-core', dirName: 'sbc-core',
-    description: 'EventBus, reactive signals/store, i18n, router, compliance gates, storage, PWA, SEO & theme/custom-CSS manager.',
+    description: 'EventBus, reactive signals/store, i18n, router, compliance, TCF/OneTrust consent, vendor sinks, PWA SW generator, SSR, WCAG audit & themes.',
     source: { type: 'domain', subdir: 'core' }, internalDeps: [], externalDeps: BOSP_RUNTIME_DEP,
   },
   {
     id: 'platform', name: '@openclient/sbc-platform', dirName: 'sbc-platform',
-    description: '14-target DeviceContext contracts, LRUD/Gamepad input, spatial nav, OEM hooks/TTS, IAP billing & automation.',
+    description: '14-target DeviceContext, LRUD/Gamepad input, spatial nav, OEM hooks/TTS, Tizen/webOS/Console IAP billing drivers & automation.',
     source: { type: 'domain', subdir: 'platform' }, internalDeps: ['@openclient/sbc-core'], externalDeps: BOSP_RUNTIME_DEP,
   },
   {
@@ -39,7 +39,7 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   },
   {
     id: 'media', name: '@openclient/sbc-media', dirName: 'sbc-media',
-    description: 'Shaka MSE/EME engine, DRM, VAST/SSAI/PAL ads, BIF/Trickplay sprites, DeviceProfile prober, libass bridge, QoE & keep-alive.',
+    description: 'Shaka MSE/EME, FairPlay/HDCP/offline DRM, Tizen AVPlay, VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL, BIF/Trickplay, DeviceProfile, libass & QoE.',
     source: { type: 'domain', subdir: 'media' }, internalDeps: ['@openclient/sbc-core', '@openclient/sbc-platform'], externalDeps: SHAKA_DEP,
   },
   {
@@ -59,7 +59,7 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   },
   {
     id: 'discovery', name: '@openclient/sbc-discovery', dirName: 'sbc-discovery',
-    description: 'Catalog discovery Web Components: hero, carousel, content-details, search-view & virtualized recycler-rail.',
+    description: 'Catalog discovery Web Components: hero, carousel, filter-bar, release-calendar, custom-lists, trailer-preview, content-details, search & recycler-rail.',
     source: { type: 'component-family', subdirs: ['discovery', 'recycler'] }, internalDeps: ['@openclient/sbc-dom-utils'], externalDeps: NO_DEPS,
   },
   {
@@ -69,7 +69,7 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   },
   {
     id: 'flows', name: '@openclient/sbc-flows', dirName: 'sbc-flows',
-    description: 'Lifecycle & billing flow Web Components: compliance-gate, onboarding-splash, paywall-plans, profile-manager, settings-router, error-screen & end-slate.',
+    description: 'Lifecycle & billing flow Web Components: compliance-gate, account-migration/SSO, onboarding, paywall, profile-manager, settings-router, error & end-slate.',
     source: { type: 'component-family', subdirs: ['flows'] }, internalDeps: ['@openclient/sbc-core', '@openclient/sbc-platform', '@openclient/sbc-dom-utils', '@openclient/sbc-atoms'], externalDeps: NO_DEPS,
   },
   {
@@ -84,7 +84,7 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   },
   {
     id: 'components', name: '@openclient/sbc-components', dirName: 'sbc-components',
-    description: 'Aggregated registry and barrel re-exporting all 54 @openclient Web Components across all 7 component-family packages.',
+    description: 'Aggregated registry and barrel re-exporting all 60 @openclient Web Components across all 7 component-family packages.',
     source: { type: 'components-barrel' },
     internalDeps: ['@openclient/sbc-atoms', '@openclient/sbc-primitives', '@openclient/sbc-discovery', '@openclient/sbc-account', '@openclient/sbc-flows', '@openclient/sbc-player', '@openclient/sbc-ecosystem'],
     externalDeps: NO_DEPS,

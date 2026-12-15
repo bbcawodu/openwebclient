@@ -1,6 +1,10 @@
 export { SbcHero, type HeroItemLike } from './SbcHero.ts';
 export { SbcCarousel, type CarouselCardItem } from './SbcCarousel.ts';
+export { SbcCatalogFilterBar, type CatalogFilterState } from './SbcCatalogFilterBar.ts';
 export { SbcContentDetails, type ContentDetailsItem } from './SbcContentDetails.ts';
+export { SbcCustomLists, type CustomMediaList } from './SbcCustomLists.ts';
+export { SbcReleaseCalendar, type ReleaseCalendarEntry } from './SbcReleaseCalendar.ts';
+export { SbcTrailerPreview, type TrailerPreviewInput } from './SbcTrailerPreview.ts';
 export {
   SbcSearchView,
   applyVirtualKeyToQuery,

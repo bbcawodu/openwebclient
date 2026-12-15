@@ -23,3 +23,19 @@ export {
   type DisplayPreferences,
   type ThemeManager,
 } from './themeManager.ts';
+export {
+  generateServiceWorkerSource,
+  type ServiceWorkerConfig,
+} from './serviceWorkerGenerator.ts';
+export {
+  renderSsrDocument,
+  serializeInitialStateSafe,
+  type SsrDocumentInput,
+} from './ssrRenderer.ts';
+export {
+  computeContrastRatio,
+  runA11yAudit,
+  type A11yAuditReport,
+  type A11yNodeLike,
+  type A11yViolation,
+} from './a11yAudit.ts';

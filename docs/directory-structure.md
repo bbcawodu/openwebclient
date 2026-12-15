@@ -18,7 +18,7 @@ shared-browser-client-components/
 │   │   ├── errorManager/           #   error classification & recovery mapping
 │   │   ├── router/                 #   ClientRouter, deepLinkCoordinator, pageStateSaver
 │   │   ├── store/                  #   ReactiveStore, defaultState, slice updates, selectors
-│   │   └── web/                    #   PersistedStorage, PwaManager, SeoMetadataManager, ThemeManager
+│   │   └── web/                    #   PersistedStorage, PwaManager, SW generator, SSR renderer, WCAG audit, SEO, ThemeManager
 │   ├── platform/                   # DeviceContext (14 targets), input, spatial nav, OEM hooks & billing
 │   │   ├── automation/             #   Opt-in Suitest / Appium / Playwright automation bridge
 │   │   ├── billing/                #   DI OEM IAP checkout (Tizen/webOS/PS/Xbox/QR) & trial eligibility
@@ -36,9 +36,9 @@ shared-browser-client-components/
 │   │   ├── jellyfin/               #   Jellyfin Server REST API + persistent WebSocket /socket client
 │   │   └── inMemory/               #   Zero-network deterministic DI adapter ('ott' | 'jellyfin')
 │   ├── media/                      # Adaptive playback, DRM, ads, QoE & ecosystem controllers
-│   │   ├── ads/                    #   VAST XML parser, SSAI timeline/seek-lock, Google PAL nonce
-│   │   ├── driver/                 #   HTML5 <video> driver + Smart TV MSE micro-gap recovery
-│   │   ├── drm/                    #   W3C EME controller + HDCP output-restricted handling
+│   │   ├── ads/                    #   VAST/VMAP parsers, IMA/OMID/TrueX/PAL bridges, SSAI timeline/seek-lock
+│   │   ├── driver/                 #   HTML5 <video> driver + MSE micro-gap recovery + legacy Tizen AVPlay driver
+│   │   ├── drm/                    #   W3C EME controller + FairPlay SPC/CKC + HDCP 2.2->1.4 + offline persistent licenses
 │   │   ├── jellyfin/               #   Tiled Trickplay sprites, DeviceProfile prober, libass bridge & MediaSegments
 │   │   ├── playback/               #   Reactive PlaybackEngine state machine
 │   │   ├── plugins/                #   QoE beacon transport, keep-alive lease loop, telemetry plugins
@@ -47,15 +47,15 @@ shared-browser-client-components/
 │   │   ├── utils/                  #   Media helpers
 │   │   └── watchers/               #   Playback watchers
 │   ├── packaging/                  # 14 granular @openclient/* package specs & manifest builder
-│   └── components/                 # 54 modular Custom Elements (sbc-*) + registry.ts
+│   └── components/                 # 60 modular Custom Elements (sbc-*) + registry.ts
 │       ├── atoms/                  #   badge, progress-bar, spinner, empty-state, qr-code, media-card, pagination, confirm-dialog
 │       ├── primitives/             #   button, modal, side-nav, keyboard, notifications, version, responsive-image, devtools-overlay
-│       ├── discovery/              #   sbc-hero, sbc-carousel, sbc-content-details, sbc-search-view
+│       ├── discovery/              #   hero, carousel, filter-bar, release-calendar, custom-lists, trailer-preview, details, search
 │       ├── recycler/               #   sbc-recycler-rail (virtualized DOM window)
 │       ├── account/                #   auth-gate, avatar/backdrop pickers, profiles, server-switcher, metadata-editor, settings
-│       ├── flows/                  #   compliance-gate, onboarding-splash, paywall, profile-manager, error, end-slate
+│       ├── flows/                  #   compliance-gate, account-migration/SSO, onboarding, paywall, profile-manager, error, end-slate
 │       ├── video-player/           #   sbc-video-player + BIF thumb preview, rating overlay, live DVR
-│       └── ecosystem/              #   live-tv, live-countdown, syncplay, audio, music-hub, book-reader, photo-viewer,
+│       └── ecosystem/              #   live-tv, live-countdown, syncplay, audio, music-hub, book-reader, photo-viewer, community,
 │                                   #   downloads, cast, subtitle-previewer, admin-dashboard, server-admin-console, setup-wizard
 ├── tests/                          # Cross-domain integration & live Workbench Chromium smoke tests
 ├── workbench/                      # Standalone TypeScript demo/QA Workbench SPA

@@ -59,15 +59,21 @@ export {
 } from './input/index.ts';
 export * from './spatialDomNavigator.ts';
 export {
+  createConsoleStoreDriver,
   createIapBillingAdapter,
+  createTizenBillingDriver,
+  createWebOsBillingDriver,
   resolveBillingProvider,
   type BillingProduct,
   type BillingProviderKind,
+  type ConsoleStoreSdkLike,
   type CreateIapBillingAdapterOptions,
   type IapBillingAdapter,
   type OemStoreBridge,
   type PurchaseReceipt,
+  type TizenBillingApiLike,
   type TrialEligibilityResult,
+  type WebOsLunaServiceLike,
 } from './billing/index.ts';
 export {
   createLgSystemUiBridge,

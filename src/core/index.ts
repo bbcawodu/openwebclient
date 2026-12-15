@@ -94,11 +94,35 @@ export {
   type ComplianceGateState,
 } from './complianceGate.ts';
 export {
+  createConsentManager,
+  type ConsentCategory,
+  type ConsentManager,
+  type ConsentSnapshot,
+  type OneTrustLike,
+  type TcfApiLike,
+} from './consentManager.ts';
+export {
+  createObservabilitySinks,
+  type DatadogRumLike,
+  type MuxDataLike,
+  type ObservabilitySinks,
+  type SegmentLike,
+  type SentryLike,
+} from './observabilitySinks.ts';
+export {
   BUILT_IN_THEMES,
+  computeContrastRatio,
   createPersistedStorage,
   createPwaManager,
   createSeoMetadataManager,
   createThemeManager,
+  generateServiceWorkerSource,
+  renderSsrDocument,
+  runA11yAudit,
+  serializeInitialStateSafe,
+  type A11yAuditReport,
+  type A11yNodeLike,
+  type A11yViolation,
   type BuiltInThemeId,
   type DisplayPreferences,
   type HeadDocumentLike,
@@ -107,8 +131,10 @@ export {
   type PwaManager,
   type SeoMetadataInput,
   type SeoMetadataManager,
+  type ServiceWorkerConfig,
   type ServiceWorkerContainerLike,
   type ServiceWorkerRegistrationLike,
+  type SsrDocumentInput,
   type StorageBackendLike,
   type ThemeManager,
 } from './web/index.ts';

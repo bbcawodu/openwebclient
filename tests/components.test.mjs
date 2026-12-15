@@ -21,7 +21,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 describe('Workbench & Build-Once Component Integration Suite', () => {
-  it('framework-agnostic & build-once delegation invariants hold (zero React, zero Vue, 54 Web Components)', async () => {
+  it('framework-agnostic & build-once delegation invariants hold (zero React, zero Vue, 60 Web Components)', async () => {
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
   const allDeps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
   assert.equal('react' in allDeps, false);
@@ -34,8 +34,8 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
   const quality = await checkRepoQualityContract(REPO_ROOT);
   assert.equal(quality.ok, true, JSON.stringify(quality));
 
-  // All 54 framework-agnostic Web Components registered in COMPONENT_REGISTRY
-  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 54);
+  // All 60 framework-agnostic Web Components registered in COMPONENT_REGISTRY
+  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 60);
   assert.ok('sbc-book-reader' in COMPONENT_REGISTRY);
   assert.ok('sbc-photo-viewer' in COMPONENT_REGISTRY);
   assert.ok('sbc-music-hub' in COMPONENT_REGISTRY);
@@ -43,6 +43,12 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
   assert.ok('sbc-setup-wizard' in COMPONENT_REGISTRY);
   assert.ok('sbc-server-switcher' in COMPONENT_REGISTRY);
   assert.ok('sbc-metadata-editor' in COMPONENT_REGISTRY);
+  assert.ok('sbc-account-migration' in COMPONENT_REGISTRY);
+  assert.ok('sbc-release-calendar' in COMPONENT_REGISTRY);
+  assert.ok('sbc-catalog-filter-bar' in COMPONENT_REGISTRY);
+  assert.ok('sbc-custom-lists' in COMPONENT_REGISTRY);
+  assert.ok('sbc-community-panel' in COMPONENT_REGISTRY);
+  assert.ok('sbc-trailer-preview' in COMPONENT_REGISTRY);
   assert.deepEqual(registerAllComponents(null), []);
 });
 

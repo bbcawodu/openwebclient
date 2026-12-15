@@ -14,10 +14,27 @@ export {
   getActiveCues,
   parseSubtitles,
 } from './subtitleParser.ts';
-export { DRM_KEY_SYSTEMS, createDrmController } from './drm/index.ts';
 export {
+  DRM_KEY_SYSTEMS,
+  createDrmController,
+  createFairPlayController,
+  createOfflineLicenseManager,
+  extractFairPlayContentId,
+  resolveHdcpResolutionCap,
+  type FairPlayController,
+  type FairPlayFetchLike,
+  type HdcpResolutionCap,
+  type HdcpVersion,
+  type OfflineLicenseManager,
+  type OfflineLicenseRecord,
+} from './drm/index.ts';
+export {
+  createTizenAvPlayDriver,
   createVideoElementDriver,
   findBufferedGapJumpTarget,
+  type TizenAvPlayApiLike,
+  type TizenAvPlayDriver,
+  type TizenAvPlayListener,
 } from './driver/index.ts';
 export {
   buildShakaConfig,
@@ -26,18 +43,31 @@ export {
 } from './shaka/index.ts';
 export { createAdBreakManager } from './adBreakManager.ts';
 export {
+  createImaSdkAdapter,
+  createOmidViewabilityAdapter,
   createPalNonceAdapter,
   createSsaiTimeline,
+  createTruexAdAdapter,
   parseVastTimecodeSec,
   parseVastXml,
+  parseVmapXml,
+  type ImaAdsLoaderLike,
+  type ImaSdkAdapter,
+  type OmidSessionClientLike,
+  type OmidViewabilityAdapter,
   type ParsedVastResponse,
+  type ParsedVmapSchedule,
   type PalNonceManagerLike,
   type PalRequestParams,
   type PalSdkLike,
   type SsaiAdRange,
   type SsaiTimeline,
+  type TruexAdAdapter,
+  type TruexClientLike,
   type VastMediaFile,
   type VastParsedAd,
+  type VmapAdBreak,
+  type VmapBreakPosition,
 } from './ads/index.ts';
 export {
   applySubtitleDelayOffset,

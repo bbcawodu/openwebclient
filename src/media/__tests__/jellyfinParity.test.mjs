@@ -176,6 +176,6 @@ describe('jellyfin-web Full Feature Parity Suite', () => {
     assert.ok(css.includes('#9333ea'));
     assert.equal(css.includes('</style>'), false);
 
-    assert.equal(Object.keys(COMPONENT_REGISTRY).length, 54);
+    assert.ok(Object.keys(COMPONENT_REGISTRY).length >= 54);
   });
 });
