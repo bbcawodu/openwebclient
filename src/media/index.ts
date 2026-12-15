@@ -91,6 +91,23 @@ export {
   type RawJellyfinMediaSegment,
   type TrickplaySpriteFrame,
 } from './jellyfin/index.ts';
+export {
+  buildStoredZipArchive,
+  decodeBookArchive,
+  decodeCbzArchive,
+  decodeEpubArchive,
+  decodePdfDocument,
+  parseZipArchive,
+  sanitizeZipPath,
+  type BookUrlApiLike,
+  type DecodeBookArchiveOptions,
+  type DecodedBookPage,
+  type DecodedBookResult,
+  type DecodedBookState,
+  type ExternalBookDecoderAdapter,
+  type ZipArchive,
+  type ZipEntry,
+} from './books/index.ts';
 export { markCorruptVideos } from './utils/index.ts';
 export {
   createEpisodeSelectors,

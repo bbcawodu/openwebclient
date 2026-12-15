@@ -1,3 +1,4 @@
+import { decodeBookArchive, type DecodeBookArchiveOptions } from '../../media/books/index.ts';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
 import { SBC_DESIGN_TOKENS } from '../tokens.ts';
 
@@ -12,14 +13,38 @@ export interface BookReaderState {
 
 export class SbcBookReader extends BaseElement {
   private _state: BookReaderState = { title: 'Document', pages: [], currentPage: 0, zoomPct: 100, readingMode: 'single' };
+  private _revokeArchive: (() => void) | null = null;
 
   set bookState(val: BookReaderState | null | undefined) {
     this._state = val ? { currentPage: 0, zoomPct: 100, readingMode: 'single', ...val } : { title: 'Document', pages: [], currentPage: 0 };
     this.render();
   }
 
+  get bookState(): BookReaderState {
+    return this._state;
+  }
+
+  async loadArchive(input: Uint8Array | ArrayBuffer, options?: DecodeBookArchiveOptions): Promise<BookReaderState> {
+    this._revokeArchive?.();
+    this._revokeArchive = null;
+    const decoded = await decodeBookArchive(input, options);
+    this._revokeArchive = decoded.revoke;
+    this.bookState = decoded.state;
+    emitComponentEvent(this, 'sbc-reader-loaded', {
+      title: decoded.state.title,
+      format: decoded.state.format,
+      totalPages: decoded.state.pages.length,
+    });
+    return this._state;
+  }
+
   connectedCallback(): void {
     this.render();
+  }
+
+  disconnectedCallback(): void {
+    this._revokeArchive?.();
+    this._revokeArchive = null;
   }
 
   render(): void {

@@ -7,7 +7,7 @@
 [![Library README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](./README.md)
 [![Web Components: 60](https://img.shields.io/badge/Web%20Components-60%20sbc--*-22c55e.svg)](#demo-1--workbench-spa-on--vs-subpath-pr-preview)
 [![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openclient%2F*-6366f1.svg)](#demo-3--14-granular-openclient-packages--topological-publishing)
-[![Tests: 152 Passing](https://img.shields.io/badge/Tests-152%2F152%20Passing-22c55e.svg)](#optional-live-runbook)
+[![Tests: 156 Passing](https://img.shields.io/badge/Tests-156%2F156%20Passing-22c55e.svg)](#optional-live-runbook)
 
 [README](./README.md) · [Coverage Matrix](#coverage-matrix-happy-paths--sad-paths) · [Demo 1: Workbench](#demo-1--workbench-spa-on--vs-subpath-pr-preview) · [Demo 2: Media & Backends](#demo-2--dual-backend-di-media-pipeline--parity-capabilities) · [Demo 3: 14-Package Publishing](#demo-3--14-granular-openclient-packages--topological-publishing) · [Live Runbook](#optional-live-runbook)
 
@@ -37,7 +37,7 @@
 | **[Demo 1](#demo-1--workbench-spa-on--vs-subpath-pr-preview)** | 60 `sbc-*` Web Components + `@build-once-spa/runtime-base-path` & `@build-once-spa/vite` | Identical compiled Workbench SPA boots cleanly at `/` and `/previews/pr-142/` with zero React/Vue | Bare prefix redirects (`302`), missing static chunks return clean `404`, Shadow DOM escapes all XSS inputs |
 | **[Demo 2](#demo-2--dual-backend-di-media-pipeline--parity-capabilities)** | `MediaBackendContract` (OTT, Jellyfin REST + `/socket`, InMemory), Shaka MSE/EME, FairPlay/AVPlay, VAST/VMAP/IMA/OMID/TrueX, TCF consent, `libass` | Single-flight 401 refresh, tiled Trickplay sprites, dynamic `DeviceProfile`, HDCP 2.2→1.4 caps, WCAG audit | Rejects invalid contract adapters (`assertMediaBackendContract`), enforces `409` stream-limit eviction, blocks unconsented telemetry |
 | **[Demo 3](#demo-3--14-granular-openclient-packages--topological-publishing)** | `@build-once-spa/npm-publisher` + `scripts/prepare-component-packages.ts` | Emits all 14 `@openclient/*` packages in dependency order (`sbc-core` -> `sbc-components` -> umbrella) | Detects missing built entries, rejects circular dependencies, skips already-published versions idempotently |
-| **[Demo 4](#demo-4--industry-standard-dependency-hygiene-smart-tv-benchmarks--lazy-jassub)** | `dependencies` vs `devDependencies`, `./legacy` ES2017 target, `bench:tv` budgets, lazy `JASSUB` + `PUBLIC_SHAKA_DEMO_STREAMS` | Full 60-component library measures **119.72 KB gzip** (`components/` **42.27 KB**); 10k-item rail caps at `<= 14` DOM nodes; lazy `JASSUB` loads on demand and disposes on `SbcVideoPlayer` disconnect | CI fails on budget overshoot, leaked BIF `ObjectURL`s, or if `vite`/`deploy-cli`/`react`/`vue` enters runtime `dependencies` |
+| **[Demo 4](#demo-4--industry-standard-dependency-hygiene-smart-tv-benchmarks--lazy-jassub)** | `dependencies` vs `devDependencies`, `./legacy` ES2017 target, `bench:tv` budgets, lazy `JASSUB` + binary CBZ/EPUB/PDF decoders + Shadow-DOM WCAG | Full 60-component library measures **123.83 KB gzip** (`components/` **42.45 KB**); 10k-item rail caps at `<= 14` DOM nodes; lazy `JASSUB` & `SbcBookReader.loadArchive()` dispose cleanly on disconnect; `runA11yAudit` traverses nested Shadow DOMs | CI fails on budget overshoot, leaked BIF/CBZ `ObjectURL`s, ZIP-slip paths, Shadow-DOM WCAG errors, or if `vite`/`deploy-cli`/`react`/`vue` enters runtime `dependencies` |
 
 ---
 
@@ -99,18 +99,18 @@ npm run publish:plan
 - **Runtime `dependencies`:** Strictly `@build-once-spa/runtime-base-path` and `shaka-player` (zero build tools, zero CI CLIs, zero React/Vue).
 - **Tooling `devDependencies`:** `@build-once-spa/vite`, `@build-once-spa/deploy-cli`, `@build-once-spa/npm-publisher`, `typescript`, `@types/node`.
 - **Dual Exports (`exports`):** Modern ES2022 subpaths (`.`, `./core`, `./platform`, `./backend`, `./media`, `./components`) plus ES2017 `./legacy` (`dist-legacy/index.js`) for Chromium 53–70 Smart TV WebViews, paired with `"sideEffects": false` for clean bundler tree-shaking.
-- **Smart TV Performance & Zero-Leak Gate (`npm run bench:tv`):** Enforces gzipped unminified size ceilings across `dist-lib/` (`core` **20.42 KB**, `platform` **14.07 KB**, all 60 `sbc-*` components **42.27 KB**, full 258-file library **119.72 KB** `<= 165 KB`), caps 10,000-item `computeVirtualWindow` renders at `<= 14` DOM nodes, and asserts `0` leaked BIF `ObjectURL`s across 50 scrub cycles.
-- **Lazy `JASSUB` (`libass`) & Public Shaka Demo Streams:** `createLazyJassubBridge` adds `0 KB` to initial boot (falls back cleanly to `dom-fallback` when WASM/worker assets are absent), renders styled anime `.ass` signs (`SAMPLE_ASS_SUBTITLE_TRACK`) alongside `PUBLIC_SHAKA_DEMO_STREAMS`, syncs with `SbcVideoPlayer.assBridge`, and destroys the worker automatically on `disconnectedCallback()`.
+- **Smart TV Performance & Zero-Leak Gate (`npm run bench:tv`):** Enforces gzipped unminified size ceilings across `dist-lib/` (`core` **20.54 KB**, `platform` **14.07 KB**, all 60 `sbc-*` components **42.45 KB**, full 263-file library **123.83 KB** `<= 165 KB`), caps 10,000-item `computeVirtualWindow` renders at `<= 14` DOM nodes, and asserts `0` leaked BIF/CBZ `ObjectURL`s across 50 scrub cycles and component disconnects.
+- **Lazy `JASSUB` (`libass`), Binary Book Decoders & Shadow-DOM WCAG:** `createLazyJassubBridge` adds `0 KB` to initial boot (falls back cleanly to `dom-fallback` when WASM/worker assets are absent) and destroys the worker on `SbcVideoPlayer.disconnectedCallback()`. `decodeBookArchive` (`decodeCbzArchive`, `decodeEpubArchive`, `decodePdfDocument`) parses raw `.cbz`/`.epub`/`.pdf` binaries with ZIP-slip rejection, natural page sorting, DI `epubjsAdapter`/`pdfjsAdapter` hooks, and leak-free `SbcBookReader.loadArchive()` teardown. `runA11yAudit` recursively inspects every nested ShadowRoot with per-scope duplicate-ID checks.
 
 ---
 
 ## Optional Live Runbook
 
 <details>
-<summary><b>Run all builds, 152 unit/contract/benchmark/Chromium tests, 14-package publish plan & local Workbench locally</b></summary>
+<summary><b>Run all builds, 156 unit/contract/benchmark/Chromium tests, 14-package publish plan & local Workbench locally</b></summary>
 
 ```bash
-# Typecheck, AST RFC-001 lint, ES2022 + ES2017 legacy builds, Smart TV budgets, quality contract & 152 tests
+# Typecheck, AST RFC-001 lint, ES2022 + ES2017 legacy builds, Smart TV budgets, quality contract & 156 tests
 npm run typecheck
 npm run lint
 npm run build

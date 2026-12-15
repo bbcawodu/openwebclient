@@ -9,8 +9,8 @@
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Web Components: 60](https://img.shields.io/badge/Web%20Components-60%20sbc--*-0ea5e9.svg)](#60-modular-web-components-srccomponents--14-openclient-packages)
 [![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openclient%2F*-6366f1.svg)](#60-modular-web-components-srccomponents--14-openclient-packages)
-[![Tests: 152 Passing](https://img.shields.io/badge/Tests-152%2F152%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
-[![TV Budget: 119.7 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Budget-119.7%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
+[![Tests: 156 Passing](https://img.shields.io/badge/Tests-156%2F156%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
+[![TV Budget: 123.8 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Budget-123.8%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 
 [Visual Walkthrough & Demo (`DEMO.md`)](./DEMO.md) · [Architecture](./docs/architecture.md) · [Directory Map](./docs/directory-structure.md) · [Testing & CI](./docs/testing-and-ci.md) · [Localization](./docs/localization.md) · [Contributing](./CONTRIBUTING.md)
 
@@ -83,7 +83,7 @@ npm run publish:packages  # Publishes new component package versions idempotentl
 npm run build           # Builds dist-lib/ + Workbench SPA + stamps version.json
 npm run bench:tv        # Enforces Smart TV gzipped bundle-size budgets across all domains & 60 Web Components
 npm run quality:check   # Enforces PR template quality contract via @build-once-spa/deploy-cli
-npm test                # Runs all 152 unit, contract, TV budget/zero-leak, P0 production & headless Chromium smoke tests
+npm test                # Runs all 156 unit, contract, TV budget/zero-leak, book decoder, P0 production & headless Chromium smoke tests
 npm run dev:edge        # Serves Workbench SPA via build-once-spa-platform local edge simulator
 ```
 
@@ -111,7 +111,7 @@ All network adapters share `createJsonHttpClient` (`src/backend/httpClient.ts` +
 - **Ad Standards, Consent & Observability:** Clean-room VAST 3.0/4.x (`parseVastXml`) & IAB VMAP 1.0 multi-break (`parseVmapXml`) parsers, bidirectional SSAI stitched-timeline + seek-lock (`createSsaiTimeline`), DI Google IMA (`createImaSdkAdapter`), IAB OMID viewability (`createOmidViewabilityAdapter`), TrueX opt-in (`createTruexAdAdapter`), Google PAL nonce (`createPalNonceAdapter`), VAST quartile/skip manager (`createAdBreakManager`), GDPR TCF v2.2 / OneTrust CMP consent manager (`createConsentManager`), and consent-gated Sentry/Datadog/Mux/Segment adapters (`createObservabilitySinks`).
 - **Stream Reliability & Telemetry:** Automated concurrent-stream lease keep-alive plugin (`createStreamKeepAlivePlugin` with `409` eviction & stop/unload release), Mux/OTel-style batched QoE beacon transport (`createQoeBeaconTransport` with retry + unload-safe `navigator.sendBeacon`), and online/offline connectivity monitor (`createNetworkMonitor`).
 - **Trickplay, DeviceProfile & Subtitles:** Binary `.bif` parser (`parseBif`, `buildBifBuffer`) with leak-free JPEG `Blob`/`ObjectURL` scrubbing (`createBifThumbPreview`), Jellyfin 10.9+ tiled JPEG Trickplay sprite resolver (`resolveTrickplaySpritePosition`), dynamic `MediaCapabilities`/`canPlayType` Jellyfin `DeviceProfile` prober (`probeBrowserDeviceProfile`), zero-upfront-cost lazy WASM `libass` (`JASSUB`) loader (`createLazyJassubBridge`, `SAMPLE_ASS_SUBTITLE_TRACK`, `SbcVideoPlayer.assBridge` sync + disconnect teardown) with `±ms` delay offset (`applySubtitleDelayOffset`), public Shaka DASH/HLS demo streams (`PUBLIC_SHAKA_DEMO_STREAMS`), dual subtitle merger (`mergeDualSubtitleCues`), Jellyfin 10.10+ MediaSegments normalizer (`normalizeMediaSegments`), external player intents (`buildExternalPlayerUrl` for VLC/MPV/Infuse), and XSS-sanitized WebVTT/SRT/ASS parser (`parseSubtitles`).
-- **Ecosystem Controllers:** `createPlaybackEngine`, `createAudioQueue`, `createSyncPlayController`, `createDownloadManager`, and `createCastController`.
+- **Ecosystem Controllers & Binary Book Decoders:** `createPlaybackEngine`, `createAudioQueue`, `createSyncPlayController`, `createDownloadManager`, `createCastController`, plus clean-room zero-dependency binary archive decoders (`parseZipArchive`, `decodeCbzArchive`, `decodeEpubArchive`, `decodePdfDocument`, `decodeBookArchive`) with ZIP-slip protection, `DecompressionStream('deflate-raw')` support, optional DI `epubjsAdapter`/`pdfjsAdapter` hooks, and leak-free `SbcBookReader.loadArchive()` ObjectURL cleanup on disconnect.
 
 ---
 
@@ -135,13 +135,13 @@ Measured directly from compiled `dist-lib/` ES modules via `zlib.gzipSync` (leve
 
 | Domain / Gate | Measured (`dist-lib/`) | CI Budget / Cap | Status |
 | :--- | :--- | :--- | :--- |
-| **`core/`** *(36 files — EventBus, Store, Router, I18n, Consent, SW/SSR/WCAG)* | **20.42 KB gzip** *(78.17 KB raw)* | `<= 30 KB` | Pass |
+| **`core/`** *(36 files — EventBus, Store, Router, I18n, Consent, SW/SSR/Shadow-DOM WCAG)* | **20.54 KB gzip** *(78.70 KB raw)* | `<= 30 KB` | Pass |
 | **`platform/`** *(61 files — 14 TV/Console profiles, SpatialNav, Input)* | **14.07 KB gzip** *(78.20 KB raw)* | `<= 25 KB` | Pass |
-| **`core + platform`** *(combined runtime foundation)* | **34.49 KB gzip** | `<= 55 KB` | Pass |
+| **`core + platform`** *(combined runtime foundation)* | **34.61 KB gzip** | `<= 55 KB` | Pass |
 | **`backend/`** *(25 files — OTT, Jellyfin REST + `/socket`, InMemory)* | **16.85 KB gzip** *(80.65 KB raw)* | Tracked | Pass |
-| **`media/`** *(50 files — Shaka/MSE, FairPlay, VAST/VMAP/IMA/OMID, BIF, lazy JASSUB)* | **25.90 KB gzip** *(111.08 KB raw)* | Tracked | Pass |
-| **`components/`** *(82 files — all 60 zero-framework `sbc-*` Web Components)* | **42.27 KB gzip** *(219.05 KB raw)* | Tracked | Pass |
-| **Full Library** *(all 258 files, 0 React / 0 Vue)* | **119.72 KB gzip** *(574.84 KB raw)* | `<= 165 KB` | Pass |
+| **`media/`** *(55 files — Shaka/MSE, FairPlay, VAST/VMAP/IMA/OMID, BIF, lazy JASSUB, CBZ/EPUB/PDF)* | **29.73 KB gzip** *(126.01 KB raw)* | Tracked | Pass |
+| **`components/`** *(82 files — all 60 zero-framework `sbc-*` Web Components)* | **42.45 KB gzip** *(219.78 KB raw)* | Tracked | Pass |
+| **Full Library** *(all 263 files, 0 React / 0 Vue)* | **123.83 KB gzip** *(591.04 KB raw)* | `<= 165 KB` | Pass |
 | **10,000-Item Recycler Window (`computeVirtualWindow`)** | **`<= 14` DOM nodes** across 50 scroll hops | `<= 14 nodes` | Pass |
 | **BIF Scrubbing & `JASSUB` Worker Teardown (50 Cycles)** | **`0` leaked ObjectURLs / `1` worker dispose on disconnect** | `0` leaks | Pass |
 

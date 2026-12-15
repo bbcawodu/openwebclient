@@ -9,12 +9,14 @@ export interface A11yAuditReport {
   readonly passed: boolean;
   readonly violations: ReadonlyArray<A11yViolation>;
   readonly checkedNodes: number;
+  readonly shadowRootsVisited: number;
 }
 
 export interface A11yNodeLike {
-  readonly tagName: string;
+  readonly tagName?: string;
   readonly id?: string;
   readonly textContent?: string | null;
+  readonly shadowRoot?: A11yNodeLike | null;
   getAttribute?(name: string): string | null;
   querySelectorAll?(selector: string): Iterable<A11yNodeLike>;
 }
@@ -39,64 +41,77 @@ export function computeContrastRatio(fgHex: string, bgHex: string): number {
 }
 
 /**
- * Clean-room WCAG 2.1 AA accessibility DOM auditor checking image `alt` text,
- * button/input accessible names, duplicate IDs, and `<main>` landmark presence.
+ * Clean-room WCAG 2.1 AA accessibility DOM + Shadow DOM auditor checking image `alt` text,
+ * button/input accessible names, per-scope duplicate IDs, and `<main>` landmark presence.
  */
 export function runA11yAudit(
   root: A11yNodeLike,
-  options: { requireMainLandmark?: boolean } = {},
+  options: { requireMainLandmark?: boolean; includeShadowDom?: boolean } = {},
 ): A11yAuditReport {
-  const { requireMainLandmark = false } = options;
+  const { requireMainLandmark = false, includeShadowDom = true } = options;
   const violations: A11yViolation[] = [];
-  const all = root.querySelectorAll ? [...root.querySelectorAll('*')] : [];
-  const seenIds = new Set<string>();
+  let checkedNodes = 0;
+  let shadowRootsVisited = 0;
   let hasMain = false;
 
-  for (const node of all) {
-    const tag = String(node.tagName || '').toLowerCase();
-    const id = node.id || node.getAttribute?.('id') || '';
-    const selector = id ? `${tag}#${id}` : tag;
+  function auditScope(scopeRoot: A11yNodeLike, prefix: string): void {
+    const nodes = scopeRoot.querySelectorAll ? [...scopeRoot.querySelectorAll('*')] : [];
+    const seenIds = new Set<string>();
 
-    if (id) {
-      if (seenIds.has(id)) {
-        violations.push({ rule: 'duplicate-id', severity: 'error', message: `Duplicate id="${id}"`, selector });
-      }
-      seenIds.add(id);
-    }
+    for (const node of nodes) {
+      checkedNodes += 1;
+      const tag = String(node.tagName || '').toLowerCase();
+      const id = node.id || node.getAttribute?.('id') || '';
+      const selector = `${prefix}${id ? `${tag}#${id}` : tag}`;
 
-    if (tag === 'main' || node.getAttribute?.('role') === 'main') hasMain = true;
-
-    if (tag === 'img' && node.getAttribute?.('alt') === null) {
-      violations.push({ rule: 'img-alt', severity: 'error', message: 'Image element missing alt attribute', selector });
-    }
-
-    if (tag === 'button') {
-      const text = String(node.textContent || '').trim();
-      const label = node.getAttribute?.('aria-label') || node.getAttribute?.('title') || '';
-      if (!text && !label) {
-        violations.push({ rule: 'button-name', severity: 'error', message: 'Button has no accessible name', selector });
-      }
-    }
-
-    if (tag === 'input') {
-      const type = (node.getAttribute?.('type') || 'text').toLowerCase();
-      if (type !== 'hidden') {
-        const accessible = node.getAttribute?.('aria-label') || node.getAttribute?.('placeholder') || node.getAttribute?.('id');
-        if (!accessible) {
-          violations.push({ rule: 'input-label', severity: 'warning', message: 'Input lacks aria-label/id/placeholder', selector });
+      if (id) {
+        if (seenIds.has(id)) {
+          violations.push({ rule: 'duplicate-id', severity: 'error', message: `Duplicate id="${id}"`, selector });
         }
+        seenIds.add(id);
+      }
+
+      if (tag === 'main' || node.getAttribute?.('role') === 'main') hasMain = true;
+
+      if (tag === 'img' && node.getAttribute?.('alt') === null) {
+        violations.push({ rule: 'img-alt', severity: 'error', message: 'Image element missing alt attribute', selector });
+      }
+
+      if (tag === 'button') {
+        const text = String(node.textContent || '').trim();
+        const label = node.getAttribute?.('aria-label') || node.getAttribute?.('title') || '';
+        if (!text && !label) {
+          violations.push({ rule: 'button-name', severity: 'error', message: 'Button has no accessible name', selector });
+        }
+      }
+
+      if (tag === 'input') {
+        const type = (node.getAttribute?.('type') || 'text').toLowerCase();
+        if (type !== 'hidden') {
+          const accessible = node.getAttribute?.('aria-label') || node.getAttribute?.('placeholder') || node.getAttribute?.('id');
+          if (!accessible) {
+            violations.push({ rule: 'input-label', severity: 'warning', message: 'Input lacks aria-label/id/placeholder', selector });
+          }
+        }
+      }
+
+      if (includeShadowDom && node.shadowRoot) {
+        shadowRootsVisited += 1;
+        auditScope(node.shadowRoot, `${selector}::shadow/`);
       }
     }
   }
+
+  auditScope(root, '');
 
   if (requireMainLandmark && !hasMain) {
     violations.push({ rule: 'landmark-main', severity: 'error', message: 'Document missing <main> landmark', selector: 'document' });
   }
 
-  const hasError = violations.some((v) => v.severity === 'error');
   return Object.freeze({
-    passed: !hasError,
+    passed: !violations.some((v) => v.severity === 'error'),
     violations: Object.freeze(violations),
-    checkedNodes: all.length,
+    checkedNodes,
+    shadowRootsVisited,
   });
 }
