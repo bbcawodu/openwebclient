@@ -35,6 +35,8 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-profile-switcher': Account.SbcProfileSwitcher,
   'sbc-profile-manager': Flows.SbcProfileManager,
   'sbc-profile-customization': Account.SbcProfileCustomization,
+  'sbc-server-switcher': Account.SbcServerSwitcher,
+  'sbc-metadata-editor': Account.SbcMetadataEditor,
   'sbc-paywall-plans': Flows.SbcPaywallPlans,
   'sbc-settings-panel': Account.SbcSettingsPanel,
   'sbc-settings-router': Flows.SbcSettingsRouter,
@@ -55,6 +57,11 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-cast-picker': Ecosystem.SbcCastPicker,
   'sbc-subtitle-previewer': Ecosystem.SbcSubtitlePreviewer,
   'sbc-admin-dashboard': Ecosystem.SbcAdminDashboard,
+  'sbc-server-admin-console': Ecosystem.SbcServerAdminConsole,
+  'sbc-setup-wizard': Ecosystem.SbcSetupWizard,
+  'sbc-book-reader': Ecosystem.SbcBookReader,
+  'sbc-photo-viewer': Ecosystem.SbcPhotoViewer,
+  'sbc-music-hub': Ecosystem.SbcMusicHub,
 });
 
 export interface CustomElementsRegistryLike {

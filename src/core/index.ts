@@ -94,9 +94,13 @@ export {
   type ComplianceGateState,
 } from './complianceGate.ts';
 export {
+  BUILT_IN_THEMES,
   createPersistedStorage,
   createPwaManager,
   createSeoMetadataManager,
+  createThemeManager,
+  type BuiltInThemeId,
+  type DisplayPreferences,
   type HeadDocumentLike,
   type OfflineShellManifest,
   type PersistedStorage,
@@ -106,4 +110,5 @@ export {
   type ServiceWorkerContainerLike,
   type ServiceWorkerRegistrationLike,
   type StorageBackendLike,
+  type ThemeManager,
 } from './web/index.ts';

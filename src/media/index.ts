@@ -39,6 +39,22 @@ export {
   type VastMediaFile,
   type VastParsedAd,
 } from './ads/index.ts';
+export {
+  applySubtitleDelayOffset,
+  buildExternalPlayerUrl,
+  createAssSubtitleRenderer,
+  mergeDualSubtitleCues,
+  normalizeMediaSegments,
+  probeBrowserDeviceProfile,
+  resolveTrickplaySpritePosition,
+  type JellyfinProbedDeviceProfile,
+  type JellyfinTrickplayInfo,
+  type LibassRendererInstance,
+  type LibassSubtitleBridge,
+  type MediaCapabilitiesLike,
+  type RawJellyfinMediaSegment,
+  type TrickplaySpriteFrame,
+} from './jellyfin/index.ts';
 export { markCorruptVideos } from './utils/index.ts';
 export {
   createEpisodeSelectors,

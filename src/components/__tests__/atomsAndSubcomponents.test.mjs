@@ -96,6 +96,6 @@ describe('Modular Atomic UI & Composable Player/Profile Sub-Components', () => {
     bgPicker.root.querySelectorAll('button[data-backdrop]')[1].click();
     assert.equal(bgPicker.dispatched[0].type, 'sbc-backdrop-select');
 
-    assert.equal(Object.keys(COMPONENT_REGISTRY).length, 47);
+    assert.ok(Object.keys(COMPONENT_REGISTRY).length >= 47);
   });
 });

@@ -24,7 +24,7 @@ const NO_DEPS: Readonly<Record<string, string>> = {};
 const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   {
     id: 'core', name: '@openclient/sbc-core', dirName: 'sbc-core',
-    description: 'EventBus, reactive signals/store, i18n, router, compliance gates, storage, PWA & SEO primitives.',
+    description: 'EventBus, reactive signals/store, i18n, router, compliance gates, storage, PWA, SEO & theme/custom-CSS manager.',
     source: { type: 'domain', subdir: 'core' }, internalDeps: [], externalDeps: BOSP_RUNTIME_DEP,
   },
   {
@@ -34,12 +34,12 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   },
   {
     id: 'backend', name: '@openclient/sbc-backend', dirName: 'sbc-backend',
-    description: 'MediaBackendContract DI adapters (OTT, Jellyfin, InMemory) with 401 refresh & retry.',
+    description: 'MediaBackendContract DI adapters (OTT, Jellyfin REST + WebSocket /socket, InMemory) with 401 refresh & retry.',
     source: { type: 'domain', subdir: 'backend' }, internalDeps: ['@openclient/sbc-core'], externalDeps: NO_DEPS,
   },
   {
     id: 'media', name: '@openclient/sbc-media', dirName: 'sbc-media',
-    description: 'Shaka MSE/EME engine, DRM, VAST/SSAI/PAL ads, BIF/subtitle parsers, QoE beacons & keep-alive.',
+    description: 'Shaka MSE/EME engine, DRM, VAST/SSAI/PAL ads, BIF/Trickplay sprites, DeviceProfile prober, libass bridge, QoE & keep-alive.',
     source: { type: 'domain', subdir: 'media' }, internalDeps: ['@openclient/sbc-core', '@openclient/sbc-platform'], externalDeps: SHAKA_DEP,
   },
   {
@@ -64,7 +64,7 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   },
   {
     id: 'account', name: '@openclient/sbc-account', dirName: 'sbc-account',
-    description: 'Account & profile Web Components: auth-gate, avatar/backdrop pickers, profile-switcher, profile-customization & settings-panel.',
+    description: 'Account, server & metadata Web Components: auth-gate, avatar/backdrop pickers, profiles, server-switcher, metadata-editor & settings.',
     source: { type: 'component-family', subdirs: ['account'] }, internalDeps: ['@openclient/sbc-core', '@openclient/sbc-dom-utils', '@openclient/sbc-atoms'], externalDeps: NO_DEPS,
   },
   {
@@ -79,12 +79,12 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   },
   {
     id: 'ecosystem', name: '@openclient/sbc-ecosystem', dirName: 'sbc-ecosystem',
-    description: 'Streaming ecosystem Web Components: live-tv-guide, live-countdown, syncplay, audio-mini-player, downloads, cast, subtitles & admin.',
+    description: 'Streaming ecosystem Web Components: live-tv, syncplay, music-hub, book-reader, photo-viewer, downloads, cast, subtitles, admin-console & setup-wizard.',
     source: { type: 'component-family', subdirs: ['ecosystem'] }, internalDeps: ['@openclient/sbc-dom-utils'], externalDeps: NO_DEPS,
   },
   {
     id: 'components', name: '@openclient/sbc-components', dirName: 'sbc-components',
-    description: 'Aggregated registry and barrel re-exporting all 47 @openclient Web Components across all 7 component-family packages.',
+    description: 'Aggregated registry and barrel re-exporting all 54 @openclient Web Components across all 7 component-family packages.',
     source: { type: 'components-barrel' },
     internalDeps: ['@openclient/sbc-atoms', '@openclient/sbc-primitives', '@openclient/sbc-discovery', '@openclient/sbc-account', '@openclient/sbc-flows', '@openclient/sbc-player', '@openclient/sbc-ecosystem'],
     externalDeps: NO_DEPS,

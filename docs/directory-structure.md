@@ -18,7 +18,7 @@ shared-browser-client-components/
 │   │   ├── errorManager/           #   error classification & recovery mapping
 │   │   ├── router/                 #   ClientRouter, deepLinkCoordinator, pageStateSaver
 │   │   ├── store/                  #   ReactiveStore, defaultState, slice updates, selectors
-│   │   └── web/                    #   PersistedStorage, PwaManager, SeoMetadataManager
+│   │   └── web/                    #   PersistedStorage, PwaManager, SeoMetadataManager, ThemeManager
 │   ├── platform/                   # DeviceContext (14 targets), input, spatial nav, OEM hooks & billing
 │   │   ├── automation/             #   Opt-in Suitest / Appium / Playwright automation bridge
 │   │   ├── billing/                #   DI OEM IAP checkout (Tizen/webOS/PS/Xbox/QR) & trial eligibility
@@ -27,18 +27,19 @@ shared-browser-client-components/
 │   │   ├── input/                  #   Unified Pointer/Touch/LRUD/Gamepad InputManager
 │   │   ├── selectors/              #   Memoized platform state selectors
 │   │   ├── state/                  #   Platform state helpers
-│   │   └── supportedDevices/       #   Device capability tables (10 targets)
+│   │   └── supportedDevices/       #   Device capability tables (14 targets)
 │   ├── backend/                    # MediaBackendContract & HTTP resilience
 │   │   ├── contract.ts             #   Contract definition & assertMediaBackendContract()
 │   │   ├── httpClient.ts           #   Single-flight 401 refresh + retry-aware JSON fetch client
 │   │   ├── httpRetry.ts            #   Exponential backoff + full jitter + Retry-After parser
 │   │   ├── streamingOtt/           #   Commercial Streaming OTT / SVOD REST adapter
-│   │   ├── jellyfin/               #   Jellyfin Server REST API adapter
+│   │   ├── jellyfin/               #   Jellyfin Server REST API + persistent WebSocket /socket client
 │   │   └── inMemory/               #   Zero-network deterministic DI adapter ('ott' | 'jellyfin')
 │   ├── media/                      # Adaptive playback, DRM, ads, QoE & ecosystem controllers
 │   │   ├── ads/                    #   VAST XML parser, SSAI timeline/seek-lock, Google PAL nonce
 │   │   ├── driver/                 #   HTML5 <video> driver + Smart TV MSE micro-gap recovery
 │   │   ├── drm/                    #   W3C EME controller + HDCP output-restricted handling
+│   │   ├── jellyfin/               #   Tiled Trickplay sprites, DeviceProfile prober, libass bridge & MediaSegments
 │   │   ├── playback/               #   Reactive PlaybackEngine state machine
 │   │   ├── plugins/                #   QoE beacon transport, keep-alive lease loop, telemetry plugins
 │   │   ├── selectors/              #   Playback & media state selectors
@@ -46,16 +47,16 @@ shared-browser-client-components/
 │   │   ├── utils/                  #   Media helpers
 │   │   └── watchers/               #   Playback watchers
 │   ├── packaging/                  # 14 granular @openclient/* package specs & manifest builder
-│   └── components/                 # 47 modular Custom Elements (sbc-*) + registry.ts
+│   └── components/                 # 54 modular Custom Elements (sbc-*) + registry.ts
 │       ├── atoms/                  #   badge, progress-bar, spinner, empty-state, qr-code, media-card, pagination, confirm-dialog
 │       ├── primitives/             #   button, modal, side-nav, keyboard, notifications, version, responsive-image, devtools-overlay
 │       ├── discovery/              #   sbc-hero, sbc-carousel, sbc-content-details, sbc-search-view
 │       ├── recycler/               #   sbc-recycler-rail (virtualized DOM window)
-│       ├── account/                #   auth-gate, profile-switcher, profile-customization, settings
+│       ├── account/                #   auth-gate, avatar/backdrop pickers, profiles, server-switcher, metadata-editor, settings
 │       ├── flows/                  #   compliance-gate, onboarding-splash, paywall, profile-manager, error, end-slate
 │       ├── video-player/           #   sbc-video-player + BIF thumb preview, rating overlay, live DVR
-│       └── ecosystem/              #   live-tv-guide, live-countdown, syncplay, audio, downloads, cast,
-│                                   #   subtitle-previewer, admin-dashboard
+│       └── ecosystem/              #   live-tv, live-countdown, syncplay, audio, music-hub, book-reader, photo-viewer,
+│                                   #   downloads, cast, subtitle-previewer, admin-dashboard, server-admin-console, setup-wizard
 ├── tests/                          # Cross-domain integration & live Workbench Chromium smoke tests
 ├── workbench/                      # Standalone TypeScript demo/QA Workbench SPA
 ├── tsconfig.json                   # Strict library compilation -> dist-lib/

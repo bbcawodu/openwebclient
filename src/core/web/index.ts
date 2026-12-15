@@ -16,3 +16,10 @@ export {
   type SeoMetadataInput,
   type SeoMetadataManager,
 } from './seoMetadataManager.ts';
+export {
+  BUILT_IN_THEMES,
+  createThemeManager,
+  type BuiltInThemeId,
+  type DisplayPreferences,
+  type ThemeManager,
+} from './themeManager.ts';

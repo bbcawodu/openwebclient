@@ -2,7 +2,7 @@
 
 > **Framework-agnostic, strictly typed TypeScript, event-driven/reactive Web Component library, Dependency-Injected Backend Contract (`MediaBackendContract`), unified Pointer + Touch + Smart TV LRUD + Gamepad input, `DeviceContext` capability profiles, and production MSE/EME/Ad/QoE media pipeline for Desktop/Mobile Browsers, Smart TVs, and Game Consoles.**
 
-MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—built on standard ES Modules, `EventTarget`/`CustomEvent`, reactive signals, and **47 modular Custom Elements (`sbc-*`)** published across **14 granular `@openclient/*` npm packages**.
+MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—built on standard ES Modules, `EventTarget`/`CustomEvent`, reactive signals, and **54 modular Custom Elements (`sbc-*`)** published across **14 granular `@openclient/*` npm packages**.
 
 ---
 
@@ -10,7 +10,7 @@ MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero V
 
 Multi-platform streaming clients routinely duplicate UI primitives, spatial navigation, DRM/MSE recovery, ad tracking, and API adapters across separate Web, Smart TV, and Console codebases:
 
-- **Framework lock-in & TV memory overhead:** Heavy virtual-DOM frameworks inflate bundle size and heap usage on low-RAM Smart TV WebViews (Tizen, webOS, VIDAA). This library ships **47 small, composable zero-framework Web Components** across **14 independently installable npm packages**, including a virtualized `sbc-recycler-rail` for 10,000+ item catalogs.
+- **Framework lock-in & TV memory overhead:** Heavy virtual-DOM frameworks inflate bundle size and heap usage on low-RAM Smart TV WebViews (Tizen, webOS, VIDAA). This library ships **54 small, composable zero-framework Web Components** across **14 independently installable npm packages**, including a virtualized `sbc-recycler-rail` for 10,000+ item catalogs.
 - **Vendor-coupled backend calls:** Components hardcoding a single REST API cannot run against both commercial SVOD/OTT backends and self-hosted Jellyfin servers. Every controller consumes an injected `MediaBackendContract`.
 - **Fragmented playback, ad & QoE stacks:** Unifying DASH/HLS playback, Widevine/PlayReady/FairPlay EME, VAST/SSAI ad guardrails, BIF thumbnail scrubbing, concurrent-stream leases, and unload-safe QoE beacons prevents regressions across 10 target devices.
 - **Re-implemented deployment plumbing:** Rather than duplicating base-path routing, subpath deep links, or PR preview gates, all runtime and CI/CD platform concerns delegate directly to [`build-once-spa-platform`](https://github.com/bbcawodu/Build-Once-SPA-Platform).
@@ -21,11 +21,11 @@ Multi-platform streaming clients routinely duplicate UI primitives, spatial navi
 
 ```mermaid
 flowchart LR
-    Core["Core Primitives (EventBus, Signals, Store, I18n, Storage, PWA, SEO, Compliance, DeepLinks, Router)"] --> Media["Media & Ad Stack (Shaka MSE/EME, VAST, SSAI, PAL, BIF, QoE Beacons, Keep-Alive)"]
-    Platform["Platform Layer (14 Device Profiles, Input, SpatialNav, OEM Hooks/TTS, IAP Billing, Automation)"] --> Components["47 Modular Web Components (14 @openclient/* Packages)"]
+    Core["Core Primitives (EventBus, Signals, Store, I18n, Storage, PWA, SEO, ThemeManager, Compliance, DeepLinks, Router)"] --> Media["Media & Ad Stack (Shaka MSE/EME, VAST, SSAI, PAL, BIF/Trickplay, DeviceProfile, libass, QoE, Keep-Alive)"]
+    Platform["Platform Layer (14 Device Profiles, Input, SpatialNav, OEM Hooks/TTS, IAP Billing, Automation)"] --> Components["54 Modular Web Components (14 @openclient/* Packages)"]
     Core --> Components
     Media --> Components
-    Backend["Injected MediaBackendContract (OTT, Jellyfin, InMemory + Retry/401 Refresh)"] --> Components
+    Backend["Injected MediaBackendContract (OTT, Jellyfin REST + WebSocket /socket, InMemory + Retry/401)"] --> Components
     BOSP["build-once-spa-platform (runtime-base-path, vite, deploy-cli)"] --> Core
 ```
 
@@ -63,7 +63,7 @@ Every component, plugin, and consuming application interacts with an injected **
 | Adapter | Export | Capabilities & Parity |
 | :--- | :--- | :--- |
 | **Streaming OTT / SVOD API** | `createStreamingOttBackendAdapter` | OAuth2 password + Device PIN + QR pairing + single-flight 401 token refresh, multi-profile CRUD, catalog/seasons/episodes/similar/search, watchlist/history/ratings/playlists, adaptive DASH/HLS + DRM + skip segments + ad breaks + concurrent-stream leases, live channels, offline download entitlements |
-| **Jellyfin Server REST API** | `createJellyfinBackendAdapter` | Authentic `MediaBrowser` `Authorization` headers, `/System/Info/Public`, `/Users/AuthenticateByName`, Quick Connect, multi-library Views, Resume & Next Up, DirectPlay vs. Transcode `/PlaybackInfo` (`DeviceProfile`), Trickplay cues, Live TV EPG + DVR Timers, SyncPlay Watch Parties, Remote Cast `/Sessions`, Playlists, Mark Played/Favorite, Admin `/Library/Refresh` |
+| **Jellyfin Server REST + WebSocket API** | `createJellyfinBackendAdapter`, `createJellyfinSocketClient` | Authentic `MediaBrowser` `Authorization` headers, `/System/Info/Public`, `/Users/AuthenticateByName`, Quick Connect, persistent `/socket` WebSocket (`ForceKeepAlive`/`KeepAlive`, backoff reconnect, `Playstate`/`GeneralCommand`/`SyncPlay`/`LibraryChanged`/`Sessions` EventBus pushes), multi-library Views, Resume & Next Up, DirectPlay vs. Transcode `/PlaybackInfo` (`DeviceProfile`), Trickplay cues, Live TV EPG + DVR Timers, SyncPlay Watch Parties, Remote Cast `/Sessions`, Playlists, Mark Played/Favorite, Admin `/Library/Refresh` |
 | **Zero-Network Reference Adapter** | `createInMemoryBackendAdapter({ flavor: 'ott' \| 'jellyfin' })` | Deterministic contract implementation for offline Workbench previews, unit suites, and browser smoke tests |
 
 All network adapters share `createJsonHttpClient` (`src/backend/httpClient.ts` + `src/backend/httpRetry.ts`), providing:
@@ -77,22 +77,22 @@ All network adapters share `createJsonHttpClient` (`src/backend/httpClient.ts` +
 - **MSE / EME Playback:** `createShakaEngineAdapter` (Google Shaka Player unified DASH `.mpd` + HLS `.m3u8` + Widevine/PlayReady/FairPlay DRM tuned from `DeviceContext`), `createVideoElementDriver` (Smart TV MSE micro-gap recovery + live QoS metrics), and `createDrmController` (W3C EME negotiation + HDCP `output-restricted` / `expired` surfacing).
 - **Ad Standards & SSAI:** Clean-room VAST 3.0/4.x linear XML parser (`parseVastXml`), bidirectional SSAI stitched-timeline translator + mid-roll seek-lock guardrails (`createSsaiTimeline`), dependency-injected Google PAL nonce adapter (`createPalNonceAdapter`), and VAST quartile/skip-offset manager (`createAdBreakManager`).
 - **Stream Reliability & Telemetry:** Automated concurrent-stream lease keep-alive plugin (`createStreamKeepAlivePlugin` with `409` eviction & stop/unload release), Mux/OTel-style batched QoE beacon transport (`createQoeBeaconTransport` with retry + unload-safe `navigator.sendBeacon`), and online/offline connectivity monitor (`createNetworkMonitor`).
-- **Trickplay & Subtitles:** Binary `.bif` parser (`parseBif`, `buildBifBuffer`) with leak-free JPEG `Blob`/`ObjectURL` thumbnail scrubbing (`createBifThumbPreview`), plus XSS-sanitized WebVTT/SRT/ASS subtitle parser (`parseSubtitles`).
+- **Trickplay, DeviceProfile & Subtitles:** Binary `.bif` parser (`parseBif`, `buildBifBuffer`) with leak-free JPEG `Blob`/`ObjectURL` scrubbing (`createBifThumbPreview`), Jellyfin 10.9+ tiled JPEG Trickplay sprite resolver (`resolveTrickplaySpritePosition`), dynamic `MediaCapabilities`/`canPlayType` Jellyfin `DeviceProfile` prober (`probeBrowserDeviceProfile`), DI WASM `libass` (`JASSUB`/`JavascriptSubtitlesOctopus`) bridge (`createAssSubtitleRenderer`) with `±ms` delay offset (`applySubtitleDelayOffset`), dual subtitle merger (`mergeDualSubtitleCues`), Jellyfin 10.10+ MediaSegments normalizer (`normalizeMediaSegments`), external player intents (`buildExternalPlayerUrl` for VLC/MPV/Infuse), and XSS-sanitized WebVTT/SRT/ASS parser (`parseSubtitles`).
 - **Ecosystem Controllers:** `createPlaybackEngine`, `createAudioQueue`, `createSyncPlayController`, `createDownloadManager`, and `createCastController`.
 
 ---
 
-## 47 Modular Web Components (`src/components/` · 14 `@openclient/*` Packages)
+## 54 Modular Web Components (`src/components/` · 14 `@openclient/*` Packages)
 
 | Package | Custom Elements |
 | :--- | :--- |
 | **`@openclient/sbc-atoms`** | `sbc-badge`, `sbc-progress-bar`, `sbc-spinner`, `sbc-empty-state`, `sbc-qr-code`, `sbc-media-card`, `sbc-pagination-bar`, `sbc-confirm-dialog` |
 | **`@openclient/sbc-primitives`** | `sbc-button`, `sbc-modal`, `sbc-side-nav`, `sbc-virtual-keyboard`, `sbc-notification-center`, `sbc-app-version`, `sbc-responsive-image` (`<picture>`/`srcset` + `IntersectionObserver`), `sbc-devtools-overlay` (live flags, QoS & event diagnostics) |
 | **`@openclient/sbc-discovery`** | `sbc-hero`, `sbc-carousel`, `sbc-recycler-rail` (DOM virtualizer for 10,000+ items), `sbc-content-details`, `sbc-search-view` |
-| **`@openclient/sbc-account`** | `sbc-auth-gate` (sign-in/create-account/forgot-password/PIN/QR SVG/Quick Connect), `sbc-avatar-picker`, `sbc-backdrop-picker`, `sbc-profile-switcher`, `sbc-profile-customization` (composes avatar/backdrop pickers + confirm dialog + welcome/downgrade), `sbc-settings-panel` |
+| **`@openclient/sbc-account`** | `sbc-auth-gate` (sign-in/create-account/forgot-password/PIN/QR SVG/Quick Connect), `sbc-avatar-picker`, `sbc-backdrop-picker`, `sbc-profile-switcher`, `sbc-profile-customization`, `sbc-settings-panel`, `sbc-server-switcher` (multi-server profiles), `sbc-metadata-editor` (NFO/TMDB/IMDb Identify & BoxSet collections) |
 | **`@openclient/sbc-flows`** | `sbc-profile-manager` (CRUD + 4-digit Maturity PIN Gate), `sbc-paywall-plans` (trial eligibility + OEM IAP checkout + QR), `sbc-compliance-gate` (TOS re-consent, forced version update, session expired), `sbc-onboarding-splash` (splash & multi-step onboarding), `sbc-settings-router`, `sbc-error-screen`, `sbc-end-slate` |
 | **`@openclient/sbc-player`** | `sbc-video-player`, `sbc-content-rating-bug`, `sbc-live-badge`, `sbc-skip-button`, `sbc-qos-hud` |
-| **`@openclient/sbc-ecosystem`** | `sbc-live-tv-guide` (EPG + DVR), `sbc-live-countdown`, `sbc-syncplay-panel`, `sbc-audio-mini-player`, `sbc-downloads-panel`, `sbc-cast-picker`, `sbc-subtitle-previewer`, `sbc-admin-dashboard` |
+| **`@openclient/sbc-ecosystem`** | `sbc-live-tv-guide` (EPG + DVR), `sbc-live-countdown`, `sbc-syncplay-panel`, `sbc-audio-mini-player`, `sbc-music-hub` (tracks, synced lyrics, audiobook chapters, Instant Mix), `sbc-book-reader` (EPUB/PDF/CBZ/CBR), `sbc-photo-viewer` (lightbox, EXIF & slideshow), `sbc-downloads-panel`, `sbc-cast-picker`, `sbc-subtitle-previewer`, `sbc-admin-dashboard`, `sbc-server-admin-console` (8-tab server admin), `sbc-setup-wizard` (5-step first-run setup) |
 
 ---
 
