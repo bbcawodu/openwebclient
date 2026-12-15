@@ -48,22 +48,34 @@ describe('Component Package Preparation & Injectable Registry Publishing', () =>
       assert.equal(plan.counts.total, 14);
       assert.equal(plan.counts.publish, 14);
 
-      // Verify strict topological order: foundational primitives first, family packages middle, components/umbrella last
+      // Verify strict topological order: foundational primitives first, opt-in domain packages middle, umbrella last
       const order = plan.entries.map((e) => e.name);
-      assert.ok(order.indexOf('@openclient/sbc-core') < order.indexOf('@openclient/sbc-atoms'));
-      assert.ok(order.indexOf('@openclient/sbc-dom-utils') < order.indexOf('@openclient/sbc-atoms'));
-      assert.ok(order.indexOf('@openclient/sbc-atoms') < order.indexOf('@openclient/sbc-account'));
-      assert.ok(order.indexOf('@openclient/sbc-media') < order.indexOf('@openclient/sbc-player'));
-      assert.ok(order.indexOf('@openclient/sbc-player') < order.indexOf('@openclient/sbc-components'));
-      assert.equal(order[order.length - 1], '@openclient/shared-browser-client-components');
+      assert.ok(order.indexOf('@openclient/core') < order.indexOf('@openclient/ui-kit'));
+      assert.ok(order.indexOf('@openclient/backend-contract') < order.indexOf('@openclient/backend-jellyfin'));
+      assert.ok(order.indexOf('@openclient/media-core') < order.indexOf('@openclient/media-shaka'));
+      assert.ok(order.indexOf('@openclient/media-shaka') < order.indexOf('@openclient/ui-player'));
+      assert.ok(order.indexOf('@openclient/ui-kit') < order.indexOf('@openclient/ui-catalog'));
+      assert.equal(order[order.length - 1], '@openclient/all');
 
-      // Verify cross-package imports were rewritten cleanly to @openclient/sbc-dom-utils and @openclient/sbc-core
+      // Verify zero-Shaka isolation on @openclient/media-core vs opt-in shaka-player on @openclient/media-shaka
+      const mediaCorePkg = JSON.parse(await fs.readFile(path.join(DIST_PACKAGES, 'media-core', 'package.json'), 'utf8'));
+      const mediaShakaPkg = JSON.parse(await fs.readFile(path.join(DIST_PACKAGES, 'media-shaka', 'package.json'), 'utf8'));
+      assert.equal(mediaCorePkg.dependencies['shaka-player'], undefined);
+      assert.ok(mediaShakaPkg.dependencies['shaka-player']);
+
+      // Verify named subpath exports on @openclient/core and @openclient/ui-ecosystem
+      const corePkg = JSON.parse(await fs.readFile(path.join(DIST_PACKAGES, 'core', 'package.json'), 'utf8'));
+      const ecoPkg = JSON.parse(await fs.readFile(path.join(DIST_PACKAGES, 'ui-ecosystem', 'package.json'), 'utf8'));
+      assert.ok(corePkg.exports['./consent'] && corePkg.exports['./ssr']);
+      assert.ok(ecoPkg.exports['./live-tv'] && ecoPkg.exports['./books']);
+
+      // Verify cross-package imports were rewritten cleanly to @openclient/ui-kit and @openclient/core
       const authGateJs = await fs.readFile(
-        path.join(DIST_PACKAGES, 'sbc-account', 'dist', 'SbcAuthGate.js'),
+        path.join(DIST_PACKAGES, 'ui-catalog', 'dist', 'account', 'SbcAuthGate.js'),
         'utf8',
       );
-      assert.ok(authGateJs.includes("'@openclient/sbc-core/qrSvg'") || authGateJs.includes('"@openclient/sbc-core/qrSvg"'));
-      assert.ok(authGateJs.includes("'@openclient/sbc-dom-utils'") || authGateJs.includes('"@openclient/sbc-dom-utils"'));
+      assert.ok(authGateJs.includes("'@openclient/core/qrSvg'") || authGateJs.includes('"@openclient/core/qrSvg"'));
+      assert.ok(authGateJs.includes("'@openclient/ui-kit/dom-utils'") || authGateJs.includes('"@openclient/ui-kit/dom-utils"'));
 
       const report = await executePublishPlan(plan, {
         dryRun: false,

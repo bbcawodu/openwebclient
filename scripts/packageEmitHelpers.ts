@@ -2,49 +2,43 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { ComponentPackageSpec } from '../src/packaging/index.ts';
 
-const DOMAIN_PACKAGE_MAP: Readonly<Record<string, string>> = {
-  core: '@openclient/sbc-core',
-  platform: '@openclient/sbc-platform',
-  backend: '@openclient/sbc-backend',
-  media: '@openclient/sbc-media',
-};
+function resolveCrossPackage(domain: string, subpath: string): string {
+  const clean = subpath.replace(/\/index$/, '');
+  if (domain === 'core' || domain === 'platform') return clean === 'index' || !clean ? `@openclient/${domain}` : `@openclient/${domain}/${clean}`;
 
-const COMPONENT_FAMILY_PACKAGES = [
-  '@openclient/sbc-atoms',
-  '@openclient/sbc-primitives',
-  '@openclient/sbc-discovery',
-  '@openclient/sbc-account',
-  '@openclient/sbc-flows',
-  '@openclient/sbc-player',
-  '@openclient/sbc-ecosystem',
-];
+  if (domain === 'backend') {
+    if (clean.startsWith('jellyfin')) return '@openclient/backend-jellyfin';
+    if (clean.startsWith('streamingOtt')) return '@openclient/backend-ott';
+    return clean === 'index' || !clean ? '@openclient/backend-contract' : `@openclient/backend-contract/${clean}`;
+  }
+
+  if (domain === 'media') {
+    if (clean.startsWith('shaka') || clean.startsWith('drm') || clean.startsWith('driver')) return '@openclient/media-shaka';
+    if (clean.startsWith('ads')) return '@openclient/media-ads';
+    if (clean.startsWith('books')) return '@openclient/media-books';
+    return clean === 'index' || !clean ? '@openclient/media-core' : `@openclient/media-core/${clean}`;
+  }
+
+  return `@openclient/${domain}`;
+}
 
 function rewriteImports(source: string, ownDomain: string | null): string {
-  const withDomUtils = source
-    .replace(/(from\s+['"])(?:\.\.\/)+domUtils(?:\.js)?(['"])/g, `$1@openclient/sbc-dom-utils$2`)
-    .replace(/(from\s+['"])(?:\.\.\/)+tokens(?:\.js)?(['"])/g, `$1@openclient/sbc-dom-utils/tokens$2`);
+  const withUiKit = source
+    .replace(/(from\s+['"])(?:\.\.\/)+domUtils(?:\.js)?(['"])/g, `$1@openclient/ui-kit/dom-utils$2`)
+    .replace(/(from\s+['"])(?:\.\.\/)+tokens(?:\.js)?(['"])/g, `$1@openclient/ui-kit/tokens$2`)
+    .replace(/(from\s+['"])(?:\.\.\/)+atoms\/[^'"]+(['"])/g, `$1@openclient/ui-kit$2`);
 
-  return withDomUtils.replace(
+  return withUiKit.replace(
     /(from\s+['"])((?:\.\.\/)+)(core|platform|backend|media)\/([^'"]+?)(?:\.js)?(['"])/g,
-    (full, prefix: string, _dots: string, domain: string, subpath: string, quote: string) => {
-      if (domain === ownDomain) return full;
-
-      const pkgName = DOMAIN_PACKAGE_MAP[domain];
-      if (!pkgName) return full;
-
-      const cleanSub = subpath.replace(/\/index$/, '');
-      if (cleanSub === 'index' || cleanSub === '') return `${prefix}${pkgName}${quote}`;
-
-      return `${prefix}${pkgName}/${cleanSub}${quote}`;
-    },
+    (full, prefix: string, _dots: string, domain: string, subpath: string, quote: string) =>
+      domain === ownDomain ? full : `${prefix}${resolveCrossPackage(domain, subpath)}${quote}`,
   );
 }
 
 async function copyAndRewriteDir(srcDir: string, destDir: string, ownDomain: string | null): Promise<void> {
   await fs.mkdir(destDir, { recursive: true });
-  const entries = await fs.readdir(srcDir, { withFileTypes: true });
 
-  for (const entry of entries) {
+  for (const entry of await fs.readdir(srcDir, { withFileTypes: true })) {
     if (entry.name === '__tests__' || entry.name === '__fixtures__') continue;
 
     const srcPath = path.join(srcDir, entry.name);
@@ -59,74 +53,83 @@ async function copyAndRewriteDir(srcDir: string, destDir: string, ownDomain: str
   }
 }
 
-async function emitComponentFamily(
+async function writeBarrel(destDir: string, exportsList: ReadonlyArray<string>, name = 'index'): Promise<void> {
+  const body = `${exportsList.map((e) => `export * from '${e}';`).join('\n')}\n`;
+  await fs.writeFile(path.join(destDir, `${name}.js`), body, 'utf8');
+  await fs.writeFile(path.join(destDir, `${name}.d.ts`), body, 'utf8');
+}
+
+async function emitDomainSlice(
   distLib: string,
+  domain: 'backend' | 'media',
+  files: ReadonlyArray<string>,
   subdirs: ReadonlyArray<string>,
   pkgDistDir: string,
 ): Promise<void> {
-  if (subdirs.length === 1) {
-    const only = subdirs[0] ?? '';
-    await copyAndRewriteDir(path.join(distLib, 'components', only), pkgDistDir, null);
-    return;
+  const barrelPaths: string[] = [];
+
+  for (const file of files) {
+    for (const ext of ['js', 'd.ts']) {
+      const src = await fs.readFile(path.join(distLib, domain, `${file}.${ext}`), 'utf8');
+      await fs.writeFile(path.join(pkgDistDir, `${file}.${ext}`), rewriteImports(src, domain), 'utf8');
+    }
+    barrelPaths.push(`./${file}.js`);
   }
 
-  const barrelLines: string[] = [];
   for (const sub of subdirs) {
-    await copyAndRewriteDir(path.join(distLib, 'components', sub), path.join(pkgDistDir, sub), null);
-    barrelLines.push(`export * from './${sub}/index.js';`);
+    const targetDir = subdirs.length === 1 && files.length === 0 ? pkgDistDir : path.join(pkgDistDir, sub);
+    await copyAndRewriteDir(path.join(distLib, domain, sub), targetDir, domain);
+    if (targetDir !== pkgDistDir) barrelPaths.push(`./${sub}/index.js`);
   }
 
-  const barrel = `${barrelLines.join('\n')}\n`;
-  await fs.writeFile(path.join(pkgDistDir, 'index.js'), barrel, 'utf8');
-  await fs.writeFile(path.join(pkgDistDir, 'index.d.ts'), barrel, 'utf8');
+  if (barrelPaths.length > 0) await writeBarrel(pkgDistDir, barrelPaths);
 }
 
 async function emitUmbrellaPackage(pkgDistDir: string): Promise<void> {
-  const domainPairs = [
-    ...Object.entries(DOMAIN_PACKAGE_MAP),
-    ['components', '@openclient/sbc-components'] as const,
+  const groups: ReadonlyArray<[string, ReadonlyArray<string>]> = [
+    ['core', ['@openclient/core']],
+    ['platform', ['@openclient/platform']],
+    ['backend', ['@openclient/backend-contract', '@openclient/backend-jellyfin', '@openclient/backend-ott']],
+    ['media', ['@openclient/media-core', '@openclient/media-shaka', '@openclient/media-ads', '@openclient/media-books']],
+    ['ui', ['@openclient/ui-kit', '@openclient/ui-player', '@openclient/ui-catalog', '@openclient/ui-ecosystem']],
+    ['components', ['@openclient/ui-kit', '@openclient/ui-player', '@openclient/ui-catalog', '@openclient/ui-ecosystem']],
   ];
-  const indexContent = `${domainPairs.map(([, pkg]) => `export * from '${pkg}';`).join('\n')}\n`;
 
-  await fs.writeFile(path.join(pkgDistDir, 'index.js'), indexContent, 'utf8');
-  await fs.writeFile(path.join(pkgDistDir, 'index.d.ts'), indexContent, 'utf8');
-
-  for (const [domain, pkg] of domainPairs) {
-    const line = `export * from '${pkg}';\n`;
-    await fs.writeFile(path.join(pkgDistDir, `${domain}.js`), line, 'utf8');
-    await fs.writeFile(path.join(pkgDistDir, `${domain}.d.ts`), line, 'utf8');
-  }
+  await writeBarrel(pkgDistDir, Array.from(new Set(groups.flatMap(([, pkgs]) => pkgs))));
+  for (const [sub, pkgs] of groups) await writeBarrel(pkgDistDir, pkgs, sub);
 }
 
-export async function emitPackageFiles(
-  distLib: string,
-  spec: ComponentPackageSpec,
-  pkgDistDir: string,
-): Promise<void> {
+export async function emitPackageFiles(distLib: string, spec: ComponentPackageSpec, pkgDistDir: string): Promise<void> {
   if (spec.source.type === 'domain') {
     await copyAndRewriteDir(path.join(distLib, spec.source.subdir), pkgDistDir, spec.source.subdir);
     return;
   }
 
-  if (spec.source.type === 'dom-utils') {
-    for (const ext of ['js', 'd.ts']) {
-      const src = await fs.readFile(path.join(distLib, 'components', `domUtils.${ext}`), 'utf8');
-      await fs.writeFile(path.join(pkgDistDir, `index.${ext}`), src, 'utf8');
-      const tok = await fs.readFile(path.join(distLib, 'components', `tokens.${ext}`), 'utf8');
-      await fs.writeFile(path.join(pkgDistDir, `tokens.${ext}`), tok, 'utf8');
+  if (spec.source.type === 'domain-slice') {
+    await emitDomainSlice(distLib, spec.source.domain, spec.source.files ?? [], spec.source.subdirs, pkgDistDir);
+    return;
+  }
+
+  if (spec.source.type === 'ui-kit') {
+    for (const file of ['domUtils', 'tokens']) {
+      for (const ext of ['js', 'd.ts']) {
+        await fs.writeFile(path.join(pkgDistDir, `${file}.${ext}`), await fs.readFile(path.join(distLib, 'components', `${file}.${ext}`), 'utf8'), 'utf8');
+      }
     }
+
+    for (const sub of spec.source.subdirs) await copyAndRewriteDir(path.join(distLib, 'components', sub), path.join(pkgDistDir, sub), null);
+    await writeBarrel(pkgDistDir, ['./domUtils.js', './tokens.js', ...spec.source.subdirs.map((s) => `./${s}/index.js`)]);
     return;
   }
 
   if (spec.source.type === 'component-family') {
-    await emitComponentFamily(distLib, spec.source.subdirs, pkgDistDir);
-    return;
-  }
+    if (spec.source.subdirs.length === 1) {
+      await copyAndRewriteDir(path.join(distLib, 'components', spec.source.subdirs[0] ?? ''), pkgDistDir, null);
+      return;
+    }
 
-  if (spec.source.type === 'components-barrel') {
-    const content = `${COMPONENT_FAMILY_PACKAGES.map((pkg) => `export * from '${pkg}';`).join('\n')}\n`;
-    await fs.writeFile(path.join(pkgDistDir, 'index.js'), content, 'utf8');
-    await fs.writeFile(path.join(pkgDistDir, 'index.d.ts'), content, 'utf8');
+    for (const sub of spec.source.subdirs) await copyAndRewriteDir(path.join(distLib, 'components', sub), path.join(pkgDistDir, sub), null);
+    await writeBarrel(pkgDistDir, spec.source.subdirs.map((s) => `./${s}/index.js`));
     return;
   }
 

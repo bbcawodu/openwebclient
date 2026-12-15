@@ -1,11 +1,11 @@
 export type PackageSourceKind =
-  | { type: 'domain'; subdir: 'core' | 'platform' | 'backend' | 'media' }
-  | { type: 'dom-utils' }
+  | { type: 'domain'; subdir: 'core' | 'platform' }
+  | { type: 'domain-slice'; domain: 'backend' | 'media'; files?: ReadonlyArray<string>; subdirs: ReadonlyArray<string> }
+  | { type: 'ui-kit'; subdirs: ReadonlyArray<string> }
   | { type: 'component-family'; subdirs: ReadonlyArray<string> }
-  | { type: 'components-barrel' }
   | { type: 'umbrella' };
 
-/** Publishable `@openclient/*` package descriptor defining source layout and dependency graph. */
+/** Publishable `@openclient/*` package descriptor defining source layout, subpath exports, and dependency graph. */
 export interface ComponentPackageSpec {
   readonly id: string;
   readonly name: string;
@@ -14,6 +14,7 @@ export interface ComponentPackageSpec {
   readonly source: PackageSourceKind;
   readonly internalDeps: ReadonlyArray<string>;
   readonly externalDeps: Readonly<Record<string, string>>;
+  readonly subpathExports?: Readonly<Record<string, string>>;
 }
 
 export const COMPONENT_PACKAGE_SCOPE = '@openclient';
@@ -24,77 +25,116 @@ const NO_DEPS: Readonly<Record<string, string>> = {};
 
 const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   {
-    id: 'core', name: '@openclient/sbc-core', dirName: 'sbc-core',
-    description: 'EventBus, reactive signals/store, i18n, router, compliance, TCF/OneTrust consent, vendor sinks, PWA SW generator, SSR, WCAG audit & themes.',
+    id: 'core', name: '@openclient/core', dirName: 'core',
+    description: 'EventBus, reactive signals/store, router, i18n, error manager, consent, telemetry, PWA SW generator, SSR & WCAG audit.',
     source: { type: 'domain', subdir: 'core' }, internalDeps: [], externalDeps: BOSP_RUNTIME_DEP,
+    subpathExports: {
+      './consent': './dist/consentManager',
+      './telemetry': './dist/telemetry',
+      './ssr': './dist/ssrRenderer',
+      './pwa': './dist/pwaManager',
+      './i18n': './dist/i18n',
+      './router': './dist/router/index',
+    },
   },
   {
-    id: 'platform', name: '@openclient/sbc-platform', dirName: 'sbc-platform',
-    description: '14-target DeviceContext, LRUD/Gamepad input, spatial nav, OEM hooks/TTS, Tizen/webOS/Console IAP billing drivers & automation.',
-    source: { type: 'domain', subdir: 'platform' }, internalDeps: ['@openclient/sbc-core'], externalDeps: BOSP_RUNTIME_DEP,
+    id: 'platform', name: '@openclient/platform', dirName: 'platform',
+    description: '14-target DeviceContext, LRUD/Gamepad input, spatial nav, OEM hooks/TTS, Tizen/webOS/Console IAP billing & automation.',
+    source: { type: 'domain', subdir: 'platform' }, internalDeps: ['@openclient/core'], externalDeps: BOSP_RUNTIME_DEP,
   },
   {
-    id: 'backend', name: '@openclient/sbc-backend', dirName: 'sbc-backend',
-    description: 'MediaBackendContract DI adapters (OTT, Jellyfin REST + WebSocket /socket, InMemory) with 401 refresh & retry.',
-    source: { type: 'domain', subdir: 'backend' }, internalDeps: ['@openclient/sbc-core'], externalDeps: NO_DEPS,
+    id: 'backend-contract', name: '@openclient/backend-contract', dirName: 'backend-contract',
+    description: 'Zero-dependency MediaBackendContract, HTTP retry/sanitizer, ServerRegistry & InMemory test adapter.',
+    source: {
+      type: 'domain-slice',
+      domain: 'backend',
+      files: ['contract', 'dataSanitizer', 'httpClient', 'httpRetry', 'mediaTypes', 'seedData', 'serverRegistry', 'types'],
+      subdirs: ['inMemory'],
+    },
+    internalDeps: ['@openclient/core'], externalDeps: NO_DEPS,
   },
   {
-    id: 'media', name: '@openclient/sbc-media', dirName: 'sbc-media',
-    description: 'Shaka MSE/EME, FairPlay/HDCP/offline DRM, Tizen AVPlay, VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL, BIF/Trickplay, DeviceProfile, libass & QoE.',
-    source: { type: 'domain', subdir: 'media' }, internalDeps: ['@openclient/sbc-core', '@openclient/sbc-platform'], externalDeps: SHAKA_DEP,
+    id: 'backend-jellyfin', name: '@openclient/backend-jellyfin', dirName: 'backend-jellyfin',
+    description: 'Opt-in Jellyfin REST + WebSocket /socket backend DI adapter with QuickConnect, Live TV, SyncPlay & admin endpoints.',
+    source: { type: 'domain-slice', domain: 'backend', subdirs: ['jellyfin'] },
+    internalDeps: ['@openclient/core', '@openclient/backend-contract'], externalDeps: NO_DEPS,
   },
   {
-    id: 'dom-utils', name: '@openclient/sbc-dom-utils', dirName: 'sbc-dom-utils',
-    description: 'Zero-framework BaseElement, Shadow DOM helper, CustomEvent emitter & HTML escaping.',
-    source: { type: 'dom-utils' }, internalDeps: [], externalDeps: NO_DEPS,
+    id: 'backend-ott', name: '@openclient/backend-ott', dirName: 'backend-ott',
+    description: 'Opt-in Streaming OTT / SVOD backend DI adapter with 401 single-flight refresh, catalog & profile APIs.',
+    source: { type: 'domain-slice', domain: 'backend', subdirs: ['streamingOtt'] },
+    internalDeps: ['@openclient/core', '@openclient/backend-contract'], externalDeps: NO_DEPS,
   },
   {
-    id: 'atoms', name: '@openclient/sbc-atoms', dirName: 'sbc-atoms',
-    description: '8 atomic Web Components: badge, progress-bar, spinner, empty-state, qr-code, media-card, pagination-bar, confirm-dialog.',
-    source: { type: 'component-family', subdirs: ['atoms'] }, internalDeps: ['@openclient/sbc-core', '@openclient/sbc-dom-utils'], externalDeps: NO_DEPS,
+    id: 'media-core', name: '@openclient/media-core', dirName: 'media-core',
+    description: 'Zero-Shaka playback controller, BIF/Trickplay, subtitles, QoE beacons, stream keep-alive, plugins & watchers.',
+    source: {
+      type: 'domain-slice',
+      domain: 'media',
+      files: ['adBreakManager', 'audioQueue', 'bifParser', 'bifTypes', 'castController', 'downloadManager', 'subtitleParser', 'syncPlayController', 'types'],
+      subdirs: ['playback', 'plugins', 'selectors', 'utils', 'watchers', 'jellyfin'],
+    },
+    internalDeps: ['@openclient/core', '@openclient/platform'], externalDeps: NO_DEPS,
   },
   {
-    id: 'primitives', name: '@openclient/sbc-primitives', dirName: 'sbc-primitives',
-    description: '8 primitive UI Web Components: button, modal, side-nav, virtual-keyboard, notifications, app-version, responsive-image, devtools.',
-    source: { type: 'component-family', subdirs: ['primitives'] }, internalDeps: ['@openclient/sbc-core', '@openclient/sbc-dom-utils'], externalDeps: BOSP_RUNTIME_DEP,
+    id: 'media-shaka', name: '@openclient/media-shaka', dirName: 'media-shaka',
+    description: 'Opt-in Shaka MSE/EME engine, FairPlay/HDCP/offline DRM & Tizen AVPlay hardware driver.',
+    source: { type: 'domain-slice', domain: 'media', subdirs: ['shaka', 'drm', 'driver'] },
+    internalDeps: ['@openclient/core', '@openclient/platform', '@openclient/media-core'], externalDeps: SHAKA_DEP,
   },
   {
-    id: 'discovery', name: '@openclient/sbc-discovery', dirName: 'sbc-discovery',
-    description: 'Catalog discovery Web Components: hero, carousel, filter-bar, release-calendar, custom-lists, trailer-preview, content-details, search & recycler-rail.',
-    source: { type: 'component-family', subdirs: ['discovery', 'recycler'] }, internalDeps: ['@openclient/sbc-dom-utils'], externalDeps: NO_DEPS,
+    id: 'media-ads', name: '@openclient/media-ads', dirName: 'media-ads',
+    description: 'Opt-in VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL client & server-side ad-insertion modules.',
+    source: { type: 'domain-slice', domain: 'media', subdirs: ['ads'] },
+    internalDeps: ['@openclient/core', '@openclient/media-core'], externalDeps: NO_DEPS,
   },
   {
-    id: 'account', name: '@openclient/sbc-account', dirName: 'sbc-account',
-    description: 'Account, server & metadata Web Components: auth-gate, avatar/backdrop pickers, profiles, server-switcher, metadata-editor & settings.',
-    source: { type: 'component-family', subdirs: ['account'] }, internalDeps: ['@openclient/sbc-core', '@openclient/sbc-dom-utils', '@openclient/sbc-atoms'], externalDeps: NO_DEPS,
+    id: 'media-books', name: '@openclient/media-books', dirName: 'media-books',
+    description: 'Opt-in zero-dependency binary CBZ/EPUB/PDF archive decoders with ZIP-slip guards.',
+    source: { type: 'domain-slice', domain: 'media', subdirs: ['books'] },
+    internalDeps: [], externalDeps: NO_DEPS,
   },
   {
-    id: 'flows', name: '@openclient/sbc-flows', dirName: 'sbc-flows',
-    description: 'Lifecycle & billing flow Web Components: compliance-gate, account-migration/SSO, onboarding, paywall, profile-manager, settings-router, error & end-slate.',
-    source: { type: 'component-family', subdirs: ['flows'] }, internalDeps: ['@openclient/sbc-core', '@openclient/sbc-platform', '@openclient/sbc-dom-utils', '@openclient/sbc-atoms'], externalDeps: NO_DEPS,
+    id: 'ui-kit', name: '@openclient/ui-kit', dirName: 'ui-kit',
+    description: 'BaseElement/Shadow DOM utilities, design tokens, 8 atomic & 8 primitive <sbc-*> Web Components.',
+    source: { type: 'ui-kit', subdirs: ['atoms', 'primitives'] },
+    internalDeps: ['@openclient/core'], externalDeps: BOSP_RUNTIME_DEP,
+    subpathExports: { './tokens': './dist/tokens', './dom-utils': './dist/domUtils' },
   },
   {
-    id: 'player', name: '@openclient/sbc-player', dirName: 'sbc-player',
-    description: 'Composable player Web Components: video-player, content-rating-bug, live-badge, skip-button, qos-hud & BIF thumb preview.',
-    source: { type: 'component-family', subdirs: ['video-player'] }, internalDeps: ['@openclient/sbc-core', '@openclient/sbc-media', '@openclient/sbc-dom-utils'], externalDeps: NO_DEPS,
+    id: 'ui-player', name: '@openclient/ui-player', dirName: 'ui-player',
+    description: 'Composable <sbc-video-player> shell, content-rating bug, live badge, skip button, QoS HUD & BIF preview.',
+    source: { type: 'component-family', subdirs: ['video-player'] },
+    internalDeps: ['@openclient/core', '@openclient/media-core', '@openclient/media-shaka', '@openclient/ui-kit'], externalDeps: NO_DEPS,
   },
   {
-    id: 'ecosystem', name: '@openclient/sbc-ecosystem', dirName: 'sbc-ecosystem',
-    description: 'Streaming ecosystem Web Components: live-tv, syncplay, music-hub, book-reader, photo-viewer, downloads, cast, subtitles, admin-console & setup-wizard.',
-    source: { type: 'component-family', subdirs: ['ecosystem'] }, internalDeps: ['@openclient/sbc-dom-utils'], externalDeps: NO_DEPS,
+    id: 'ui-catalog', name: '@openclient/ui-catalog', dirName: 'ui-catalog',
+    description: 'Catalog discovery rails, virtualized recycler, account/auth/server pickers & compliance/paywall flows.',
+    source: { type: 'component-family', subdirs: ['discovery', 'recycler', 'account', 'flows'] },
+    internalDeps: ['@openclient/core', '@openclient/platform', '@openclient/ui-kit'], externalDeps: NO_DEPS,
   },
   {
-    id: 'components', name: '@openclient/sbc-components', dirName: 'sbc-components',
-    description: 'Aggregated registry and barrel re-exporting all 60 @openclient Web Components across all 7 component-family packages.',
-    source: { type: 'components-barrel' },
-    internalDeps: ['@openclient/sbc-atoms', '@openclient/sbc-primitives', '@openclient/sbc-discovery', '@openclient/sbc-account', '@openclient/sbc-flows', '@openclient/sbc-player', '@openclient/sbc-ecosystem'],
-    externalDeps: NO_DEPS,
+    id: 'ui-ecosystem', name: '@openclient/ui-ecosystem', dirName: 'ui-ecosystem',
+    description: 'Opt-in streaming ecosystem Web Components with per-vertical subpaths (Live TV, SyncPlay, Music, Books, Admin).',
+    source: { type: 'component-family', subdirs: ['ecosystem'] },
+    internalDeps: ['@openclient/ui-kit', '@openclient/media-books'], externalDeps: NO_DEPS,
+    subpathExports: {
+      './live-tv': './dist/SbcLiveTvGuide',
+      './music': './dist/SbcMusicHub',
+      './books': './dist/SbcBookReader',
+      './admin': './dist/SbcServerAdminConsole',
+      './syncplay': './dist/SbcSyncPlayRoom',
+    },
   },
   {
-    id: 'umbrella', name: '@openclient/shared-browser-client-components', dirName: 'shared-browser-client-components',
-    description: 'Full umbrella package re-exporting all @openclient/sbc-* core, platform, backend, media & component packages.',
+    id: 'all', name: '@openclient/all', dirName: 'all',
+    description: 'Single convenience umbrella re-exporting all @openclient/* core, platform, backend, media & UI packages.',
     source: { type: 'umbrella' },
-    internalDeps: ['@openclient/sbc-core', '@openclient/sbc-platform', '@openclient/sbc-backend', '@openclient/sbc-media', '@openclient/sbc-components'],
+    internalDeps: [
+      '@openclient/core', '@openclient/platform', '@openclient/backend-contract', '@openclient/backend-jellyfin',
+      '@openclient/backend-ott', '@openclient/media-core', '@openclient/media-shaka', '@openclient/media-ads',
+      '@openclient/media-books', '@openclient/ui-kit', '@openclient/ui-player', '@openclient/ui-catalog', '@openclient/ui-ecosystem',
+    ],
     externalDeps: NO_DEPS,
   },
 ];
