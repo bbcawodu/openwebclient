@@ -3,9 +3,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml } from '../domUtils.ts';
-import { applyVirtualKeyToQuery } from '../discovery/SbcSearchView.ts';
-import { syncStatusAndButtons, syncTimeline } from '../video-player/playerViewSync.ts';
+import { escapeHtml } from '../../../dist-lib/components/domUtils.js';
+import { applyVirtualKeyToQuery } from '../../../dist-lib/components/discovery/SbcSearchView.js';
+import { syncStatusAndButtons, syncTimeline } from '../../../dist-lib/components/video-player/playerViewSync.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const COMPONENTS_DIR = path.resolve(__dirname, '..');

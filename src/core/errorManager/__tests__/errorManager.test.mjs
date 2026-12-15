@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createEventBus } from '../../eventBus.ts';
-import { createDefaultClientState, createReactiveStore } from '../../store/index.ts';
+import { createEventBus } from '../../../../dist-lib/core/eventBus.js';
+import { createDefaultClientState, createReactiveStore } from '../../../../dist-lib/core/store/index.js';
 import {
   AppErrorCodes,
   BusinessRestrictionErrorCodes,
@@ -10,7 +10,7 @@ import {
   createBusinessRestrictionError,
   createErrorManager,
   getRouteErrorPrefix,
-} from '../index.ts';
+} from '../../../../dist-lib/core/errorManager/index.js';
 
 describe('ErrorManager', () => {
   let eventBus;

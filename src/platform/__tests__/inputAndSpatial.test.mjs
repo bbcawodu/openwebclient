@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createEventBus } from '../../core/eventBus.ts';
+import { createEventBus } from '../../../dist-lib/core/eventBus.js';
 import {
   createGamepadPoller,
   createInputManager,
   extractGamepadActions,
   INPUT_ACTIONS,
   resolveAxisDirection,
-} from '../input/index.ts';
+} from '../../../dist-lib/platform/input/index.js';
 import {
   collectFocusableElements,
   createSpatialDomNavigator,
   findNearestRectInDirection,
-} from '../spatialDomNavigator.ts';
+} from '../../../dist-lib/platform/spatialDomNavigator.js';
 
 describe('createInputManager', () => {
   let eventBus;

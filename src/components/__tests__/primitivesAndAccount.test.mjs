@@ -10,7 +10,7 @@ import {
   SbcSettingsPanel,
   SbcSideNav,
   SbcVirtualKeyboard,
-} from '../index.ts';
+} from '../../../dist-lib/components/index.js';
 import { mountComponent } from './domTestHarness.mjs';
 
 describe('Primitives Web Components (DOM & CustomEvents)', () => {

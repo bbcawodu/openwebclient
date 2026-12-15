@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import {
   createAccessibilityAnnouncer,
   createTelemetryPipeline,
-} from '../analytics.ts';
-import { createAppAnalyticsPlugin } from '../createAppAnalyticsPlugin.ts';
-import { createEventBus } from '../eventBus.ts';
-import { createPluginRegistry } from '../pluginRegistry.ts';
+} from '../../../dist-lib/core/analytics.js';
+import { createAppAnalyticsPlugin } from '../../../dist-lib/core/createAppAnalyticsPlugin.js';
+import { createEventBus } from '../../../dist-lib/core/eventBus.js';
+import { createPluginRegistry } from '../../../dist-lib/core/pluginRegistry.js';
 
 describe('createTelemetryPipeline & createAccessibilityAnnouncer', () => {
   let eventBus;

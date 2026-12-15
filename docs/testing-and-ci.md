@@ -5,7 +5,8 @@
 **`shared-browser-client-components` — Unit/contract suites, headless Chromium Workbench smoke checks, ES2017 legacy builds & RFC-001 gates**
 
 [![Back to README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](../README.md)
-[![Tests: 156 Passing](https://img.shields.io/badge/Tests-156%2F156%20Passing-22c55e.svg)](#verification-commands)
+[![Tests: 221 Passing](https://img.shields.io/badge/Tests-221%2F221%20Passing-22c55e.svg)](#verification-commands)
+[![Coverage Gate](https://img.shields.io/badge/Coverage-95.5%25%20L%20%7C%2075.8%25%20B%20%7C%2090.7%25%20F-10b981.svg)](#verification-commands)
 [![RFC-001 Audit](https://img.shields.io/badge/RFC--001-AST%20Lint%20%2B%20Audit-6366f1.svg)](#verification-commands)
 
 [README](../README.md) · [Architecture](./architecture.md) · [Directory Structure](./directory-structure.md) · [Contributing](../CONTRIBUTING.md)
@@ -27,7 +28,8 @@
 | `npm run publish:plan` | Prepares all 14 `@openclient/*` packages and topologically plans publishing via `@build-once-spa/npm-publisher` |
 | `npm run bench:tv` | Measures gzipped `dist-lib/` footprint per domain & enforces Smart TV budgets (`<= 55 KB` core+platform, `<= 165 KB` full library) |
 | `npm run quality:check` | Enforces `.github/PULL_REQUEST_TEMPLATE.md` contract via `@build-once-spa/deploy-cli` |
-| `npm test` | Rebuilds `dist-lib/` and executes all 156 `node:test` suites (unit, contract, TV budget/zero-leak, CBZ/EPUB/PDF decoders, Shadow-DOM WCAG, Jellyfin/OTT parity, and Chromium smoke) |
+| `npm test` | Rebuilds `dist-lib/` and executes all 221 `node:test` suites (unit, contract, TV budget/zero-leak, CBZ/EPUB/PDF decoders, Shadow-DOM WCAG, Jellyfin/OTT parity, and Chromium smoke) |
+| `npm run test:coverage:gate` | Enforces RFC-001 §10.4 coverage safety floors (`lines >= 80%`, `branches >= 75%`, `functions >= 80%`) across `dist-lib/**` |
 | `npm run dev:edge` | Runs the local CloudFront + S3 edge simulator from `build-once-spa-platform` against `dist/` |
 
 ---
@@ -54,4 +56,5 @@
 ## CI/CD & Quality Gates
 
 - **Reusable GitHub Actions Workflow:** `.github/workflows/preview-release.yml` delegates PR preview hosting, live verification, and release promotion directly to `bbcawodu/Build-Once-SPA-Platform/.github/workflows/spa-preview-release.yml@main`.
-- **RFC-001 Static Audit:** Enforces `<= 150 LOC` per non-test source file, `<= 1` exported class/file, barrel `index.ts` in every source directory, zero sibling shims, zero `: any` / `@ts-*` escape hatches, selector-only store reads, and zero `navigator.userAgent` leaks outside `src/platform/`.
+- **PR & `main` Merge Gate:** `.github/workflows/pr-merge-gate.yml` + `.github/rulesets/main-branch-protection.json` + `.github/CODEOWNERS` reject PRs and merges to `main` if strict TS, RFC-001 §7.5 AST lint, `test:coverage:gate` (`80/75/80`), `publish:plan`, or PR template quality sections fail.
+- **RFC-001 Static Audit:** Enforces `<= 150 LOC` per non-test source file, `<= 1` exported class/file, barrel `index.ts` in every source directory, zero sibling shims, zero `: any` / `@ts-*` escape hatches, §7.5 contract JSDoc + semantic spacing, selector-only store reads, and zero `navigator.userAgent` leaks outside `src/platform/`.

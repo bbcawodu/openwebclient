@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { createJsonHttpClient, computeBackoffDelayMs, parseRetryAfterMs } from '../../backend/index.ts';
-import { createErrorManager, createEventBus, createNetworkMonitor, createPluginRegistry } from '../../core/index.ts';
+import { createJsonHttpClient, computeBackoffDelayMs, parseRetryAfterMs } from '../../../dist-lib/backend/index.js';
+import { createErrorManager, createEventBus, createNetworkMonitor, createPluginRegistry } from '../../../dist-lib/core/index.js';
 import {
   buildBifBuffer,
   createPalNonceAdapter,
@@ -11,14 +11,14 @@ import {
   createStreamKeepAlivePlugin,
   parseBif,
   parseVastXml,
-} from '../index.ts';
+} from '../../../dist-lib/media/index.js';
 import {
   SbcEndSlate,
   SbcLiveCountdown,
   SbcVideoPlayer,
   computeLiveEventStatus,
   createBifThumbPreview,
-} from '../../components/index.ts';
+} from '../../../dist-lib/components/index.js';
 import { mountComponent } from '../../components/__tests__/domTestHarness.mjs';
 
 describe('P0 HTTP Middleware, Network Monitor & Batched QoE Transport', () => {

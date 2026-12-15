@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createEventBus } from '../eventBus.ts';
-import { mockFactory } from '../mockFactory.ts';
-import { createPluginRegistry } from '../pluginRegistry.ts';
-import { generateQrMatrix, renderQrSvg } from '../qrSvg.ts';
+import { createEventBus } from '../../../dist-lib/core/eventBus.js';
+import { mockFactory } from '../../../dist-lib/core/mockFactory.js';
+import { createPluginRegistry } from '../../../dist-lib/core/pluginRegistry.js';
+import { generateQrMatrix, renderQrSvg } from '../../../dist-lib/core/qrSvg.js';
 
 describe('generateQrMatrix & renderQrSvg', () => {
   it('generates a deterministic 25x25 matrix with corner finder patterns and valid SVG', () => {

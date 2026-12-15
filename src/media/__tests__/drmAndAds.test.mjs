@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createEventBus } from '../../core/eventBus.ts';
-import { createAdBreakManager } from '../adBreakManager.ts';
-import { createDrmController } from '../drm/index.ts';
+import { createEventBus } from '../../../dist-lib/core/eventBus.js';
+import { createAdBreakManager } from '../../../dist-lib/media/adBreakManager.js';
+import { createDrmController } from '../../../dist-lib/media/drm/index.js';
 
 describe('createAdBreakManager', () => {
   let eventBus;

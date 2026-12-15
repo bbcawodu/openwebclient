@@ -4,8 +4,8 @@ import {
   createDeviceContext,
   detectTargetPlatform,
   PLATFORM_PROFILES,
-} from '../deviceContext.ts';
-import { DeployedDeviceKey } from '../enums.ts';
+} from '../../../dist-lib/platform/deviceContext.js';
+import { DeployedDeviceKey } from '../../../dist-lib/platform/enums.js';
 
 describe('createDeviceContext & PLATFORM_PROFILES', () => {
   it('supports all 14 canonical client targets across browser, smart-tv, and console classes', () => {

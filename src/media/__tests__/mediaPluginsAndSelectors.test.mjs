@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
-import { createEventBus } from '../../core/eventBus.ts';
-import { createPluginRegistry } from '../../core/pluginRegistry.ts';
-import { createDefaultClientState, createReactiveStore } from '../../core/store/index.ts';
+import { createEventBus } from '../../../dist-lib/core/eventBus.js';
+import { createPluginRegistry } from '../../../dist-lib/core/pluginRegistry.js';
+import { createDefaultClientState, createReactiveStore } from '../../../dist-lib/core/store/index.js';
 import {
   createPlaybackEngine,
   createPlayerAnalyticsPlugin,
@@ -12,7 +12,7 @@ import {
   episodeSelectors,
   markCorruptVideos,
   setCatalogWatchers,
-} from '../index.ts';
+} from '../../../dist-lib/media/index.js';
 
 describe('markCorruptVideos & createEpisodeSelectors', () => {
   afterEach(() => {

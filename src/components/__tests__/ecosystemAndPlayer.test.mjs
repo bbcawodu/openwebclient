@@ -9,7 +9,7 @@ import {
   SbcSubtitlePreviewer,
   SbcSyncPlayPanel,
   SbcVideoPlayer,
-} from '../index.ts';
+} from '../../../dist-lib/components/index.js';
 import { mountComponent } from './domTestHarness.mjs';
 
 describe('Ecosystem Web Components (Live TV, SyncPlay, Audio, Downloads, Cast, Subtitles, Admin)', () => {

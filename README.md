@@ -9,7 +9,8 @@
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Web Components: 60](https://img.shields.io/badge/Web%20Components-60%20sbc--*-0ea5e9.svg)](#60-modular-web-components-srccomponents--14-openclient-packages)
 [![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openclient%2F*-6366f1.svg)](#60-modular-web-components-srccomponents--14-openclient-packages)
-[![Tests: 156 Passing](https://img.shields.io/badge/Tests-156%2F156%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
+[![Tests: 221 Passing](https://img.shields.io/badge/Tests-221%2F221%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
+[![Coverage Gate](https://img.shields.io/badge/Coverage-95.5%25%20L%20%7C%2075.8%25%20B%20%7C%2090.7%25%20F-10b981.svg)](./docs/testing-and-ci.md)
 [![TV Budget: 123.8 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Budget-123.8%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 
 [Visual Walkthrough & Demo (`DEMO.md`)](./DEMO.md) · [Architecture](./docs/architecture.md) · [Directory Map](./docs/directory-structure.md) · [Testing & CI](./docs/testing-and-ci.md) · [Localization](./docs/localization.md) · [Contributing](./CONTRIBUTING.md)

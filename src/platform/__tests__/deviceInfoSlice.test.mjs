@@ -9,7 +9,7 @@ import {
   selectDeviceContext,
   selectIsAnOldDevice,
   selectTargetId,
-} from '../index.ts';
+} from '../../../dist-lib/platform/index.js';
 
 describe('DeviceInfoSlice & supportedDevices', () => {
   afterEach(() => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createEventBus } from '../eventBus.ts';
+import { createEventBus } from '../../../dist-lib/core/eventBus.js';
 
 describe('createEventBus', () => {
   let sut;

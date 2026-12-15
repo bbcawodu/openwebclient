@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { runTvBudgetBenchmark } from '../../../scripts/benchmark-tv-budgets.ts';
-import { createBifThumbPreview } from '../../components/video-player/bifThumbPreview.ts';
+import { createBifThumbPreview } from '../../../dist-lib/components/video-player/bifThumbPreview.js';
 import {
   PUBLIC_SHAKA_DEMO_STREAMS,
   SAMPLE_ASS_SUBTITLE_TRACK,
@@ -9,9 +9,9 @@ import {
   buildBifBuffer,
   createLazyJassubBridge,
   parseBif,
-} from '../../index.ts';
+} from '../../../dist-lib/index.js';
 import { mountComponent } from '../../components/__tests__/domTestHarness.mjs';
-import { computeVirtualWindow } from '../../components/recycler/computeVirtualWindow.ts';
+import { computeVirtualWindow } from '../../../dist-lib/components/recycler/computeVirtualWindow.js';
 
 describe('Smart TV Performance Budgets, Zero-Leak Teardown & Lazy JASSUB / Shaka Demo', () => {
   it('stays strictly under Smart TV gzipped bundle-size budgets across all 60 Web Components', async () => {

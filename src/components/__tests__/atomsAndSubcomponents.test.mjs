@@ -18,7 +18,7 @@ import {
   SbcSkipButton,
   SbcSpinner,
   computeProgressPercent,
-} from '../index.ts';
+} from '../../../dist-lib/components/index.js';
 import { mountComponent } from './domTestHarness.mjs';
 
 describe('Modular Atomic UI & Composable Player/Profile Sub-Components', () => {

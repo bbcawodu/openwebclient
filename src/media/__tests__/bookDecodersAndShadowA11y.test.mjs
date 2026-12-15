@@ -9,7 +9,7 @@ import {
   decodePdfDocument,
   parseZipArchive,
   runA11yAudit,
-} from '../../index.ts';
+} from '../../../dist-lib/index.js';
 import { mountComponent } from '../../components/__tests__/domTestHarness.mjs';
 
 describe('Binary Book Decoders (CBZ / EPUB / PDF) & Shadow-DOM WCAG Audit', () => {

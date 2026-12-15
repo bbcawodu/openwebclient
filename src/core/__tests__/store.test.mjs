@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createEventBus } from '../eventBus.ts';
+import { createEventBus } from '../../../dist-lib/core/eventBus.js';
 import {
   createComputed,
   createDefaultClientState,
   createReactiveStore,
   createSignal,
-} from '../store/index.ts';
+} from '../../../dist-lib/core/store/index.js';
 
 describe('Reactive Store & Signals', () => {
   let eventBus;

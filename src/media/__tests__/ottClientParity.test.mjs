@@ -29,7 +29,7 @@ import {
   renderSsrDocument,
   resolveHdcpResolutionCap,
   runA11yAudit,
-} from '../../index.ts';
+} from '../../../dist-lib/index.js';
 
 describe('OTT Client App Parity — Ads, Consent, Observability, DRM, OEM Billing, Web UX, SW/SSR & WCAG', () => {
   it('parses VMAP 1.0 multi-break XML in pre/mid/post order and bridges IMA, OMID, and TrueX', async () => {

@@ -10,7 +10,7 @@ import {
   SbcRecyclerRail,
   SbcSearchView,
   SbcSettingsRouter,
-} from '../index.ts';
+} from '../../../dist-lib/components/index.js';
 import { mountComponent } from './domTestHarness.mjs';
 
 describe('Discovery & Virtualized Rail Web Components', () => {
