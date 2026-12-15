@@ -1,4 +1,16 @@
+<div align="center">
+
 # Security Policy
+
+**`shared-browser-client-components` — Supported versions, responsible disclosure & security boundaries**
+
+[![Back to README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](./README.md)
+[![Contributing](https://img.shields.io/badge/Docs-Contributing-6366f1.svg)](./CONTRIBUTING.md)
+
+</div>
+
+> [!CAUTION]
+> Please do **not** report security vulnerabilities through public GitHub issues. Use private vulnerability reporting or contact maintainers directly.
 
 ## Supported Versions
 

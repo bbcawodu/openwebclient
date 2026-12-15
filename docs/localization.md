@@ -1,6 +1,18 @@
-# Localization Guide (`shared-browser-client-components`)
+<div align="center">
 
-`shared-browser-client-components` ships with a zero-dependency internationalization engine (`src/core/i18n.ts`) and 7 built-in dictionaries (`src/core/locales.ts`).
+# Localization Guide
+
+**`shared-browser-client-components` — Zero-dependency `i18n` engine, 7 built-in dictionaries, pluralization & RTL `ar-SA` layout support**
+
+[![Back to README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](../README.md)
+[![Locales: 7 Built-In](https://img.shields.io/badge/Locales-7%20Built--In%20%2B%20RTL-22c55e.svg)](#built-in-locales)
+
+[README](../README.md) · [Architecture](./architecture.md) · [Testing & CI](./testing-and-ci.md)
+
+</div>
+
+> [!NOTE]
+> `shared-browser-client-components` ships with a zero-dependency internationalization engine (`src/core/i18n.ts`), 7 built-in dictionaries (`src/core/locales.ts`), and dependency-injected component localization (`setComponentTranslator` / `tComponent`).
 
 ---
 

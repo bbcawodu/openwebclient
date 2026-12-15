@@ -1,8 +1,38 @@
-# Shared Browser Client Components (`shared-browser-client-components`)
+<div align="center">
 
-> **Framework-agnostic, strictly typed TypeScript, event-driven/reactive Web Component library, Dependency-Injected Backend Contract (`MediaBackendContract`), unified Pointer + Touch + Smart TV LRUD + Gamepad input, `DeviceContext` capability profiles, and production MSE/EME/Ad/QoE media pipeline for Desktop/Mobile Browsers, Smart TVs, and Game Consoles.**
+# Shared Browser Client Components
 
-MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—built on standard ES Modules, `EventTarget`/`CustomEvent`, reactive signals, and **60 modular Custom Elements (`sbc-*`)** published across **14 granular `@openclient/*` npm packages**.
+**Part of the OpenClient Media Ecosystem — Zero-framework, strictly typed TypeScript Web Components, DI Backend Contract (`MediaBackendContract`), 14-target `DeviceContext` & production MSE/EME/Ad/QoE media pipeline**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Zero React / Vue](https://img.shields.io/badge/Frameworks-0%20React%20%7C%200%20Vue-22c55e.svg)](#problems-solved)
+[![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Web Components: 60](https://img.shields.io/badge/Web%20Components-60%20sbc--*-0ea5e9.svg)](#60-modular-web-components-srccomponents--14-openclient-packages)
+[![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openclient%2F*-6366f1.svg)](#60-modular-web-components-srccomponents--14-openclient-packages)
+[![Tests: 149 Passing](https://img.shields.io/badge/Tests-149%2F149%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
+
+[Architecture](./docs/architecture.md) · [Directory Map](./docs/directory-structure.md) · [Testing & CI](./docs/testing-and-ci.md) · [Localization](./docs/localization.md) · [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md)
+
+</div>
+
+> [!NOTE]
+> MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—built on standard ES Modules, `EventTarget`/`CustomEvent`, reactive signals, and **60 modular Custom Elements (`sbc-*`)** published across **14 granular `@openclient/*` npm packages**.
+
+<details>
+<summary><b>Table of Contents</b></summary>
+
+- [Problems Solved](#problems-solved)
+- [Architecture Overview](#architecture-overview)
+- [Prerequisites](#prerequisites)
+- [Getting Started](#getting-started)
+- [Backend Dependency Injection (`src/backend/`)](#backend-dependency-injection-srcbackend)
+- [Production Media, Ad & Telemetry Stack (`src/media/`)](#production-media-ad--telemetry-stack-srcmedia)
+- [60 Modular Web Components (`src/components/`)](#60-modular-web-components-srccomponents--14-openclient-packages)
+- [Supported Platforms & Browsers](#supported-platforms--browsers)
+- [Strict Delegation to `build-once-spa-platform`](#strict-delegation-to-build-once-spa-platform)
+- [Documentation](#documentation)
+
+</details>
 
 ---
 

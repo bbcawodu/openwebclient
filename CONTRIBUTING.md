@@ -1,6 +1,17 @@
+<div align="center">
+
 # Contributing to `shared-browser-client-components`
 
-Thank you for contributing to `shared-browser-client-components`. This guide defines the architecture, TypeScript, modularity, localization, and pull-request standards required for every contribution.
+**Architecture, strict TypeScript, RFC-001 modularity, localization & pull-request guidelines**
+
+[![Back to README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](./README.md)
+[![Code of Conduct](https://img.shields.io/badge/Community-Code%20of%20Conduct-6366f1.svg)](./CODE_OF_CONDUCT.md)
+[![Security Policy](https://img.shields.io/badge/Security-Policy-ef4444.svg)](./SECURITY.md)
+
+</div>
+
+> [!IMPORTANT]
+> If you are planning a major architectural change or new component family, please open an issue first so we can align on the `MediaBackendContract` and `@openclient/*` package boundaries before writing code.
 
 ---
 

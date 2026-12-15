@@ -1,4 +1,29 @@
-# Architecture Guide (`shared-browser-client-components`)
+<div align="center">
+
+# Architecture Guide
+
+**`shared-browser-client-components` — Layered modules, unidirectional reactive store, DI backends, EventBus plugins & media/ad/QoE pipeline**
+
+[![Back to README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](../README.md)
+[![Directory Structure](https://img.shields.io/badge/Docs-Directory%20Map-6366f1.svg)](./directory-structure.md)
+[![Testing & CI](https://img.shields.io/badge/Docs-Testing%20%26%20CI-22c55e.svg)](./testing-and-ci.md)
+
+[README](../README.md) · [Directory Structure](./directory-structure.md) · [Testing & CI](./testing-and-ci.md) · [Localization](./localization.md)
+
+</div>
+
+<details>
+<summary><b>Table of Contents</b></summary>
+
+- [Design Principles](#design-principles)
+- [Layered Module Architecture](#layered-module-architecture)
+- [Core & State Architecture (`src/core/`)](#core--state-architecture-srccore)
+- [Backend HTTP Resilience & DI (`src/backend/`)](#backend-http-resilience--di-srcbackend)
+- [Media, Ad & QoE Pipeline (`src/media/`)](#media-ad--qoe-pipeline-srcmedia)
+
+</details>
+
+---
 
 ## Design Principles
 

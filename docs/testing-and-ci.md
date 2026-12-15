@@ -1,14 +1,32 @@
-# Testing & CI Guide (`shared-browser-client-components`)
+<div align="center">
+
+# Testing & CI Guide
+
+**`shared-browser-client-components` — Unit/contract suites, headless Chromium Workbench smoke checks, ES2017 legacy builds & RFC-001 gates**
+
+[![Back to README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](../README.md)
+[![Tests: 149 Passing](https://img.shields.io/badge/Tests-149%2F149%20Passing-22c55e.svg)](#verification-commands)
+[![RFC-001 Audit](https://img.shields.io/badge/RFC--001-AST%20Lint%20%2B%20Audit-6366f1.svg)](#verification-commands)
+
+[README](../README.md) · [Architecture](./architecture.md) · [Directory Structure](./directory-structure.md) · [Contributing](../CONTRIBUTING.md)
+
+</div>
+
+> [!TIP]
+> All unit and contract suites run natively on Node.js `>= 22.18.0` via `node:test` with zero Jest/Vitest overhead.
 
 ## Verification Commands
 
 | Command | Purpose |
 | :--- | :--- |
 | `npm run typecheck` | Strict TypeScript validation for both library (`tsconfig.json`) and Workbench (`tsconfig.workbench.json`) |
+| `npm run lint` | Runs the TypeScript AST RFC-001 architectural linter (`0 any`, `0 @ts-*`, selector-only store reads) |
 | `npm run build:lib` | Emits browser-ready ESM and `.d.ts` declarations into `dist-lib/` |
+| `npm run build:legacy` | Compiles ES2017 legacy target (`tsconfig.legacy.json`) for Chromium 53–70 Smart TV WebViews |
 | `npm run build` | Builds `dist-lib/`, compiles Workbench, bundles with `@build-once-spa/vite`, and stamps `dist/version.json` |
+| `npm run publish:plan` | Prepares all 14 `@openclient/*` packages and topologically plans publishing via `@build-once-spa/npm-publisher` |
 | `npm run quality:check` | Enforces `.github/PULL_REQUEST_TEMPLATE.md` contract via `@build-once-spa/deploy-cli` |
-| `npm test` | Rebuilds `dist-lib/` and executes all Node `node:test` suites (unit, contract, P0 media, and Chromium smoke) |
+| `npm test` | Rebuilds `dist-lib/` and executes all 149 `node:test` suites (unit, contract, Jellyfin/OTT parity, and Chromium smoke) |
 | `npm run dev:edge` | Runs the local CloudFront + S3 edge simulator from `build-once-spa-platform` against `dist/` |
 
 ---
