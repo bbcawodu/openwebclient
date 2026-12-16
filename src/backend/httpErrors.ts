@@ -16,14 +16,19 @@ export class HttpApiError extends Error {
   readonly code: string;
   readonly domain: string;
   readonly retryable: boolean;
+  override readonly cause?: unknown;
 
   constructor(message: string, options: HttpApiErrorOptions) {
-    super(message, options.cause !== undefined ? { cause: options.cause } : undefined);
+    super(message);
     this.name = 'HttpApiError';
     this.status = options.status;
     this.code = options.code;
     this.domain = options.domain;
     this.retryable = options.retryable;
+
+    if (options.cause !== undefined) {
+      this.cause = options.cause;
+    }
   }
 }
 

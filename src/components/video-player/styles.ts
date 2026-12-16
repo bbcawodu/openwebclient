@@ -27,13 +27,13 @@ export const PLAYER_STYLES = `
     text-align: center; pointer-events: none; white-space: pre-line; display: none;
   }
   .rating-bug {
-    position: absolute; top: 14px; left: 14px;
-    background: rgba(2, 6, 23, 0.85); border-left: 3px solid #38bdf8;
+    position: absolute; top: 14px; inset-inline-start: 14px;
+    background: rgba(2, 6, 23, 0.85); border-inline-start: 3px solid #38bdf8;
     color: #f8fafc; padding: 0.35rem 0.65rem; border-radius: 4px;
     font: 700 0.8rem/1.3 system-ui, sans-serif; display: none; pointer-events: none;
   }
   .scrub-preview {
-    position: absolute; bottom: 52px; right: 12px;
+    position: absolute; bottom: 52px; inset-inline-end: 12px; max-width: calc(100% - 24px);
     background: rgba(15, 23, 42, 0.94); border: 1px solid #38bdf8;
     color: #e2e8f0; padding: 0.3rem; border-radius: 6px;
     font: 600 0.74rem ui-monospace, monospace; display: none; text-align: center;

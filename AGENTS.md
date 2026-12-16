@@ -1,0 +1,30 @@
+<div align="center">
+
+# AGENTS.md — OpenWebClient Shared Browser Components
+
+**AI agent operating contract for zero-framework strict-TypeScript Custom Elements (`sbc-*`), capability contracts, media plugins, and granular `@openclient/*` packages.**
+
+**Jump to:** &nbsp; [**🏠 README →**](./README.md) &nbsp;·&nbsp; [**🗺️ Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🏗️ Architecture →**](./docs/architecture.md)
+
+</div>
+
+---
+
+## Governing Standards & Mechanical Invariants
+
+Follow **RFC-001 v2.5**, **RFC-002 v1.5**, and **RFC-003 v1.5** across every edit:
+
+- **Zero-Framework & Zero-Platform-Awareness (`MUST`):** Zero `react` or `vue` imports; zero `navigator.userAgent`, `window.tizen`, `window.webOS`, `window.VIZIO`, `window.Hisense`, or raw `fetch()` / `eval()` inside `components/` or `views/`. Read state exclusively through `select*` selectors.
+- **Strict TypeScript & Modularity (`MUST`):** Zero `: any` or `@ts-*` suppressions; `<= 150 LOC` soft / `<= 250 LOC` hard ceiling per non-test file; one exported class per file; barrel `index.ts` in every source directory; RFC-001 §7.5 contract JSDoc and phase-separated blank lines.
+- **Legacy Smart TV, RTL & Defensive Error Hygiene (`MUST` / `SHOULD`):**
+  - Assign `this.cause = cause` explicitly on `Error` subclasses (`HttpApiError`) rather than relying solely on ES2022 `super(message, { cause })`.
+  - Zero silent empty `catch {}` blocks in production code; guard untrusted iterables and handle empty user collections gracefully.
+  - Log non-critical background enrichment failures (`watch-history`, `skip-cues`, `presence`) via `console.warn` and expected `BEX-*` gates via `info` — never `console.error`.
+  - Use RTL-safe CSS logical properties (`inset-inline-start`/`end`, `border-inline-start`), viewport-clamped overlays, universal `BaseElement` disconnect teardown, and `createViewportReclaimer` focus-pinned reclamation.
+- **Package Inspectability & Toolchain (`MUST` / `SHOULD`):** Keep `.nvmrc` aligned with `package.json` `"engines"`, preserve `"src"` + `.d.ts.map` + `"@openclient/source"` in emitted `@openclient/*` packages, and wire new components in `src/components/registry.ts` + package specs.
+
+## Required Verification Before Completing Changes
+
+```bash
+npm run typecheck && npm run lint && npm run build && npm run build:legacy && npm test && npm run coverage:gate && npm run quality:check
+```

@@ -578,9 +578,22 @@ describe('DRM Controller, Episode Selectors & QoE Beacon Transport', () => {
       assert.equal(await plugin.submitProgress({ videoId: 'v1', checkpoint: Number.NaN }), null);
       assert.equal(await plugin.submitProgress({ videoId: 'v1', checkpoint: 0 }), null);
 
-      assert.equal(await plugin.submitProgress({ videoId: 'v1', checkpoint: 15.9 }), null);
-      assert.equal(await plugin.submitProgress({ videoId: 'v1', checkpoint: 15.2 }), null);
-      assert.ok(await plugin.submitProgress({ videoId: 'v1', checkpoint: 30.5 }));
+      const warnLogs = [];
+      const errorLogs = [];
+      const origWarn = console.warn;
+      const origError = console.error;
+      console.warn = (...args) => warnLogs.push(args.join(' '));
+      console.error = (...args) => errorLogs.push(args.join(' '));
+      try {
+        assert.equal(await plugin.submitProgress({ videoId: 'v1', checkpoint: 15.9 }), null);
+        assert.equal(await plugin.submitProgress({ videoId: 'v1', checkpoint: 15.2 }), null);
+        assert.ok(await plugin.submitProgress({ videoId: 'v1', checkpoint: 30.5 }));
+      } finally {
+        console.warn = origWarn;
+        console.error = origError;
+      }
+      assert.equal(errorLogs.length, 0);
+      assert.ok(warnLogs.some((msg) => msg.includes('Unable to persist playback progress')));
       assert.equal(reported[0].checkpointSec, 30);
 
       bus.emit('playback:timeupdate', { itemId: 'v1', positionSec: 45, durationSec: 100 });

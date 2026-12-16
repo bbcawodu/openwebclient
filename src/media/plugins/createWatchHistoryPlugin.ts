@@ -59,7 +59,7 @@ export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): Watc
         audioLocale: payload.audioLocale,
       });
     } catch (error: unknown) {
-      console.error(`Error setting playback progress for video ${payload.videoId}:`, error);
+      console.warn(`Unable to persist playback progress for video ${payload.videoId}:`, error);
       return null;
     }
   }
