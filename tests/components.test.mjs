@@ -101,7 +101,7 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
     const useBrowser = Boolean(findSystemChromeExecutable());
     const report = await verifyLiveDeployment({
       url: `${baseUrl}/previews/pr-142/`,
-      expectedSha: '1111aaaa',
+      expectedSha: (process.env.GITHUB_SHA || '1111aaaa').slice(0, 8),
       deepLinkPath: 'items/item-2',
       previewToken: 'workbench-qa',
       browserSmoke: useBrowser
