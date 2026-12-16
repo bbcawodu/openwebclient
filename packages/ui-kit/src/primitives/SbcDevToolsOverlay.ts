@@ -1,13 +1,45 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
+import { DEVTOOLS_OVERLAY_STYLES } from './devToolsStyles.ts';
 
-/** Diagnostic snapshot of target metadata, feature flags, QoS metrics, and recent events. */
+/** Selectable option rendered as an LRUD-safe pill button inside `<sbc-devtools-overlay>`. */
+export interface DevToolsOptionItem {
+  readonly id: string;
+  readonly label: string;
+}
+
+/** Diagnostic snapshot of theme, target, backend source, feature flags, QoS metrics, and recent events. */
 export interface DevToolsSnapshot {
   targetId?: string;
+  targetOptions?: ReadonlyArray<DevToolsOptionItem>;
+  themeId?: string;
+  themeOptions?: ReadonlyArray<DevToolsOptionItem>;
   backendId?: string;
+  backendFlavor?: string;
+  backendOptions?: ReadonlyArray<DevToolsOptionItem>;
+  capabilitySummary?: string;
+  route?: string;
   basePath?: string;
   flags?: Record<string, unknown>;
   qos?: Record<string, unknown>;
   recentEvents?: ReadonlyArray<{ eventName: string; timestamp?: number }>;
+}
+
+function renderPillGroup(
+  kind: 'theme' | 'target' | 'source',
+  label: string,
+  activeId: string | undefined,
+  options: ReadonlyArray<DevToolsOptionItem> | undefined,
+): string {
+  if (!options || options.length === 0) return '';
+
+  const buttons = options
+    .map((opt) => {
+      const active = opt.id === activeId;
+      return `<button type="button" class="pill" role="radio" aria-checked="${active ? 'true' : 'false'}" data-focusable="true" data-${kind}="${escapeHtml(opt.id)}">${escapeHtml(opt.label)}</button>`;
+    })
+    .join('');
+
+  return `<div class="sec"><span class="sec-label">${escapeHtml(label)}</span><div class="pill-grid" role="radiogroup" aria-label="${escapeHtml(label)}">${buttons}</div></div>`;
 }
 
 export class SbcDevToolsOverlay extends BaseElement {
@@ -32,57 +64,98 @@ export class SbcDevToolsOverlay extends BaseElement {
     this.render();
   }
 
+  private setOpenState(next: boolean): void {
+    this._open = next;
+    this.render();
+    emitComponentEvent(this, 'sbc-devtools-toggle', { open: this._open });
+  }
+
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
+
     const s = this._snapshot;
     const flags = Object.entries(s.flags || {});
-    const events = (s.recentEvents || []).slice(-12);
+    const events = (s.recentEvents || []).slice(-10);
+    const themeGroup = renderPillGroup('theme', 'Theme Preset', s.themeId, s.themeOptions);
+    const targetGroup = renderPillGroup('target', 'Device Target', s.targetId, s.targetOptions);
+    const sourceGroup = renderPillGroup('source', 'Backend Source', s.backendFlavor, s.backendOptions);
 
     root.innerHTML = `
-      <style>
-        .bar { position: fixed; right: 12px; bottom: 12px; z-index: 9999; font-family: ui-monospace, monospace; color: #e2e8f0; }
-        .toggle { padding: 0.4rem 0.7rem; border-radius: 6px; border: 1px solid #38bdf8; background: #0f172a; color: #38bdf8; font-weight: 700; cursor: pointer; }
-        .drawer { margin-top: 0.45rem; width: 360px; max-height: 420px; overflow: auto; background: rgba(2,6,23,0.96); border: 1px solid #334155; border-radius: 10px; padding: 0.75rem; display: grid; gap: 0.65rem; font-size: 0.75rem; }
-        .sec { border-top: 1px solid #1e293b; padding-top: 0.45rem; }
-        .row { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin: 0.2rem 0; }
-        button.small { padding: 0.2rem 0.45rem; border-radius: 4px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; cursor: pointer; font-size: 0.72rem; }
-      </style>
-      <div class="bar">
-        <button type="button" class="toggle" data-action="toggle">${this._open ? 'Close DevTools' : 'DevTools'}</button>
-        ${
-          this._open
-            ? `<aside class="drawer" role="region" aria-label="Developer Diagnostics Overlay">
-                <div><strong>Target:</strong> ${escapeHtml(s.targetId || 'unknown')} · <strong>Backend:</strong> ${escapeHtml(s.backendId || 'unknown')}</div>
-                <div><strong>BasePath:</strong> ${escapeHtml(s.basePath || '/')}</div>
-                <div class="sec">
-                  <strong>Feature Flags</strong>
-                  ${flags
+      <style>${DEVTOOLS_OVERLAY_STYLES}</style>
+      <button type="button" class="trigger" data-action="toggle" data-focusable="true" aria-expanded="${this._open ? 'true' : 'false'}" aria-label="Open Developer Tools">
+        <span class="trigger-dot" aria-hidden="true"></span>
+        <span>${this._open ? 'Close Lab' : 'DevTools'}</span>
+        <span class="kbd">Shift+D</span>
+      </button>
+      ${
+        this._open
+          ? `<div class="backdrop" data-action="close"></div>
+            <aside class="drawer" role="dialog" aria-modal="true" aria-label="Developer Diagnostics & Runtime Controls">
+              <div class="drawer-head">
+                <div>
+                  <h2 class="drawer-title">OpenClient DevTools</h2>
+                  <div class="drawer-sub">${escapeHtml(s.capabilitySummary || `${s.targetId || 'desktop-web'} · ${s.backendId || 'local'}`)}</div>
+                </div>
+                <button type="button" class="close-btn" data-action="close" data-focusable="true">Close</button>
+              </div>
+              ${themeGroup}
+              ${targetGroup}
+              ${sourceGroup}
+              <div class="sec">
+                <span class="sec-label">Feature Flags</span>
+                ${
+                  flags
                     .map(
-                      ([k, v]) => `<div class="row">
-                        <span>${escapeHtml(k)}: ${escapeHtml(String(v))}</span>
-                        <button type="button" class="small" data-flag="${escapeHtml(k)}">Toggle</button>
-                      </div>`,
+                      ([k, v]) => `<div class="row"><span>${escapeHtml(k)}: <strong>${escapeHtml(String(v))}</strong></span><button type="button" class="flag-btn" data-focusable="true" data-flag="${escapeHtml(k)}">Toggle</button></div>`,
                     )
-                    .join('') || '<div>None</div>'}
+                    .join('') || '<div class="meta-box">No active feature flags</div>'
+                }
+              </div>
+              <div class="sec">
+                <span class="sec-label">Runtime Telemetry</span>
+                <div class="meta-box">
+                  <div><strong>Target:</strong> ${escapeHtml(s.targetId || 'unknown')} · <strong>Backend:</strong> ${escapeHtml(s.backendId || 'unknown')}</div>
+                  <div><strong>Route:</strong> ${escapeHtml(s.route || '/')} · <strong>Base:</strong> ${escapeHtml(s.basePath || '/')}</div>
+                  <pre>${escapeHtml(JSON.stringify(s.qos || {}, null, 2))}</pre>
                 </div>
-                <div class="sec">
-                  <strong>QoS Snapshot</strong>
-                  <pre style="margin:0.2rem 0;white-space:pre-wrap;">${escapeHtml(JSON.stringify(s.qos || {}, null, 2))}</pre>
-                </div>
-                <div class="sec">
-                  <strong>Recent Events (${events.length})</strong>
-                  ${events.map((e) => `<div>• ${escapeHtml(e.eventName)}</div>`).join('') || '<div>No events yet</div>'}
-                </div>
-              </aside>`
-            : ''
-        }
-      </div>
+              </div>
+              <div class="sec">
+                <span class="sec-label">Recent Events (${events.length})</span>
+                <div class="meta-box">${events.map((e) => `<div>• ${escapeHtml(e.eventName)}</div>`).join('') || 'No events recorded yet'}</div>
+              </div>
+            </aside>`
+          : ''
+      }
     `;
 
     root.querySelector('button[data-action="toggle"]')?.addEventListener('click', () => {
-      this._open = !this._open;
-      this.render();
+      this.setOpenState(!this._open);
+    });
+
+    root.querySelectorAll('[data-action="close"]').forEach((el) => {
+      el.addEventListener('click', () => this.setOpenState(false));
+    });
+
+    root.querySelectorAll('button[data-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const themeId = btn.getAttribute('data-theme') || '';
+        if (themeId) emitComponentEvent(this, 'sbc-devtools-theme-change', { themeId });
+      });
+    });
+
+    root.querySelectorAll('button[data-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-target') || '';
+        if (targetId) emitComponentEvent(this, 'sbc-devtools-target-change', { targetId });
+      });
+    });
+
+    root.querySelectorAll('button[data-source]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const flavor = btn.getAttribute('data-source') || '';
+        if (flavor) emitComponentEvent(this, 'sbc-devtools-source-change', { flavor });
+      });
     });
 
     root.querySelectorAll('button[data-flag]').forEach((btn) => {

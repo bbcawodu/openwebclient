@@ -108,5 +108,7 @@ export function normalizeMediaItem(raw: RawMediaItemInput = {}): MediaItem {
     artist: raw.artist ?? raw.AlbumArtist ?? null,
     album: raw.album ?? raw.Album ?? null,
     ...(raw.number !== undefined ? { number: raw.number } : {}),
+    ...(raw.streamUrl ? { streamUrl: raw.streamUrl } : {}),
+    ...(raw.streamFormat ? { streamFormat: raw.streamFormat } : {}),
   };
 }

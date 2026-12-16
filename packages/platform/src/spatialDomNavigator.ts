@@ -23,6 +23,18 @@ const DOM_ORTHOGONAL_PENALTY = 2.75;
 const FOCUSABLE_SELECTOR =
   '[data-focusable], button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+function isHiddenSubtree(el: SpatialElementLike): boolean {
+  if (el.hidden || el.inert) return true;
+  if (el.getAttribute?.('aria-hidden') === 'true') return true;
+
+  if (typeof getComputedStyle === 'function' && typeof Element !== 'undefined' && el instanceof Element) {
+    const style = getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return true;
+  }
+
+  return false;
+}
+
 export function collectFocusableElements(root: SpatialNodeLike | null | undefined): SpatialElementLike[] {
   if (!root || typeof root.querySelectorAll !== 'function') return [];
 
@@ -31,13 +43,24 @@ export function collectFocusableElements(root: SpatialNodeLike | null | undefine
   function walk(node: SpatialNodeLike | null | undefined): void {
     if (!node || typeof node.querySelectorAll !== 'function') return;
 
-    for (const el of Array.from(node.querySelectorAll('*'))) {
+    const children =
+      'children' in node && node.children
+        ? Array.from(node.children as ArrayLike<SpatialElementLike>)
+        : Array.from(node.querySelectorAll('*'));
+
+    for (const el of children) {
+      if (isHiddenSubtree(el)) continue;
+
       if (typeof el.matches === 'function' && el.matches(FOCUSABLE_SELECTOR)) {
         results.push(el);
       }
 
       if (el.shadowRoot) {
         walk(el.shadowRoot);
+      }
+
+      if (node.children) {
+        walk(el);
       }
     }
   }
@@ -116,18 +139,30 @@ export function createSpatialDomNavigator({
     return el;
   }
 
+  function resolveDeepActiveElement(): SpatialElementLike | null {
+    if (typeof document === 'undefined') return activeElement;
+
+    let current: Element | null = document.activeElement;
+    while (current && current.shadowRoot && current.shadowRoot.activeElement) {
+      current = current.shadowRoot.activeElement;
+    }
+
+    return (current as SpatialElementLike | null) || activeElement;
+  }
+
   function move(direction: SpatialDirection | string): SpatialElementLike | null {
     const candidates = getCandidates();
     const first = candidates[0];
     if (!first) return null;
 
-    const current = activeElement ? candidates.find((c) => c.element === activeElement) : undefined;
+    const focused = resolveDeepActiveElement();
+    const current = focused ? candidates.find((c) => c.element === focused) : undefined;
     if (!current) return focusElement(first.element);
 
-    const others = candidates.filter((c) => c.element !== activeElement);
+    const others = candidates.filter((c) => c.element !== current.element);
     const next = findNearestRectInDirection(current.rect, others, direction);
 
-    return next ? focusElement(next.element) : activeElement;
+    return next ? focusElement(next.element) : current.element;
   }
 
   return Object.freeze({

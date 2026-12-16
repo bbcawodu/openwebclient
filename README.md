@@ -86,6 +86,7 @@ npm run publish:packages  # Publishes new component package versions idempotentl
 npm run build           # Builds dist-lib/ + Workbench SPA + stamps version.json
 npm run bench:tv        # Enforces Smart TV gzipped bundle-size budgets across all domains & 60 Web Components
 npm run quality:check   # Enforces PR template quality contract via @build-once-spa/deploy-cli
+npm run rfc:score       # Scores PR diff against pinned RFC-001 v2.6 manifest (injectable --rfc-repo / --rfc-source)
 npm test                # Runs all 156 unit, contract, TV budget/zero-leak, book decoder, P0 production & headless Chromium smoke tests
 npm run dev:edge        # Serves Workbench SPA via build-once-spa-platform local edge simulator
 ```

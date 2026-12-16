@@ -1,3 +1,4 @@
+export * from './comicsLibrary.ts';
 export * from './contract.ts';
 export * from './dataSanitizer.ts';
 export * from './httpClient.ts';

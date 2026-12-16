@@ -12,6 +12,7 @@ export interface SpatialRectLike {
  * Structural DOM container capable of querying descendant elements for focus discovery.
  */
 export interface SpatialNodeLike {
+  children?: ArrayLike<SpatialElementLike>;
   querySelectorAll?(selector: string): Iterable<SpatialElementLike> | ArrayLike<SpatialElementLike>;
 }
 
@@ -19,6 +20,9 @@ export interface SpatialNodeLike {
  * Focusable DOM or Shadow-DOM element inspected and focused by spatial navigation.
  */
 export interface SpatialElementLike extends SpatialNodeLike {
+  hidden?: boolean;
+  inert?: boolean;
+  getAttribute?(name: string): string | null;
   matches?(selector: string): boolean;
   shadowRoot?: SpatialNodeLike | null;
   getBoundingClientRect?(): SpatialRectLike;

@@ -47,6 +47,8 @@ export interface MediaItem {
   artist: string | null;
   album: string | null;
   number?: string;
+  streamUrl?: string;
+  streamFormat?: string;
   [key: string]: unknown;
 }
 
@@ -87,4 +89,6 @@ export interface RawMediaItemInput {
   album?: string | null;
   Album?: string | null;
   number?: string;
+  streamUrl?: string;
+  streamFormat?: string;
 }

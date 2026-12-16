@@ -5,7 +5,7 @@
 **End-to-end onboarding for 1:1 `packages/*` Web Components, strict TypeScript, `npmjs.org` Org publishing, GitHub Pages, and AWS deployment.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![RFC-001 v2.5](https://img.shields.io/badge/Standard-RFC--001%20v2.5-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
+[![RFC-001 v2.6](https://img.shields.io/badge/Standard-RFC--001%20v2.6-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
 [![14 Workspaces](https://img.shields.io/badge/Packages-14%20%40openwebclient%2F*%20%2B%20Umbrella-cb3837.svg)](#3-npm-publishing-onboarding-openwebclient--umbrella-on-npmjsorg)
 [![Live Workbench](https://img.shields.io/badge/Demo-GitHub%20Pages%20Workbench-22c55e.svg)](https://openwebclient.github.io/openwebclient/)
 
@@ -146,8 +146,11 @@ npm run build
 npm run build:legacy
 npm run test:coverage:gate
 npm run quality:check
+npm run rfc:score
 npm run publish:plan
 ```
+
+- **Executable RFC Compliance Gate (`RFC-001 §10.5`):** PRs automatically run `.github/workflows/rfc-compliance.yml` against pinned `v2.6` (overrideable via `vars.RFC_REPO` / `--rfc-source`), enforcing deterministic Tier 1 `MUST` checks (`FM-1` pinned tag, `FM-2` non-blocking `--ai-advisory`, `FM-3` diff scoping, `FM-4` offline fallback).
 
 - Complete every required section in `.github/PULL_REQUEST_TEMPLATE.md`.
 - Add unit tests under `packages/<pkg>/src/__tests__/*.test.mjs` and integration tests under `tests/`.

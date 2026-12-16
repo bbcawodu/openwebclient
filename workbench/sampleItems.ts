@@ -1,27 +1,34 @@
 import type { RouteDefinition } from '@openwebclient/core';
-import type { SkipSegment } from '@openwebclient/backend-contract';
+import {
+  DEFAULT_SEED_ITEMS,
+  OPEN_REFERENCE_STREAM_CATALOG,
+  type SkipSegment,
+} from '@openwebclient/backend-contract';
 
-/** Static catalog entry used to seed workbench hero, carousel, and playback demos. */
+/** Static catalog entry used to seed workbench hero, carousel, browse filters, and distinct video playback. */
 export interface WorkbenchSampleItem {
   id: string;
   title: string;
   kind: string;
+  category: 'anime' | 'combat' | 'scifi' | 'documentary' | 'live';
   rating: string;
   year: number;
   durationSec: number;
   durationLabel: string;
   isLive?: boolean;
+  streamUrl: string;
+  streamFormat: 'dash' | 'hls' | 'direct';
   synopsis: string;
   skipSegments?: SkipSegment[];
   [key: string]: unknown;
 }
 
-export const WORKBENCH_DEMO_STREAM =
-  'https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd';
+export const WORKBENCH_DEMO_STREAM = OPEN_REFERENCE_STREAM_CATALOG.sintel.url;
 
 export const WORKBENCH_ROUTES: ReadonlyArray<RouteDefinition> = Object.freeze([
   { path: '/', name: 'home' },
   { path: '/browse', name: 'browse' },
+  { path: '/books', name: 'books' },
   { path: '/player', name: 'player' },
   { path: '/search', name: 'search' },
   { path: '/watchlist', name: 'watchlist' },
@@ -33,6 +40,7 @@ export const WORKBENCH_ROUTES: ReadonlyArray<RouteDefinition> = Object.freeze([
 export const WORKBENCH_NAV_ITEMS = Object.freeze([
   { path: '/', label: 'Home' },
   { path: '/browse', label: 'Browse Catalog' },
+  { path: '/books', label: 'Comics & Manga' },
   { path: '/player', label: 'Video Player' },
   { path: '/search', label: 'Search' },
   { path: '/watchlist', label: 'My List' },
@@ -40,48 +48,29 @@ export const WORKBENCH_NAV_ITEMS = Object.freeze([
   { path: '/settings', label: 'Settings' },
 ]);
 
-export const SAMPLE_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
-  {
-    id: 'item-1',
-    title: 'Orbital Mechanics Documentary',
-    kind: 'FEATURE',
-    rating: 'PG',
-    year: 2026,
-    durationSec: 3600,
-    durationLabel: '60m',
-    synopsis:
-      'Press Play Now to stream live MPEG-DASH adaptive video with WebVTT captions, QoS HUD, and skip-intro markers.',
-    skipSegments: [{ label: 'Intro', startSec: 15, endSec: 65 }],
-  },
-  {
-    id: 'item-2',
-    title: 'Distributed Systems Lecture Series',
-    kind: 'SERIES',
-    rating: 'G',
-    year: 2026,
-    durationSec: 2400,
-    durationLabel: '40m',
-    synopsis: 'Zero-framework 16:9 card rails designed for keyboard, mouse, touch, and TV D-pad navigation.',
-  },
-  {
-    id: 'item-3',
-    title: 'Live Signal Test Feed',
-    kind: 'LIVE',
-    rating: 'NR',
-    year: 2026,
-    durationSec: 0,
-    durationLabel: 'LIVE',
-    isLive: true,
-    synopsis: 'Simulated live linear transport state with live badge and channel metadata.',
-  },
-  {
-    id: 'item-4',
-    title: 'Deep Ocean Hydrothermal Vents',
-    kind: 'DOCUMENTARY',
-    rating: 'PG',
-    year: 2025,
-    durationSec: 3120,
-    durationLabel: '52m',
-    synopsis: 'Reference 4K HDR showcase for adaptive bitrate and buffer telemetry inspection.',
-  },
-]);
+function inferCategory(genres: readonly string[] | undefined, isLive?: boolean): WorkbenchSampleItem['category'] {
+  if (isLive) return 'live';
+  const joined = (genres ?? []).join(' ').toLowerCase();
+  if (joined.includes('boxing') || joined.includes('combat') || joined.includes('mma')) return 'combat';
+  if (joined.includes('anime') || joined.includes('fantasy')) return 'anime';
+  if (joined.includes('documentary') || joined.includes('science')) return 'documentary';
+  return 'scifi';
+}
+
+export const SAMPLE_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze(
+  DEFAULT_SEED_ITEMS.map((raw, idx) => ({
+    id: String(raw.id ?? `item-${idx + 1}`),
+    title: String(raw.title ?? 'OpenClient Title'),
+    kind: String(raw.kind ?? 'MEDIA'),
+    category: inferCategory(raw.genres, raw.isLive),
+    rating: String(raw.rating ?? 'PG'),
+    year: Number(raw.year ?? 2026),
+    durationSec: Number(raw.durationSec ?? 1200),
+    durationLabel: raw.isLive ? 'LIVE' : `${Math.max(1, Math.round(Number(raw.durationSec ?? 1200) / 60))}m`,
+    isLive: Boolean(raw.isLive),
+    streamUrl: String(raw['streamUrl'] ?? WORKBENCH_DEMO_STREAM),
+    streamFormat: (String(raw['streamFormat'] ?? 'dash') as 'dash' | 'hls' | 'direct'),
+    synopsis: String(raw.synopsis ?? ''),
+    skipSegments: raw.skipSegments ? [...raw.skipSegments] : undefined,
+  })),
+);

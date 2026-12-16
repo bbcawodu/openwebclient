@@ -1,114 +1,182 @@
 import type { RawMediaItemInput } from './contract.ts';
+import { OPEN_REFERENCE_STREAM_CATALOG } from './streamCatalog.ts';
 
-/** Public unbranded DASH and HLS reference stream URLs used by in-memory and demo adapters. */
-export const OPEN_REFERENCE_STREAMS = Object.freeze({
-  dash: 'https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd',
-  hls: 'https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8',
-} as const);
+export {
+  DEFAULT_EPG,
+  DEFAULT_LIVE_CHANNELS,
+  OPEN_REFERENCE_STREAMS,
+  OPEN_REFERENCE_STREAM_CATALOG,
+  buildSampleWebVtt,
+  type EpgProgram,
+} from './streamCatalog.ts';
 
-/** Live TV Electronic Program Guide slot bound to a channel with ISO-8601 start/end timestamps. */
-export interface EpgProgram {
-  id: string;
-  channelId: string;
-  title: string;
-  startIso: string;
-  endIso: string;
-}
-
+/** Open-source & public-domain 11-item catalog spanning anime/animation, classic boxing, grappling/combat, sci-fi, documentaries, and audio. */
 export const DEFAULT_SEED_ITEMS: ReadonlyArray<RawMediaItemInput> = Object.freeze([
   {
     id: 'feature-001',
-    title: 'Atmospheric Physics: Field Recordings',
-    kind: 'MOVIE',
+    title: 'Sintel — Dragon Blade Fantasy (Open Anime)',
+    kind: 'ANIME',
     libraryId: 'lib-movies',
-    rating: 'PG',
+    rating: 'PG-13',
     year: 2026,
-    genres: ['Documentary', 'Science'],
-    durationSec: 3420,
-    resumeSec: 420,
-    synopsis: 'Reference documentary stream demonstrating DirectPlay, adaptive ABR, skip segments, and trickplay cues.',
+    genres: ['Anime', 'Fantasy', 'Action'],
+    durationSec: 888,
+    resumeSec: 120,
+    streamUrl: OPEN_REFERENCE_STREAM_CATALOG.sintel.url,
+    streamFormat: OPEN_REFERENCE_STREAM_CATALOG.sintel.format,
+    synopsis: 'CC-BY Blender Open Movie following warrior Sintel across frozen peaks in search of her baby dragon Scales — full MPEG-DASH ABR with WebVTT captions.',
     skipSegments: [
-      { label: 'Intro', startSec: 20, endSec: 75 },
-      { label: 'Credits', startSec: 3320, endSec: 3420 },
+      { label: 'Intro', startSec: 15, endSec: 65 },
+      { label: 'Credits', startSec: 760, endSec: 888 },
     ],
-    communityRating: 4.8,
+    communityRating: 4.9,
   },
   {
     id: 'series-002',
-    title: 'Systems Architecture Foundations',
+    title: 'Fleischer Classics: Man of Tomorrow (1941)',
     kind: 'SERIES',
     libraryId: 'lib-shows',
-    rating: 'G',
-    year: 2026,
-    genres: ['Education', 'Engineering'],
-    durationSec: 2700,
-    synopsis: 'Modular multi-season lecture series covering dependency inversion, edge caching, and media delivery.',
-    seasons: [{ id: 's-201', title: 'Season 1', seasonNumber: 1 }],
+    rating: 'PG',
+    year: 1941,
+    genres: ['Anime', 'Action', 'Comics'],
+    durationSec: 620,
+    resumeSec: 90,
+    streamUrl: OPEN_REFERENCE_STREAM_CATALOG.superman1941.url,
+    streamFormat: OPEN_REFERENCE_STREAM_CATALOG.superman1941.format,
+    synopsis: 'Public-domain 1941 Fleischer Studios hand-drawn action classic that directly influenced modern shonen animation and kinetic fight choreography.',
+    seasons: [{ id: 's-201', title: 'Golden Age Shorts', seasonNumber: 1 }],
     episodes: [
-      { id: 'ep-201', seasonId: 's-201', title: 'S1E1: Dependency Inversion', durationSec: 1350, durationLabel: '22m' },
-      { id: 'ep-202', seasonId: 's-201', title: 'S1E2: Edge Cache Discipline', durationSec: 1350, durationLabel: '23m' },
+      { id: 'ep-201', seasonId: 's-201', title: 'E1: The Mad Scientist (1941)', durationSec: 620, durationLabel: '10m' },
+      { id: 'ep-202', seasonId: 's-201', title: 'E2: Mechanical Monsters', durationSec: 615, durationLabel: '10m' },
     ],
     communityRating: 4.9,
   },
   {
     id: 'music-003',
-    title: 'Ambient Telemetry Suite',
+    title: 'Golden Wind Synthwave & Fight Walkout Mix',
     kind: 'AUDIO',
     libraryId: 'lib-music',
     artist: 'OpenClient Ensemble',
-    album: 'Reference Acoustics Vol. 1',
+    album: 'Arena Acoustics Vol. 1',
     rating: 'G',
     year: 2026,
     genres: ['Ambient', 'Instrumental'],
     durationSec: 264,
-    synopsis: 'Lossless audio track for testing persistent audio queue and mini-player controls.',
+    streamUrl: OPEN_REFERENCE_STREAM_CATALOG.bigBuckBunnyHls.url,
+    streamFormat: OPEN_REFERENCE_STREAM_CATALOG.bigBuckBunnyHls.format,
+    synopsis: 'High-energy walkout and arena synthwave track for testing persistent audio queue and mini-player controls.',
   },
   {
     id: 'doc-004',
-    title: 'Marine Acoustics Archive',
-    kind: 'MOVIE',
+    title: 'The Joe Louis Story — Championship Boxing Archive',
+    kind: 'BOXING',
     libraryId: 'lib-movies',
-    rating: 'G',
-    year: 2025,
-    genres: ['Documentary', 'Nature'],
-    durationSec: 3100,
-    synopsis: 'Deep-ocean acoustic field survey.',
-    communityRating: 4.6,
+    rating: 'PG',
+    year: 1953,
+    genres: ['Boxing', 'Combat', 'Documentary'],
+    durationSec: 5280,
+    resumeSec: 340,
+    streamUrl: OPEN_REFERENCE_STREAM_CATALOG.joeLouis.url,
+    streamFormat: OPEN_REFERENCE_STREAM_CATALOG.joeLouis.format,
+    synopsis: 'Public-domain 1953 heavyweight boxing classic featuring archival championship fight footage of the Brown Bomber, Joe Louis.',
+    communityRating: 4.8,
   },
   {
     id: 'doc-005',
-    title: 'Precision Optics & Microscopy',
-    kind: 'MOVIE',
+    title: 'Ringside Boxing Sparring Sessions (Archival)',
+    kind: 'BOXING',
     libraryId: 'lib-movies',
     rating: 'PG',
+    year: 2024,
+    genres: ['Boxing', 'Combat', 'Training'],
+    durationSec: 1840,
+    streamUrl: OPEN_REFERENCE_STREAM_CATALOG.boxingSparring.url,
+    streamFormat: OPEN_REFERENCE_STREAM_CATALOG.boxingSparring.format,
+    synopsis: 'Open archival ringside sparring rounds highlighting footwork, jab-cross combinations, slip counters, and inside pocket exchanges.',
+    communityRating: 4.6,
+  },
+  {
+    id: 'combat-006',
+    title: 'Mat Control: Championship Grappling & Takedowns',
+    kind: 'COMBAT',
+    libraryId: 'lib-shows',
+    rating: 'PG',
+    year: 2022,
+    genres: ['MMA', 'Combat', 'Grappling'],
+    durationSec: 3600,
+    streamUrl: OPEN_REFERENCE_STREAM_CATALOG.combatWrestling.url,
+    streamFormat: OPEN_REFERENCE_STREAM_CATALOG.combatWrestling.format,
+    synopsis: 'Creative Commons full dual-meet grappling showcase featuring single-leg entries, scrambles, reversals, and mat-control finishes.',
+    communityRating: 4.7,
+  },
+  {
+    id: 'scifi-007',
+    title: 'Tears of Steel — Cyberpunk Mecha Rebellion',
+    kind: 'MOVIE',
+    libraryId: 'lib-movies',
+    rating: 'PG-13',
+    year: 2025,
+    genres: ['Sci-Fi', 'Action', 'Cyberpunk'],
+    durationSec: 734,
+    streamUrl: OPEN_REFERENCE_STREAM_CATALOG.tearsOfSteel.url,
+    streamFormat: OPEN_REFERENCE_STREAM_CATALOG.tearsOfSteel.format,
+    synopsis: 'CC-BY Blender sci-fi action film set in futuristic Amsterdam where cyborgs and warriors battle to stop a robotic apocalypse.',
+    communityRating: 4.8,
+  },
+  {
+    id: 'scifi-008',
+    title: 'Angel One — Deep Space Federation Dispatch',
+    kind: 'SERIES',
+    libraryId: 'lib-shows',
+    rating: 'PG',
     year: 2026,
-    genres: ['Science'],
-    durationSec: 2880,
-    synopsis: 'High-contrast imaging study.',
+    genres: ['Sci-Fi', 'Science', 'Series'],
+    durationSec: 1200,
+    streamUrl: OPEN_REFERENCE_STREAM_CATALOG.angelOne.url,
+    streamFormat: OPEN_REFERENCE_STREAM_CATALOG.angelOne.format,
+    synopsis: 'Multi-audio, multi-subtitle MPEG-DASH space drama reference stream for testing live language switching and ABR telemetry.',
+    communityRating: 4.7,
+  },
+  {
+    id: 'anime-009',
+    title: 'Elephants Dream — Surreal Mechanical Realm',
+    kind: 'ANIME',
+    libraryId: 'lib-movies',
+    rating: 'PG',
+    year: 2025,
+    genres: ['Anime', 'Sci-Fi', 'Surreal'],
+    durationSec: 653,
+    streamUrl: OPEN_REFERENCE_STREAM_CATALOG.elephantsDream.url,
+    streamFormat: OPEN_REFERENCE_STREAM_CATALOG.elephantsDream.format,
+    synopsis: 'CC-BY open animated feature exploring a towering biomechanical labyrinth with experimental sound design and stylized lighting.',
+    communityRating: 4.6,
+  },
+  {
+    id: 'anime-010',
+    title: 'Big Buck Bunny: Forest Showdown (HLS 60fps)',
+    kind: 'ANIME',
+    libraryId: 'lib-movies',
+    rating: 'G',
+    year: 2025,
+    genres: ['Anime', 'Comedy', 'Action'],
+    durationSec: 596,
+    streamUrl: OPEN_REFERENCE_STREAM_CATALOG.bigBuckBunnyHls.url,
+    streamFormat: OPEN_REFERENCE_STREAM_CATALOG.bigBuckBunnyHls.format,
+    synopsis: 'CC-BY high-motion animated action comedy served over adaptive HLS for benchmarking 60fps decoding and smooth scrubbing.',
+    communityRating: 4.8,
+  },
+  {
+    id: 'doc-011',
+    title: 'Heliocentrism — Celestial Mechanics Documentary',
+    kind: 'DOCUMENTARY',
+    libraryId: 'lib-movies',
+    rating: 'G',
+    year: 2026,
+    genres: ['Documentary', 'Science', 'Engineering'],
+    durationSec: 2100,
+    streamUrl: OPEN_REFERENCE_STREAM_CATALOG.heliocentrism.url,
+    streamFormat: OPEN_REFERENCE_STREAM_CATALOG.heliocentrism.format,
+    synopsis: 'Open MPEG-DASH science documentary tracing orbital mechanics, astronomical optics, and modern telemetry engineering.',
     communityRating: 4.7,
   },
 ]);
-
-export const DEFAULT_LIVE_CHANNELS: ReadonlyArray<RawMediaItemInput> = Object.freeze([
-  { id: 'ch-101', number: '101', title: 'Open Observatory Live', kind: 'LIVE', isLive: true, rating: 'NR' },
-  { id: 'ch-102', number: '102', title: 'Public Science Broadcast', kind: 'LIVE', isLive: true, rating: 'G' },
-]);
-
-export const DEFAULT_EPG: ReadonlyArray<EpgProgram> = Object.freeze([
-  { id: 'prog-1', channelId: 'ch-101', title: 'Orbital Weather Briefing', startIso: '2026-12-14T18:00:00Z', endIso: '2026-12-14T19:00:00Z' },
-  { id: 'prog-2', channelId: 'ch-101', title: 'Deep Space Telemetry Feed', startIso: '2026-12-14T19:00:00Z', endIso: '2026-12-14T20:00:00Z' },
-  { id: 'prog-3', channelId: 'ch-102', title: 'Optics Lab Live Demo', startIso: '2026-12-14T18:00:00Z', endIso: '2026-12-14T19:30:00Z' },
-]);
-
-export function buildSampleWebVtt(itemTitle: string, protocolLabel: string): string {
-  return `WEBVTT
-
-00:00:00.500 --> 00:00:05.000
-OpenClient Media — Adaptive Shaka Player (${protocolLabel})
-
-00:00:05.500 --> 00:00:12.000
-Now playing: ${itemTitle}
-
-00:00:12.500 --> 00:00:22.000
-Live WebVTT captions synced directly to HTML5 video timeupdate.`;
-}

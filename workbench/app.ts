@@ -1,26 +1,21 @@
 import {
-  applyDeviceTargetPresentation, createClientRouter, createDeviceContext,
+  applyDeviceTargetPresentation, applyTheme, createClientRouter, createDeviceContext,
   createEventBus, createInputManager, createOpsSignalsClient, createPlaybackEngine,
-  createReactiveStore, getActiveTheme, getComponentMemoryStats,
-  getDefaultViewportReclaimer, registerAllComponents,
-  type SbcCarousel, type SbcHero, type SbcNotificationCenter,
-  type SbcProfileSwitcher, type SbcSearchView, type SbcSettingsPanel,
-  type SbcSideNav, type SbcVideoPlayer,
+  createReactiveStore, createSpatialDomNavigator, getComponentMemoryStats,
+  getDefaultViewportReclaimer, OPEN_COMICS_AND_MANGA_LIBRARY, registerAllComponents,
+  type SbcBookReader, type SbcCarousel, type SbcDevToolsOverlay, type SbcHero,
+  type SbcNotificationCenter, type SbcProfileSwitcher, type SbcSearchView,
+  type SbcSettingsPanel, type SbcSideNav, type SbcVideoPlayer,
 } from '../src/index.ts';
-import {
-  loadWorkbenchBackendSnapshot,
-  type WorkbenchBackendSnapshot,
-} from './backendBridge.ts';
+import { loadWorkbenchBackendSnapshot, type WorkbenchBackendSnapshot } from './backendBridge.ts';
 import { bindWorkbenchEvents } from './bindWorkbenchEvents.ts';
 import { mountWorkbenchDevTools } from './catalogAndDevTools.ts';
-import {
-  SAMPLE_ITEMS, WORKBENCH_DEMO_STREAM, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES,
-  type WorkbenchSampleItem,
-} from './sampleItems.ts';
+import { SAMPLE_ITEMS, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES, type WorkbenchSampleItem } from './sampleItems.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
+import { handleWorkbenchKeyDown, renderComicsPanel, resolveActivePanel } from './workbenchHelpers.ts';
 
 registerAllComponents();
-initWorkbenchTheme(document.getElementById('theme-select') as HTMLSelectElement | null);
+initWorkbenchTheme();
 
 const urlParams = new URLSearchParams(window.location.search);
 const eventBus = createEventBus();
@@ -30,57 +25,51 @@ let inputManager = createInputManager({ eventBus, deviceContext });
 let player = createPlaybackEngine({ deviceContext, eventBus, store });
 let activeItems: ReadonlyArray<WorkbenchSampleItem> = SAMPLE_ITEMS;
 let activeBackend: WorkbenchBackendSnapshot | null = null;
-const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES });
-const signalsMeta = document.querySelector<HTMLMetaElement>('meta[name="ops-signals-url"]')?.content?.trim();
-const opsSignals = createOpsSignalsClient({
-  app: 'openclient-workbench',
-  targetId: deviceContext.targetId,
-  endpointUrl: window.location.protocol === 'https:' && signalsMeta ? signalsMeta : null,
-  batchSize: 5,
-  flushIntervalMs: 8000,
-});
-
-const navEl = document.getElementById('nav') as SbcSideNav | null;
-const heroEl = document.getElementById('hero') as SbcHero | null;
-const carouselEl = document.getElementById('carousel') as SbcCarousel | null;
-const browseCarouselEl = document.getElementById('browse-carousel') as SbcCarousel | null;
-const watchlistCarouselEl = document.getElementById('watchlist-carousel') as SbcCarousel | null;
-const watchlistEmptyEl = document.getElementById('watchlist-empty');
-const searchViewEl = document.getElementById('search-view') as SbcSearchView | null;
-const profilesEl = document.getElementById('profiles') as SbcProfileSwitcher | null;
-const playerSlot = document.getElementById('player-slot');
+let activePlayingItem: WorkbenchSampleItem | null = null;
+let activeCategory = 'all';
+let activeComicId = OPEN_COMICS_AND_MANGA_LIBRARY[0]?.id ?? '';
 let playerEl: SbcVideoPlayer | null = null;
-const settingsEl = document.getElementById('settings') as SbcSettingsPanel | null;
-const notifEl = document.getElementById('notifications') as SbcNotificationCenter | null;
-const diagEl = document.getElementById('diagnostics');
-const targetSelect = document.getElementById('target-select') as HTMLSelectElement | null;
-const backendSelect = document.getElementById('backend-select') as HTMLSelectElement | null;
-const deviceCapSummaryEl = document.getElementById('device-capability-summary');
-const backendCapSummaryEl = document.getElementById('backend-capability-summary');
-const panels = Array.from(document.querySelectorAll<HTMLElement>('.panel'));
 let streamLoaded = false;
 let searchQuery = '';
 
+const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES });
+const spatialNav = createSpatialDomNavigator({ rootContainer: document.querySelector('.shell'), eventBus });
+const signalsMeta = document.querySelector<HTMLMetaElement>('meta[name="ops-signals-url"]')?.content?.trim();
+const opsSignals = createOpsSignalsClient({
+  app: 'openclient-workbench', targetId: deviceContext.targetId,
+  endpointUrl: window.location.protocol === 'https:' && signalsMeta ? signalsMeta : null,
+  batchSize: 5, flushIntervalMs: 8000,
+});
+
+const byId = <T extends HTMLElement>(id: string): T | null => document.getElementById(id) as T | null;
+const navEl = byId<SbcSideNav>('nav');
+const heroEl = byId<SbcHero>('hero');
+const animeEl = byId<SbcCarousel>('carousel-anime');
+const combatEl = byId<SbcCarousel>('carousel-combat');
+const scifiEl = byId<SbcCarousel>('carousel-scifi');
+const browseEl = byId<SbcCarousel>('browse-carousel');
+const browseFiltersEl = byId<HTMLElement>('browse-filters');
+const comicPickerEl = byId<HTMLElement>('comic-picker');
+const bookReaderEl = byId<SbcBookReader>('book-reader');
+const watchlistEl = byId<SbcCarousel>('watchlist-carousel');
+const watchlistEmptyEl = byId<HTMLElement>('watchlist-empty');
+const searchViewEl = byId<SbcSearchView>('search-view');
+const profilesEl = byId<SbcProfileSwitcher>('profiles');
+const playerHeadingEl = byId<HTMLElement>('player-heading');
+const playerSubEl = byId<HTMLElement>('player-sub');
+const playerSlot = byId<HTMLElement>('player-slot');
+const settingsEl = byId<SbcSettingsPanel>('settings');
+const notifEl = byId<SbcNotificationCenter>('notifications');
+const devToolsEl = byId<SbcDevToolsOverlay>('devtools-overlay');
+const deviceCapEl = byId<HTMLElement>('device-capability-summary');
+const backendCapEl = byId<HTMLElement>('backend-capability-summary');
+const diagEl = byId<HTMLElement>('diagnostics');
+const panels = Array.from(document.querySelectorAll<HTMLElement>('.panel'));
+
 if (navEl) navEl.items = [...WORKBENCH_NAV_ITEMS];
-if (targetSelect) targetSelect.value = deviceContext.targetId;
-
-function resolveActivePanel(routePath: string): string {
-  if (routePath === '/browse') return 'browse';
-  if (routePath === '/player' || routePath.startsWith('/items/')) return 'player';
-  if (routePath === '/search') return 'search';
-
-  if (routePath === '/watchlist') return 'watchlist';
-  if (routePath === '/profiles') return 'profiles';
-  if (routePath === '/settings') return 'settings';
-  return 'home';
-}
 
 function unmountPlayer(): void {
-  if (playerEl) {
-    playerEl.stop?.();
-    playerEl.remove();
-    playerEl = null;
-  }
+  if (playerEl) { playerEl.stop?.(); playerEl.remove(); playerEl = null; }
   if (playerSlot) playerSlot.innerHTML = '';
   streamLoaded = false;
   player.pause?.();
@@ -101,47 +90,61 @@ function renderState(): void {
   const st = store.getState();
   const route = router.getCurrent().path;
   const activePanel = resolveActivePanel(route);
-  const presentation = applyDeviceTargetPresentation(deviceContext);
+  const pres = applyDeviceTargetPresentation(deviceContext);
 
   for (const panel of panels) {
-    panel.classList.toggle('active', panel.dataset['panel'] === activePanel);
+    const isActive = panel.dataset['panel'] === activePanel;
+    panel.classList.toggle('active', isActive);
+    panel.hidden = !isActive;
   }
 
-  if (deviceCapSummaryEl) deviceCapSummaryEl.textContent = presentation.summary;
-  if (backendCapSummaryEl && activeBackend) {
-    backendCapSummaryEl.textContent = activeBackend.capabilitiesSummary;
-  }
+  if (deviceCapEl) deviceCapEl.textContent = pres.summary;
+  if (backendCapEl && activeBackend) backendCapEl.textContent = activeBackend.capabilitiesSummary;
 
   if (activePanel === 'player') {
     const mounted = ensurePlayerMounted();
     if (mounted) mounted.playerState = player.getState();
+    if (playerHeadingEl && activePlayingItem) playerHeadingEl.textContent = activePlayingItem.title;
+    if (playerSubEl && activePlayingItem) {
+      playerSubEl.textContent = `${activePlayingItem.kind} · ${activePlayingItem.streamFormat.toUpperCase()} — ${activePlayingItem.synopsis}`;
+    }
   } else {
     unmountPlayer();
   }
 
   if (navEl) navEl.activePath = route.startsWith('/items/') ? '/player' : route;
   if (heroEl) heroEl.item = activeItems[0];
-  if (carouselEl) {
-    carouselEl.titleText = activeBackend?.flavor === 'ott' ? 'Featured Simulcasts & Originals' : 'Featured Jellyfin Library';
-    carouselEl.items = activeItems;
+  if (animeEl) animeEl.items = activeItems.filter((i) => i.category === 'anime');
+  if (combatEl) combatEl.items = activeItems.filter((i) => i.category === 'combat');
+  if (scifiEl) scifiEl.items = activeItems.filter((i) => i.category === 'scifi' || i.category === 'documentary' || i.category === 'live');
+
+  browseFiltersEl?.querySelectorAll<HTMLButtonElement>('button[data-category]').forEach((b) => {
+    b.classList.toggle('active', b.dataset['category'] === activeCategory);
+  });
+
+  if (browseEl) {
+    const filtered = activeCategory === 'all' ? activeItems : activeItems.filter((i) => i.category === activeCategory);
+    browseEl.titleText = activeCategory === 'all' ? `All Open-Source Titles (${filtered.length})` : `${activeCategory.toUpperCase()} (${filtered.length})`;
+    browseEl.items = filtered;
   }
-  if (browseCarouselEl) browseCarouselEl.items = activeItems;
+
+  if (activePanel === 'books') renderComicsPanel(comicPickerEl, bookReaderEl, activeComicId);
   if (profilesEl && activeBackend) profilesEl.profiles = activeBackend.profiles;
 
   if (searchViewEl) {
     const q = searchQuery.trim().toLowerCase();
-    searchViewEl.showVirtualKeyboard = presentation.requiresVirtualKeyboard;
+    searchViewEl.showVirtualKeyboard = pres.requiresVirtualKeyboard;
     searchViewEl.query = searchQuery;
     searchViewEl.results = q
-      ? activeItems.filter((i) => `${i.title} ${i.kind} ${i.synopsis}`.toLowerCase().includes(q))
+      ? activeItems.filter((i) => `${i.title} ${i.kind} ${i.category} ${i.synopsis}`.toLowerCase().includes(q))
       : [...activeItems];
   }
 
   const saved = st.watchlist as WorkbenchSampleItem[];
   if (watchlistEmptyEl) watchlistEmptyEl.hidden = saved.length > 0;
-  if (watchlistCarouselEl) {
-    watchlistCarouselEl.hidden = saved.length === 0;
-    watchlistCarouselEl.items = saved;
+  if (watchlistEl) {
+    watchlistEl.hidden = saved.length === 0;
+    watchlistEl.items = saved;
   }
 
   if (settingsEl) {
@@ -158,16 +161,30 @@ function renderState(): void {
   const reclaimStats = getDefaultViewportReclaimer().getStats();
   opsSignals.recordRouteView(route);
   opsSignals.recordMemorySnapshot({ mountedComponents: memStats.mountedCount, reclaimedRegions: reclaimStats.reclaimedCount });
+  if (diagEl) diagEl.textContent = JSON.stringify({ route, activePanel, targetId: deviceContext.targetId, backendId: activeBackend?.backendId ?? 'local' });
+  devTools.sync();
+}
 
-  if (diagEl) {
-    diagEl.textContent = JSON.stringify({
-      route, activePanel, theme: getActiveTheme().id, uiMode: presentation.uiMode,
-      backendId: activeBackend?.backendId ?? 'local', targetId: deviceContext.targetId,
-      clientClass: deviceContext.clientClass, inputMode: inputManager.getMode(),
-      safeAreaInsetPx: presentation.safeAreaInsetPx, watchlistCount: st.watchlist.length,
-      memory: { ...memStats, ...reclaimStats }, opsSignals: opsSignals.getSnapshot(),
-    }, null, 2);
-  }
+async function playItem(item: WorkbenchSampleItem): Promise<void> {
+  const fullItem = activeItems.find((i) => i.id === item.id) ?? item;
+  const idx = activeItems.findIndex((i) => i.id === fullItem.id);
+  const upNext = activeItems[(idx + 1) % activeItems.length] ?? null;
+
+  activePlayingItem = fullItem;
+  player.load(fullItem, { upNextItem: upNext });
+  router.navigate(`/items/${fullItem.id}`);
+  renderState();
+
+  const mounted = ensurePlayerMounted();
+  if (!mounted) return;
+
+  streamLoaded = true;
+  await mounted.loadMedia({
+    streamUrl: fullItem.streamUrl, format: fullItem.streamFormat,
+    deviceContext, eventBus, autoplay: true,
+    subtitlesText: `WEBVTT\n\n00:00:00.500 --> 00:00:08.000\nNow Playing: ${fullItem.title} (${fullItem.streamFormat.toUpperCase()})`,
+  });
+  renderState();
 }
 
 async function applyBackendFlavor(flavor: string, announce = false): Promise<void> {
@@ -175,30 +192,28 @@ async function applyBackendFlavor(flavor: string, announce = false): Promise<voi
   activeBackend = snapshot;
   activeItems = snapshot.items;
 
-  if (backendSelect) backendSelect.value = snapshot.flavor;
-  if (activeItems[0]) player.load(activeItems[0], { upNextItem: activeItems[1] ?? null });
-  if (announce) store.dispatch('NOTIFICATION/PUSH', { message: `Switched source: ${snapshot.label}` });
+  if (activeItems[0]) {
+    activePlayingItem = activeItems[0];
+    player.load(activeItems[0], { upNextItem: activeItems[1] ?? null });
+  }
 
+  if (announce) store.dispatch('NOTIFICATION/PUSH', { message: `Switched source: ${snapshot.label}` });
   renderState();
 }
 
-async function startDemoStream(subtitleLine: string): Promise<void> {
-  const mounted = ensurePlayerMounted();
-  if (!mounted) return;
-  streamLoaded = true;
-  await mounted.loadMedia({
-    streamUrl: WORKBENCH_DEMO_STREAM, format: 'dash', deviceContext, eventBus,
-    subtitlesText: `WEBVTT\n\n00:00:00.500 --> 00:00:08.000\n${subtitleLine}`, autoplay: true,
-  });
-}
-
-router.start();
-router.subscribe(renderState);
-
-bindWorkbenchEvents({
-  router, store, getPlayer: () => player, getActiveItems: () => activeItems,
-  getStreamLoaded: () => streamLoaded, setSearchQuery: (q) => { searchQuery = q; },
-  startDemoStream, renderState, targetSelect, backendSelect,
+const devTools = mountWorkbenchDevTools({
+  overlayEl: devToolsEl,
+  getDeviceContext: () => deviceContext,
+  getInputManager: () => inputManager,
+  getPlayer: () => player,
+  getBackendFlavor: () => activeBackend?.flavor ?? 'jellyfin',
+  getBackendId: () => activeBackend?.backendId ?? 'local',
+  getCapabilitySummary: () => `${applyDeviceTargetPresentation(deviceContext).summary} · ${activeBackend?.label ?? 'Jellyfin'}`,
+  getTelemetrySnapshot: () => ({
+    memory: { ...getComponentMemoryStats(), ...getDefaultViewportReclaimer().getStats() },
+    opsSignals: opsSignals.getSnapshot(),
+  }),
+  onSelectTheme: (themeId) => { const t = applyTheme(themeId); store.dispatch('NOTIFICATION/PUSH', { message: `Theme: ${t.label}` }); renderState(); },
   onSelectTarget: (targetId) => {
     deviceContext = createDeviceContext({ targetId });
     inputManager = createInputManager({ eventBus, deviceContext });
@@ -210,9 +225,21 @@ bindWorkbenchEvents({
     renderState();
   },
   onSelectBackend: (flavor) => { void applyBackendFlavor(flavor, true); },
-  onKeyDown: (e) => { if (inputManager.handleKeyEvent(e)) renderState(); },
+  onToggleOpen: (open, overlay) => spatialNav.setFocusTrap(open ? overlay.shadowRoot : null),
+  router, eventBus,
+});
+
+router.start();
+router.subscribe(renderState);
+
+bindWorkbenchEvents({
+  router, store, getPlayer: () => player, getActiveItems: () => activeItems,
+  getStreamLoaded: () => streamLoaded, setSearchQuery: (q) => { searchQuery = q; },
+  playItem, renderState, browseFilters: browseFiltersEl, comicPicker: comicPickerEl,
+  onSelectCategory: (cat) => { activeCategory = cat; renderState(); },
+  onSelectComic: (id) => { activeComicId = id; renderState(); },
+  onKeyDown: (e) => handleWorkbenchKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools }),
   onPageHide: unmountPlayer,
 });
 
-mountWorkbenchDevTools({ getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player, router, eventBus });
 void applyBackendFlavor(urlParams.get('backend') || 'jellyfin');

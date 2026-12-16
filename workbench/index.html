@@ -21,172 +21,74 @@
         color: var(--sbc-text, #fff9ec);
         font-family: var(--sbc-font-sans, system-ui, -apple-system, sans-serif);
       }
-      .shell {
-        display: grid;
-        grid-template-columns: 220px 1fr;
-        min-height: 100vh;
-      }
-      @media (max-width: 780px) {
-        .shell { grid-template-columns: 1fr; }
-      }
-      main {
-        padding: 1.35rem 2.15rem 2.75rem;
-        display: flex;
-        flex-direction: column;
-        gap: 1.35rem;
-        min-width: 0;
-      }
+      .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+      @media (max-width: 780px) { .shell { grid-template-columns: 1fr; } }
+      main { padding: 1.35rem 2.15rem 2.75rem; display: flex; flex-direction: column; gap: 1.35rem; min-width: 0; }
       .topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.9rem;
-        padding-bottom: 1rem;
-        border-bottom: 1px solid var(--sbc-border, rgba(255, 212, 71, 0.26));
+        display: flex; justify-content: space-between; align-items: center;
+        flex-wrap: wrap; gap: 0.9rem; padding-bottom: 0.95rem;
+        border-bottom: 1px solid var(--sbc-border, rgba(255, 212, 71, 0.24));
       }
-      .topbar-title {
-        display: flex;
-        flex-direction: column;
-        gap: 0.22rem;
-      }
+      .topbar-title { display: flex; flex-direction: column; gap: 0.2rem; }
       .topbar-title strong {
         font-family: var(--sbc-font-display, system-ui, sans-serif);
-        font-size: 1.12rem;
-        font-weight: 900;
-        letter-spacing: -0.02em;
+        font-size: 1.12rem; font-weight: 900; letter-spacing: -0.02em;
         color: var(--sbc-text, #fff9ec);
       }
-      .topbar-hint {
-        font-size: 0.85rem;
-        color: var(--sbc-text-muted, #c5a8e6);
-      }
-      .controls {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        flex-wrap: wrap;
-      }
-      .controls label {
-        font-size: 0.82rem;
-        font-weight: 700;
-        color: var(--sbc-text-secondary, #f3d9ff);
-        display: flex;
-        align-items: center;
-        gap: 0.45rem;
-      }
-      select {
-        background: var(--sbc-surface-alt, #241447);
-        color: var(--sbc-text, #fff9ec);
-        border: 1px solid var(--sbc-border, rgba(255, 212, 71, 0.3));
-        border-radius: var(--sbc-radius-sm, 8px);
-        padding: 0.46rem 0.75rem;
-        font-size: 0.85rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: border-color var(--sbc-duration-fast, 140ms) ease, box-shadow var(--sbc-duration-fast, 140ms) ease;
-      }
-      select:hover, select:focus-visible {
-        border-color: var(--sbc-border-accent, #ffd447);
-        box-shadow: var(--sbc-focus-glow, 0 0 0 3px rgba(255, 212, 71, 0.45));
-        outline: none;
-      }
+      .topbar-hint { font-size: 0.84rem; color: var(--sbc-text-muted, #c5a8e6); }
+      .controls { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
       .capability-strip {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 0.6rem;
-        padding: 0.65rem 1rem;
-        border-radius: var(--sbc-radius-md, 14px);
-        background: linear-gradient(95deg, rgba(255, 212, 71, 0.14), rgba(255, 42, 133, 0.16), rgba(0, 229, 255, 0.12));
-        border: 1px solid var(--sbc-border, rgba(255, 212, 71, 0.3));
-        font-size: 0.82rem;
-        font-weight: 700;
-        color: var(--sbc-text, #fff9ec);
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+        gap: 0.6rem; padding: 0.62rem 1rem; border-radius: var(--sbc-radius-md, 14px);
+        background: linear-gradient(95deg, rgba(255, 212, 71, 0.12), rgba(255, 42, 133, 0.14), rgba(0, 229, 255, 0.1));
+        border: 1px solid var(--sbc-border, rgba(255, 212, 71, 0.26));
+        font-size: 0.82rem; font-weight: 700; color: var(--sbc-text, #fff9ec);
       }
-      .capability-pill {
-        color: var(--sbc-primary, #ffd447);
-      }
-      .source-pill {
-        color: var(--sbc-highlight, #00e5ff);
-      }
-      html[data-ui-mode="tv"] body {
-        font-size: 1.14rem;
-      }
+      .capability-pill { color: var(--sbc-primary, #ffd447); }
+      .source-pill { color: var(--sbc-highlight, #00e5ff); }
+      html[data-ui-mode="tv"] body { font-size: 1.14rem; }
       html[data-ui-mode="tv"] .shell {
-        padding: var(--sbc-safe-area-inset, 32px);
-        grid-template-columns: 245px 1fr;
+        padding: var(--sbc-safe-area-inset, 32px); grid-template-columns: 245px 1fr;
         border: 2px dashed rgba(255, 212, 71, 0.35);
       }
-      html[data-ui-mode="tv"] :focus-visible {
-        outline: 3px solid var(--sbc-border-accent, #ffd447);
-        outline-offset: 3px;
-      }
+      html[data-ui-mode="tv"] :focus-visible { outline: 3px solid var(--sbc-border-accent, #ffd447); outline-offset: 3px; }
       html[data-ui-mode="mobile"] .shell {
-        grid-template-columns: 1fr;
-        max-width: 430px;
-        margin: 1rem auto;
-        min-height: calc(100vh - 2rem);
-        border: 2px solid var(--sbc-border-accent, #ffd447);
-        border-radius: 28px;
-        overflow: hidden;
-        box-shadow: var(--sbc-hero-shadow, 0 24px 60px rgba(8, 2, 24, 0.8));
+        grid-template-columns: 1fr; max-width: 430px; margin: 1rem auto;
+        min-height: calc(100vh - 2rem); border: 2px solid var(--sbc-border-accent, #ffd447);
+        border-radius: 28px; overflow: hidden; box-shadow: var(--sbc-hero-shadow, 0 24px 60px rgba(8, 2, 24, 0.8));
       }
-      html[data-ui-mode="mobile"] main {
-        padding: 1rem 1.05rem 2rem;
-      }
+      html[data-ui-mode="mobile"] main { padding: 1rem 1.05rem 2rem; }
       .panel { display: none; flex-direction: column; gap: 1.25rem; }
       .panel.active {
         display: flex;
         animation: sbc-fade-up var(--sbc-duration-base, 240ms) var(--sbc-ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
       }
       .panel-header h1 {
-        margin: 0 0 0.25rem;
-        font-family: var(--sbc-font-display, system-ui, sans-serif);
-        font-size: 1.45rem;
-        font-weight: 900;
-        letter-spacing: -0.02em;
-        color: var(--sbc-text, #fff9ec);
+        margin: 0 0 0.25rem; font-family: var(--sbc-font-display, system-ui, sans-serif);
+        font-size: 1.42rem; font-weight: 900; letter-spacing: -0.02em; color: var(--sbc-text, #fff9ec);
       }
-      .panel-header p {
-        margin: 0;
-        color: var(--sbc-text-muted, #c5a8e6);
-        font-size: 0.92rem;
+      .panel-header p { margin: 0; color: var(--sbc-text-muted, #c5a8e6); font-size: 0.9rem; }
+      .filter-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .filter-pill {
+        padding: 0.48rem 0.92rem; border-radius: var(--sbc-radius-pill, 999px);
+        border: 1px solid var(--sbc-border, rgba(255, 212, 71, 0.28));
+        background: var(--sbc-surface, #170d30); color: var(--sbc-text, #fff9ec);
+        font-size: 0.84rem; font-weight: 800; cursor: pointer;
+        transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+      }
+      .filter-pill.active {
+        background: var(--sbc-primary-gradient, linear-gradient(135deg, #ffd447, #ff2a85));
+        color: #160926; border-color: transparent;
+      }
+      .filter-pill:hover, .filter-pill:focus-visible {
+        border-color: var(--sbc-border-accent, #ffd447);
+        box-shadow: var(--sbc-focus-glow, 0 0 0 3px rgba(255, 212, 71, 0.45)); outline: none;
       }
       .empty-card {
         background: var(--sbc-surface, #170d30);
         border: 1px dashed var(--sbc-border-strong, rgba(255, 42, 133, 0.5));
-        border-radius: var(--sbc-radius-md, 14px);
-        padding: 2rem;
-        text-align: center;
+        border-radius: var(--sbc-radius-md, 14px); padding: 2rem; text-align: center;
         color: var(--sbc-text-secondary, #f3d9ff);
-      }
-      .dev-drawer {
-        margin-top: auto;
-        border-top: 1px solid var(--sbc-border, rgba(255, 212, 71, 0.22));
-        padding-top: 0.9rem;
-        color: var(--sbc-text-muted, #c5a8e6);
-        font-size: 0.82rem;
-      }
-      .dev-drawer summary {
-        cursor: pointer;
-        user-select: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        color: var(--sbc-primary, #ffd447);
-        font-weight: 700;
-      }
-      pre {
-        background: var(--sbc-surface-deep, #090414);
-        border: 1px solid var(--sbc-border, rgba(255, 212, 71, 0.24));
-        border-radius: var(--sbc-radius-sm, 8px);
-        padding: 0.9rem;
-        color: var(--sbc-highlight, #00e5ff);
-        font-size: 0.8rem;
-        overflow-x: auto;
-        margin: 0.65rem 0 0;
       }
     </style>
   </head>
@@ -197,38 +99,11 @@
         <header class="topbar">
           <div class="topbar-title">
             <strong>OpenClient Component Workbench</strong>
-            <span class="topbar-hint" id="panel-hint">Pick a tab on the left or press Play Now to inspect live zero-framework Web Components.</span>
+            <span class="topbar-hint" id="panel-hint">Open-source Anime, Classic Boxing, Combat Sports, Sci-Fi &amp; Comics/Manga — use LRUD arrows or click any title.</span>
           </div>
           <div class="controls">
-            <label>
-              Theme:
-              <select id="theme-select">
-                <option value="golden-wind" selected>Golden Wind</option>
-                <option value="solar-anime">Solar Anime</option>
-                <option value="midnight-cinema">Midnight Cinema</option>
-                <option value="obsidian-sky">Obsidian Sky</option>
-              </select>
-            </label>
-            <label>
-              Device Target:
-              <select id="target-select">
-                <option value="desktop-web">Desktop Browser</option>
-                <option value="mobile-web">Mobile Browser</option>
-                <option value="tizen">Smart TV (Tizen)</option>
-                <option value="webos">Smart TV (webOS)</option>
-                <option value="vidaa">Smart TV (VIDAA)</option>
-                <option value="playstation">Console (PlayStation)</option>
-                <option value="xbox">Console (Xbox)</option>
-              </select>
-            </label>
-            <label>
-              Source:
-              <select id="backend-select">
-                <option value="jellyfin" selected>Jellyfin Server</option>
-                <option value="ott">Streaming OTT</option>
-              </select>
-            </label>
             <sbc-app-version></sbc-app-version>
+            <sbc-devtools-overlay id="devtools-overlay"></sbc-devtools-overlay>
           </div>
         </header>
 
@@ -241,21 +116,40 @@
 
         <section class="panel active" data-panel="home">
           <sbc-hero id="hero"></sbc-hero>
-          <sbc-carousel id="carousel" title="Featured Reference Titles"></sbc-carousel>
+          <sbc-carousel id="carousel-anime" title="Open Anime &amp; Classic Animation"></sbc-carousel>
+          <sbc-carousel id="carousel-combat" title="Classic Boxing &amp; Combat Sports"></sbc-carousel>
+          <sbc-carousel id="carousel-scifi" title="Sci-Fi Cinema, Documentaries &amp; Live"></sbc-carousel>
         </section>
 
         <section class="panel" data-panel="browse">
           <div class="panel-header">
-            <h1>Browse Catalog Rail</h1>
-            <p>Click any 16:9 poster card below to jump straight into the live MPEG-DASH video player.</p>
+            <h1>Browse Full Open-Source Catalog</h1>
+            <p>Filter across Anime, Classic Boxing, Combat/Grappling, Sci-Fi, Documentaries, and Live channels — every card streams its own distinct video.</p>
           </div>
-          <sbc-carousel id="browse-carousel" title="All Reference Media"></sbc-carousel>
+          <div class="filter-row" id="browse-filters" role="radiogroup" aria-label="Filter catalog by genre">
+            <button type="button" class="filter-pill active" data-category="all" data-focusable="true">All Titles</button>
+            <button type="button" class="filter-pill" data-category="anime" data-focusable="true">Anime &amp; Animation</button>
+            <button type="button" class="filter-pill" data-category="combat" data-focusable="true">Boxing &amp; Combat</button>
+            <button type="button" class="filter-pill" data-category="scifi" data-focusable="true">Sci-Fi</button>
+            <button type="button" class="filter-pill" data-category="documentary" data-focusable="true">Documentaries</button>
+            <button type="button" class="filter-pill" data-category="live" data-focusable="true">Live 24/7</button>
+          </div>
+          <sbc-carousel id="browse-carousel" title="Filtered Catalog"></sbc-carousel>
+        </section>
+
+        <section class="panel" data-panel="books">
+          <div class="panel-header">
+            <h1>Open-Source Comics &amp; Manga Reader</h1>
+            <p>Switch between Right-to-Left (RTL) Shonen &amp; Boxing Manga and Left-to-Right (LTR) Golden Age Action Comics.</p>
+          </div>
+          <div class="filter-row" id="comic-picker" role="radiogroup" aria-label="Select comic or manga volume"></div>
+          <sbc-book-reader id="book-reader"></sbc-book-reader>
         </section>
 
         <section class="panel" data-panel="player">
           <div class="panel-header">
-            <h1>Adaptive Video Player (Shaka MPEG-DASH)</h1>
-            <p>Test play/pause, seeking, WebVTT subtitles, skip-intro cues, and live QoS metrics. Leaving this tab or swiping back automatically stops playback and cleans up the player.</p>
+            <h1 id="player-heading">Adaptive Video Player</h1>
+            <p id="player-sub">Every title loads its own verified DASH, HLS, or public-domain MP4 stream with live WebVTT captions and auto-cleanup on exit.</p>
           </div>
           <div id="player-slot"></div>
         </section>
@@ -263,7 +157,7 @@
         <section class="panel" data-panel="search">
           <div class="panel-header">
             <h1>Search Catalog</h1>
-            <p>Type a keyword like "Orbital", "Live", or "Ocean" to filter reference titles in real time.</p>
+            <p>Try searching "Sintel", "Joe Louis", "Boxing", "Grappling", "Steel", "Fleischer", or "Bunny".</p>
           </div>
           <sbc-search-view id="search-view"></sbc-search-view>
         </section>
@@ -288,15 +182,12 @@
         <section class="panel" data-panel="settings">
           <div class="panel-header">
             <h1>Playback &amp; Device Settings</h1>
-            <p>Adjust language, captions, and inspect the active DeviceContext capability profile.</p>
+            <p>Adjust language, captions, and inspect the active DeviceContext profile. Press <strong>Shift+D</strong> anytime for DevTools.</p>
           </div>
           <sbc-settings-panel id="settings"></sbc-settings-panel>
         </section>
 
-        <details class="dev-drawer">
-          <summary>Developer Telemetry &amp; Route State</summary>
-          <pre id="diagnostics">Booting workbench...</pre>
-        </details>
+        <pre id="diagnostics" hidden></pre>
       </main>
     </div>
     <script>

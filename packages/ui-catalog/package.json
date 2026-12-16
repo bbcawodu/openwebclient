@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-catalog",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Catalog discovery rails, virtualized recycler, account/auth/server pickers & compliance/paywall flows.",
   "type": "module",
   "sideEffects": false,
@@ -32,10 +32,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/backend-contract": "^0.1.3",
-    "@openwebclient/core": "^0.1.3",
-    "@openwebclient/platform": "^0.1.3",
-    "@openwebclient/ui-kit": "^0.1.3"
+    "@openwebclient/backend-contract": "^0.1.4",
+    "@openwebclient/core": "^0.1.4",
+    "@openwebclient/platform": "^0.1.4",
+    "@openwebclient/ui-kit": "^0.1.4"
   },
   "publishConfig": {
     "access": "public"

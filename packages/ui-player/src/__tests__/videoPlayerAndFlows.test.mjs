@@ -387,7 +387,10 @@ describe('SbcDevToolsOverlay & SbcResponsiveImage', () => {
       assert.ok(el.shadowRoot.innerHTML.includes('playback:play'));
 
       el.shadowRoot.querySelector('button[data-flag="lowMemoryMode"]').click();
-      assert.deepEqual(dispatched[0].detail, { key: 'lowMemoryMode', value: false });
+      const toggleEvt = dispatched.find((e) => e.type === 'sbc-devtools-toggle');
+      const flagEvt = dispatched.find((e) => e.type === 'sbc-devtools-flag-toggle');
+      assert.deepEqual(toggleEvt?.detail, { open: true });
+      assert.deepEqual(flagEvt?.detail, { key: 'lowMemoryMode', value: false });
       el.open = false;
       assert.equal(el.open, false);
     });

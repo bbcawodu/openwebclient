@@ -37,16 +37,26 @@ export function createInMemoryCatalogAndPlayback(store: InMemoryStore) {
           rails: [
             { id: 'rail-continue', title: 'Continue Watching', items: continueWatching },
             {
-              id: 'rail-featured',
-              title: isJellyfin ? 'Recently Added in Libraries' : 'Featured Releases',
-              items: hydrated,
+              id: 'rail-anime',
+              title: isJellyfin ? 'Open Anime & Classic Animation' : 'Anime & Action Simulcasts',
+              items: hydrated.filter((i) => i.genres.includes('Anime')),
             },
             {
-              id: 'rail-science',
-              title: 'Science & Engineering',
+              id: 'rail-combat',
+              title: 'Classic Boxing & Combat Sports',
+              items: hydrated.filter((i) => i.genres.includes('Boxing') || i.genres.includes('Combat') || i.genres.includes('MMA')),
+            },
+            {
+              id: 'rail-scifi',
+              title: 'Sci-Fi, Documentaries & Science',
               items: hydrated.filter(
-                (i) => i.genres.includes('Science') || i.genres.includes('Engineering'),
+                (i) => i.genres.includes('Sci-Fi') || i.genres.includes('Science') || i.genres.includes('Engineering'),
               ),
+            },
+            {
+              id: 'rail-featured',
+              title: isJellyfin ? 'Complete Media Library' : 'Full Catalog Showcase',
+              items: hydrated,
             },
           ].filter((r) => r.items.length > 0),
         };
@@ -102,16 +112,25 @@ export function createInMemoryCatalogAndPlayback(store: InMemoryStore) {
           catalogItems[0];
         const resolvedId = item?.id ?? itemId;
         const resolvedTitle = item?.title ?? 'Reference Media';
-        const useHls = isJellyfin;
+        const customUrl = typeof item?.['streamUrl'] === 'string' ? item['streamUrl'] : null;
+        const customFmt = typeof item?.['streamFormat'] === 'string' ? item['streamFormat'] : null;
+
+        const useJellyfinHls = isJellyfin && resolvedId === 'feature-001' && customFmt === 'dash';
+        const streamUrl = useJellyfinHls
+          ? OPEN_REFERENCE_STREAMS.hls
+          : (customUrl ?? (isJellyfin ? OPEN_REFERENCE_STREAMS.hls : OPEN_REFERENCE_STREAMS.dash));
+        const format = useJellyfinHls
+          ? 'hls'
+          : (customFmt ?? (isJellyfin ? 'hls' : 'dash'));
 
         return {
           itemId: resolvedId,
-          streamUrl: useHls ? OPEN_REFERENCE_STREAMS.hls : OPEN_REFERENCE_STREAMS.dash,
-          format: useHls ? 'hls' : 'dash',
+          streamUrl,
+          format,
           playMethod: isJellyfin ? (lowMemoryMode ? 'Transcode' : 'DirectPlay') : 'DirectStream',
           audioTracks: ['en-US', 'ja-JP', 'es-419'],
           subtitleTracks: ['off', 'en-US', 'es-419', 'fr-FR'],
-          sampleSubtitlesVtt: buildSampleWebVtt(resolvedTitle, useHls ? 'HLS' : 'MPEG-DASH'),
+          sampleSubtitlesVtt: buildSampleWebVtt(resolvedTitle, format.toUpperCase()),
           skipSegments: item?.skipSegments ?? [],
           trickplayCues: [
             { startSec: 0, endSec: 60, spriteUrl: `./trickplay/${resolvedId}/0.jpg` },
