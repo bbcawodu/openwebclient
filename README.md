@@ -13,12 +13,12 @@
 [![Coverage Gate](https://img.shields.io/badge/Coverage-95.5%25%20L%20%7C%2075.8%25%20B%20%7C%2090.7%25%20F-10b981.svg)](./docs/testing-and-ci.md)
 [![TV Budget: 123.8 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Budget-123.8%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 
-**Jump to:** &nbsp; [**🚀 Live Workbench ↗**](https://bbcawodu.github.io/shared-browser-client-components/) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🏗️ Architecture →**](./docs/architecture.md) &nbsp;·&nbsp; [**🗺️ Directory Map →**](./docs/directory-structure.md) &nbsp;·&nbsp; [**✅ Testing & CI →**](./docs/testing-and-ci.md) &nbsp;·&nbsp; [**🌐 Localization →**](./docs/localization.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
+**Jump to:** &nbsp; [**🚀 Live Workbench ↗**](https://bbcawodu.github.io/openwebclient/) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🏗️ Architecture →**](./docs/architecture.md) &nbsp;·&nbsp; [**🗺️ Directory Map →**](./docs/directory-structure.md) &nbsp;·&nbsp; [**✅ Testing & CI →**](./docs/testing-and-ci.md) &nbsp;·&nbsp; [**🌐 Localization →**](./docs/localization.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
 
 </div>
 
 > [!TIP]
-> MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—try the **[live Workbench on GitHub Pages](https://bbcawodu.github.io/shared-browser-client-components/)** or see **[`DEMO.md`](./DEMO.md)** for screenshots and 14-package `@openwebclient/*` publishing walkthroughs.
+> MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—try the **[live Workbench on GitHub Pages](https://bbcawodu.github.io/openwebclient/)** or see **[`DEMO.md`](./DEMO.md)** for screenshots and 14-package `@openwebclient/*` publishing walkthroughs.
 >
 > **Plain-Language Key Terms:** **Custom Elements (`sbc-*`)** = native browser HTML tags that work with zero framework runtime · **DI Backend Contract (`MediaBackendContract`)** = one shared interface letting you plug in Jellyfin, commercial OTT, or in-memory backends without touching UI code · **Zero-Platform-Awareness** = components read simple capability flags instead of checking `navigator.userAgent` or TV vendor globals · **MSE / EME / QoE** = browser adaptive video streaming (HLS/DASH), encrypted DRM playback, and playback quality telemetry.
 

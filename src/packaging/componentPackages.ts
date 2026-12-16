@@ -70,7 +70,7 @@ export function buildComponentPackageManifest(
     files: isUmbrella ? ['dist'] : ['dist', 'src'],
     repository: {
       type: 'git',
-      url: 'https://github.com/bbcawodu/shared-browser-client-components.git',
+      url: 'https://github.com/bbcawodu/openwebclient.git',
       directory: resolveSourceDirectory(spec),
     },
     dependencies,
