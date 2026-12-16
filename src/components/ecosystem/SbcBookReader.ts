@@ -45,9 +45,10 @@ export class SbcBookReader extends BaseElement {
     this.render();
   }
 
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
     this._revokeArchive?.();
     this._revokeArchive = null;
+    super.disconnectedCallback();
   }
 
   render(): void {

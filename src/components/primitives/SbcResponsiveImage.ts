@@ -36,9 +36,10 @@ export class SbcResponsiveImage extends BaseElement {
     this.render();
   }
 
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
     this._observer?.disconnect();
     this._observer = null;
+    super.disconnectedCallback();
   }
 
   attributeChangedCallback(): void {

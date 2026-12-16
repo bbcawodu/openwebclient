@@ -163,9 +163,9 @@
         <section class="panel" data-panel="player">
           <div class="panel-header">
             <h1>Adaptive Video Player (Shaka MPEG-DASH)</h1>
-            <p>Test play/pause, seeking, WebVTT subtitles, skip-intro cues, and live QoS metrics.</p>
+            <p>Test play/pause, seeking, WebVTT subtitles, skip-intro cues, and live QoS metrics. Leaving this tab or swiping back automatically stops playback and cleans up the player.</p>
           </div>
-          <sbc-video-player id="player"></sbc-video-player>
+          <div id="player-slot"></div>
         </section>
 
         <section class="panel" data-panel="search">
@@ -209,16 +209,14 @@
     </div>
     <script>
       (function () {
-        function bootApp() {
-          var appScript = document.createElement('script');
-          appScript.type = 'module';
-          appScript.src = window.__BUILD_ONCE_RESOLVE_ASSET__('assets/workbench-app.js');
-          document.body.appendChild(appScript);
-        }
+        var appScript = document.createElement('script');
+        appScript.type = 'module';
+        appScript.src = window.__BUILD_ONCE_RESOLVE_ASSET__('assets/workbench-app.js');
+        document.body.appendChild(appScript);
+
         var shakaScript = document.createElement('script');
+        shakaScript.async = true;
         shakaScript.src = window.__BUILD_ONCE_RESOLVE_ASSET__('vendor/shaka-player/shaka-player.compiled.js');
-        shakaScript.onload = bootApp;
-        shakaScript.onerror = bootApp;
         document.body.appendChild(shakaScript);
       })();
     </script>

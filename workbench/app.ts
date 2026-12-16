@@ -43,7 +43,8 @@ const browseCarouselEl = document.getElementById('browse-carousel') as SbcCarous
 const watchlistCarouselEl = document.getElementById('watchlist-carousel') as SbcCarousel | null;
 const watchlistEmptyEl = document.getElementById('watchlist-empty');
 const searchViewEl = document.getElementById('search-view') as SbcSearchView | null;
-const playerEl = document.getElementById('player') as SbcVideoPlayer | null;
+const playerSlot = document.getElementById('player-slot');
+let playerEl: SbcVideoPlayer | null = null;
 const settingsEl = document.getElementById('settings') as SbcSettingsPanel | null;
 const notifEl = document.getElementById('notifications') as SbcNotificationCenter | null;
 const diagEl = document.getElementById('diagnostics');
@@ -65,6 +66,28 @@ function resolveActivePanel(routePath: string): string {
   return 'home';
 }
 
+function unmountPlayer(): void {
+  if (playerEl) {
+    playerEl.stop?.();
+    playerEl.remove();
+    playerEl = null;
+  }
+  if (playerSlot) playerSlot.innerHTML = '';
+  streamLoaded = false;
+  player.pause?.();
+}
+
+function ensurePlayerMounted(): SbcVideoPlayer | null {
+  if (!playerSlot) return null;
+  if (!playerEl || !playerSlot.contains(playerEl)) {
+    playerSlot.innerHTML = '';
+    playerEl = document.createElement('sbc-video-player') as SbcVideoPlayer;
+    playerEl.id = 'player';
+    playerSlot.appendChild(playerEl);
+  }
+  return playerEl;
+}
+
 function renderState(): void {
   const st = store.getState();
   const route = router.getCurrent().path;
@@ -74,11 +97,17 @@ function renderState(): void {
     panel.classList.toggle('active', panel.dataset['panel'] === activePanel);
   }
 
+  if (activePanel === 'player') {
+    const mounted = ensurePlayerMounted();
+    if (mounted) mounted.playerState = player.getState();
+  } else {
+    unmountPlayer();
+  }
+
   if (navEl) navEl.activePath = route.startsWith('/items/') ? '/player' : route;
   if (heroEl) heroEl.item = SAMPLE_ITEMS[0];
   if (carouselEl) carouselEl.items = SAMPLE_ITEMS;
   if (browseCarouselEl) browseCarouselEl.items = SAMPLE_ITEMS;
-  if (playerEl) playerEl.playerState = player.getState();
 
   if (searchViewEl) {
     const q = searchQuery.trim().toLowerCase();
@@ -115,9 +144,10 @@ function renderState(): void {
 }
 
 async function startDemoStream(subtitleLine: string): Promise<void> {
-  if (!playerEl) return;
+  const mounted = ensurePlayerMounted();
+  if (!mounted) return;
   streamLoaded = true;
-  await playerEl.loadMedia({
+  await mounted.loadMedia({
     streamUrl: WORKBENCH_DEMO_STREAM,
     format: 'dash',
     deviceContext,
@@ -197,5 +227,10 @@ targetSelect?.addEventListener('change', () => {
 });
 
 window.addEventListener('keydown', (e) => { if (inputManager.handleKeyEvent(e)) renderState(); });
+window.addEventListener('pagehide', unmountPlayer);
+window.addEventListener('pageshow', () => {
+  router.resolveCurrent();
+  renderState();
+});
 mountWorkbenchDevTools({ getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player, router, eventBus });
 renderState();

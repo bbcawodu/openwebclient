@@ -32,9 +32,10 @@ export class SbcTrailerPreview extends BaseElement {
 
   connectedCallback(): void { this.render(); }
 
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
     this.#clearTimer();
     this.#active = false;
+    super.disconnectedCallback();
   }
 
   #clearTimer(): void {

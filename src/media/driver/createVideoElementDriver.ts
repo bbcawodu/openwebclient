@@ -111,9 +111,24 @@ export function createVideoElementDriver({
     video.removeEventListener?.('playing', onPlaying);
     video.removeEventListener?.('waiting', onWaiting);
     video.removeEventListener?.('timeupdate', onTimeUpdate);
+
+    try {
+      video.pause?.();
+    } catch {
+      // Ignore synthetic mock video pause errors
+    }
+
     if (externalAdapter && typeof externalAdapter.destroy === 'function') {
       void externalAdapter.destroy();
       externalAdapter = null;
+    }
+
+    try {
+      if ('src' in video) video.src = '';
+      (video as { removeAttribute?(name: string): void }).removeAttribute?.('src');
+      (video as { load?(): void }).load?.();
+    } catch {
+      // Ignore synthetic mock video reset errors
     }
   }
 

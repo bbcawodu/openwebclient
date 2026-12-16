@@ -72,24 +72,46 @@ export class SbcVideoPlayer extends BaseElement {
     this.updateView();
   }
 
-  disconnectedCallback(): void {
+  stop(): void {
     this._bifPreview.revoke();
     this._assBridge?.destroy();
     this._assBridge = null;
+    this._cues = [];
 
-    if (this._unbindVideo) {
-      this._unbindVideo();
-      this._unbindVideo = null;
+    if (this._els?.video) {
+      const video = this._els.video as HTMLVideoElement;
+      try {
+        video.pause?.();
+        video.removeAttribute?.('src');
+        if ('src' in video) video.src = '';
+        video.load?.();
+      } catch {
+        // Ignore teardown errors on synthetic DOM video mocks
+      }
     }
 
     if (this._embedAdapter) {
       this._embedAdapter.destroy?.();
       this._embedAdapter = null;
     }
+
     if (this._driver) {
       this._driver.destroy();
       this._driver = null;
     }
+  }
+
+  override disconnectedCallback(): void {
+    this.stop();
+
+    if (this._unbindVideo) {
+      this._unbindVideo();
+      this._unbindVideo = null;
+    }
+
+    this._els = null;
+    this._mounted = false;
+    super.disconnectedCallback();
   }
 
   getVideoElement(): HTMLVideoElement | null {
