@@ -7,26 +7,32 @@
   "types": "./dist-lib/index.d.ts",
   "exports": {
     ".": {
+      "@openclient/source": "./src/index.ts",
       "types": "./dist-lib/index.d.ts",
       "import": "./dist-lib/index.js"
     },
     "./core": {
+      "@openclient/source": "./src/core/index.ts",
       "types": "./dist-lib/core/index.d.ts",
       "import": "./dist-lib/core/index.js"
     },
     "./platform": {
+      "@openclient/source": "./src/platform/index.ts",
       "types": "./dist-lib/platform/index.d.ts",
       "import": "./dist-lib/platform/index.js"
     },
     "./backend": {
+      "@openclient/source": "./src/backend/index.ts",
       "types": "./dist-lib/backend/index.d.ts",
       "import": "./dist-lib/backend/index.js"
     },
     "./media": {
+      "@openclient/source": "./src/media/index.ts",
       "types": "./dist-lib/media/index.d.ts",
       "import": "./dist-lib/media/index.js"
     },
     "./components": {
+      "@openclient/source": "./src/components/index.ts",
       "types": "./dist-lib/components/index.d.ts",
       "import": "./dist-lib/components/index.js"
     },
@@ -38,8 +44,13 @@
   "sideEffects": false,
   "files": [
     "dist-lib",
-    "dist-legacy"
+    "dist-legacy",
+    "src"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bbcawodu/shared-browser-client-components.git"
+  },
   "engines": {
     "node": ">=22.18.0"
   },
@@ -50,6 +61,7 @@
     "build:lib": "tsc",
     "build:legacy": "tsc -p tsconfig.legacy.json",
     "packages:prepare": "npm run build:lib && node scripts/prepare-component-packages.ts",
+    "graph:impact": "node scripts/package-impact.ts",
     "publish:plan": "npm run packages:prepare && npx build-once-spa-publish plan --packages-dir dist-packages --scope @openwebclient --skip-registry-check",
     "publish:dry-run": "npm run packages:prepare && npx build-once-spa-publish publish --packages-dir dist-packages --scope @openwebclient --skip-registry-check --dry-run",
     "publish:packages": "npm run packages:prepare && npx build-once-spa-publish publish --packages-dir dist-packages --scope @openwebclient",

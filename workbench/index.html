@@ -4,58 +4,119 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>Shared Browser Client Components — Workbench</title>
+    <title>OpenClient — Component Workbench</title>
     <!-- __BUILD_ONCE_BOOTSTRAP__ -->
-    <script type="importmap">
-      {
-        "imports": {
-          "@build-once-spa/runtime-base-path": "./vendor/runtime-base-path/index.js"
-        }
-      }
-    </script>
     <style>
+      * { box-sizing: border-box; }
       body {
         margin: 0;
-        background: #020617;
+        background: #060911;
         color: #f8fafc;
         font-family: system-ui, -apple-system, sans-serif;
       }
       .shell {
         display: grid;
-        grid-template-columns: 190px 1fr;
+        grid-template-columns: 215px 1fr;
         min-height: 100vh;
       }
-      main {
-        padding: 1.25rem 1.5rem;
-        display: grid;
-        gap: 1.15rem;
-        align-content: start;
+      @media (max-width: 780px) {
+        .shell { grid-template-columns: 1fr; }
       }
-      .toolbar {
+      main {
+        padding: 1.25rem 2rem 2.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        min-width: 0;
+      }
+      .topbar {
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
+        gap: 0.85rem;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      }
+      .topbar-title {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+      }
+      .topbar-title strong {
+        font-size: 1.05rem;
+        letter-spacing: -0.01em;
+      }
+      .topbar-hint {
+        font-size: 0.84rem;
+        color: #94a3b8;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
         gap: 0.75rem;
-        padding-bottom: 0.75rem;
-        border-bottom: 1px solid #1e293b;
+        flex-wrap: wrap;
+      }
+      .controls label {
+        font-size: 0.82rem;
+        color: #cbd5e1;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
       }
       select {
         background: #0f172a;
         color: #f8fafc;
         border: 1px solid #334155;
-        border-radius: 6px;
-        padding: 0.4rem 0.65rem;
+        border-radius: 8px;
+        padding: 0.45rem 0.7rem;
+        font-size: 0.85rem;
+      }
+      .panel { display: none; flex-direction: column; gap: 1.25rem; }
+      .panel.active { display: flex; }
+      .panel-header h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .panel-header p {
+        margin: 0;
+        color: #94a3b8;
+        font-size: 0.9rem;
+      }
+      .empty-card {
+        background: #0f172a;
+        border: 1px dashed #334155;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        color: #cbd5e1;
+      }
+      .dev-drawer {
+        margin-top: auto;
+        border-top: 1px solid rgba(148, 163, 184, 0.14);
+        padding-top: 0.9rem;
+        color: #94a3b8;
+        font-size: 0.82rem;
+      }
+      .dev-drawer summary {
+        cursor: pointer;
+        user-select: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #94a3b8;
       }
       pre {
-        background: #0f172a;
+        background: #0b1120;
         border: 1px solid #1e293b;
         border-radius: 8px;
         padding: 0.85rem;
         color: #7dd3fc;
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         overflow-x: auto;
-        margin: 0;
+        margin: 0.65rem 0 0;
       }
     </style>
   </head>
@@ -63,43 +124,101 @@
     <div class="shell">
       <sbc-side-nav id="nav"></sbc-side-nav>
       <main>
-        <div class="toolbar">
-          <div>
+        <header class="topbar">
+          <div class="topbar-title">
             <strong>OpenClient Component Workbench</strong>
-            <div><sbc-app-version></sbc-app-version></div>
+            <span class="topbar-hint" id="panel-hint">Pick a tab on the left or press Play Now to inspect live zero-framework Web Components.</span>
           </div>
-          <label>
-            Simulate Target:
-            <select id="target-select">
-              <option value="desktop-web">Desktop Browser</option>
-              <option value="mobile-web">Mobile Browser</option>
-              <option value="tizen">Smart TV (Tizen)</option>
-              <option value="webos">Smart TV (webOS)</option>
-              <option value="playstation">Game Console (PlayStation)</option>
-              <option value="xbox">Game Console (Xbox)</option>
-            </select>
-          </label>
-        </div>
+          <div class="controls">
+            <label>
+              Device Target:
+              <select id="target-select">
+                <option value="desktop-web">Desktop Browser</option>
+                <option value="mobile-web">Mobile Browser</option>
+                <option value="tizen">Smart TV (Tizen)</option>
+                <option value="webos">Smart TV (webOS)</option>
+                <option value="playstation">Console (PlayStation)</option>
+                <option value="xbox">Console (Xbox)</option>
+              </select>
+            </label>
+            <sbc-app-version></sbc-app-version>
+          </div>
+        </header>
 
         <sbc-notification-center id="notifications"></sbc-notification-center>
-        <sbc-hero id="hero"></sbc-hero>
-        <sbc-carousel id="carousel" title="Reference Catalog Rail"></sbc-carousel>
-        <sbc-video-player id="player"></sbc-video-player>
-        <sbc-profile-switcher id="profiles"></sbc-profile-switcher>
-        <sbc-settings-panel id="settings"></sbc-settings-panel>
-        <pre id="diagnostics">Booting workbench...</pre>
+
+        <section class="panel active" data-panel="home">
+          <sbc-hero id="hero"></sbc-hero>
+          <sbc-carousel id="carousel" title="Featured Reference Titles"></sbc-carousel>
+        </section>
+
+        <section class="panel" data-panel="browse">
+          <div class="panel-header">
+            <h1>Browse Catalog Rail</h1>
+            <p>Click any 16:9 poster card below to jump straight into the live MPEG-DASH video player.</p>
+          </div>
+          <sbc-carousel id="browse-carousel" title="All Reference Media"></sbc-carousel>
+        </section>
+
+        <section class="panel" data-panel="player">
+          <div class="panel-header">
+            <h1>Adaptive Video Player (Shaka MPEG-DASH)</h1>
+            <p>Test play/pause, seeking, WebVTT subtitles, skip-intro cues, and live QoS metrics.</p>
+          </div>
+          <sbc-video-player id="player"></sbc-video-player>
+        </section>
+
+        <section class="panel" data-panel="search">
+          <div class="panel-header">
+            <h1>Search Catalog</h1>
+            <p>Type a keyword like "Orbital", "Live", or "Ocean" to filter reference titles in real time.</p>
+          </div>
+          <sbc-search-view id="search-view"></sbc-search-view>
+        </section>
+
+        <section class="panel" data-panel="watchlist">
+          <div class="panel-header">
+            <h1>My List</h1>
+            <p>Titles you save via "+ My List" on the Home hero appear here immediately.</p>
+          </div>
+          <div id="watchlist-empty" class="empty-card">Your list is empty. Go to <strong>Home</strong> and click <strong>+ My List</strong> to add a title.</div>
+          <sbc-carousel id="watchlist-carousel" title="Saved Titles" hidden></sbc-carousel>
+        </section>
+
+        <section class="panel" data-panel="profiles">
+          <div class="panel-header">
+            <h1>Household Profiles</h1>
+            <p>Switch active household viewer profiles without reloading the page.</p>
+          </div>
+          <sbc-profile-switcher id="profiles"></sbc-profile-switcher>
+        </section>
+
+        <section class="panel" data-panel="settings">
+          <div class="panel-header">
+            <h1>Playback &amp; Device Settings</h1>
+            <p>Adjust language, captions, and inspect the active DeviceContext capability profile.</p>
+          </div>
+          <sbc-settings-panel id="settings"></sbc-settings-panel>
+        </section>
+
+        <details class="dev-drawer">
+          <summary>Developer Telemetry &amp; Route State</summary>
+          <pre id="diagnostics">Booting workbench...</pre>
+        </details>
       </main>
     </div>
     <script>
       (function () {
-        var shakaScript = document.createElement('script');
-        shakaScript.src = window.__BUILD_ONCE_RESOLVE_ASSET__('vendor/shaka-player/shaka-player.compiled.js');
-        shakaScript.onload = function () {
+        function bootApp() {
           var appScript = document.createElement('script');
           appScript.type = 'module';
-          appScript.src = window.__BUILD_ONCE_RESOLVE_ASSET__('app.js');
+          appScript.src = window.__BUILD_ONCE_RESOLVE_ASSET__('assets/workbench-app.js');
           document.body.appendChild(appScript);
-        };
+        }
+        var shakaScript = document.createElement('script');
+        shakaScript.src = window.__BUILD_ONCE_RESOLVE_ASSET__('vendor/shaka-player/shaka-player.compiled.js');
+        shakaScript.onload = bootApp;
+        shakaScript.onerror = bootApp;
         document.body.appendChild(shakaScript);
       })();
     </script>

@@ -22,10 +22,22 @@ export const WORKBENCH_DEMO_STREAM =
 export const WORKBENCH_ROUTES: ReadonlyArray<RouteDefinition> = Object.freeze([
   { path: '/', name: 'home' },
   { path: '/browse', name: 'browse' },
+  { path: '/player', name: 'player' },
   { path: '/search', name: 'search' },
   { path: '/watchlist', name: 'watchlist' },
+  { path: '/profiles', name: 'profiles' },
   { path: '/settings', name: 'settings' },
-  { path: '/items/:id', name: 'details' },
+  { path: '/items/:id', name: 'player' },
+]);
+
+export const WORKBENCH_NAV_ITEMS = Object.freeze([
+  { path: '/', label: 'Home' },
+  { path: '/browse', label: 'Browse Catalog' },
+  { path: '/player', label: 'Video Player' },
+  { path: '/search', label: 'Search' },
+  { path: '/watchlist', label: 'My List' },
+  { path: '/profiles', label: 'Profiles' },
+  { path: '/settings', label: 'Settings' },
 ]);
 
 export const SAMPLE_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
@@ -38,7 +50,7 @@ export const SAMPLE_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     durationSec: 3600,
     durationLabel: '60m',
     synopsis:
-      'Unbranded reference media stream demonstrating unified browser, TV, and console playback.',
+      'Press Play Now to stream live MPEG-DASH adaptive video with WebVTT captions, QoS HUD, and skip-intro markers.',
     skipSegments: [{ label: 'Intro', startSec: 15, endSec: 65 }],
   },
   {
@@ -49,7 +61,7 @@ export const SAMPLE_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     year: 2026,
     durationSec: 2400,
     durationLabel: '40m',
-    synopsis: 'Open educational catalog item for cross-client testing.',
+    synopsis: 'Zero-framework 16:9 card rails designed for keyboard, mouse, touch, and TV D-pad navigation.',
   },
   {
     id: 'item-3',
@@ -60,6 +72,16 @@ export const SAMPLE_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     durationSec: 0,
     durationLabel: 'LIVE',
     isLive: true,
-    synopsis: 'Simulated live linear transport state.',
+    synopsis: 'Simulated live linear transport state with live badge and channel metadata.',
+  },
+  {
+    id: 'item-4',
+    title: 'Deep Ocean Hydrothermal Vents',
+    kind: 'DOCUMENTARY',
+    rating: 'PG',
+    year: 2025,
+    durationSec: 3120,
+    durationLabel: '52m',
+    synopsis: 'Reference 4K HDR showcase for adaptive bitrate and buffer telemetry inspection.',
   },
 ]);

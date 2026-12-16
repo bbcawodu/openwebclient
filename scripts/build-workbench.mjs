@@ -1,32 +1,21 @@
 #!/usr/bin/env node
+import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
 import { stampVersionManifest } from '@build-once-spa/deploy-cli';
 import { createViteRuntimeBootstrapScript } from '@build-once-spa/vite';
 
+const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 
-async function copyDir(src, dest) {
-  await fs.mkdir(dest, { recursive: true });
-  const entries = await fs.readdir(src, { withFileTypes: true });
-  for (const entry of entries) {
-    const srcPath = path.join(src, entry.name);
-    const destPath = path.join(dest, entry.name);
-    if (entry.isDirectory()) {
-      await copyDir(srcPath, destPath);
-    } else {
-      await fs.copyFile(srcPath, destPath);
-    }
-  }
-}
-
 async function main() {
   await fs.rm(DIST, { recursive: true, force: true });
-  await fs.mkdir(DIST, { recursive: true });
+  await fs.mkdir(path.join(DIST, 'assets'), { recursive: true });
 
   // Inject @build-once-spa/vite synchronous runtime base-path bootstrap into index.html
   const rawHtml = await fs.readFile(path.join(ROOT, 'workbench', 'index.html'), 'utf8');
@@ -34,30 +23,21 @@ async function main() {
   const html = rawHtml.replace('<!-- __BUILD_ONCE_BOOTSTRAP__ -->', bootstrapScript);
   await fs.writeFile(path.join(DIST, 'index.html'), html, 'utf8');
 
-  // Copy all compiled TypeScript workbench modules + compiled library + @build-once-spa/runtime-base-path dist
-  const workbenchOutDir = path.join(ROOT, 'dist-workbench', 'workbench');
-  const wbEntries = await fs.readdir(workbenchOutDir, { withFileTypes: true });
-  for (const entry of wbEntries) {
-    if (!entry.isFile() || !entry.name.endsWith('.js')) continue;
-    const rawJs = await fs.readFile(path.join(workbenchOutDir, entry.name), 'utf8');
-    await fs.writeFile(
-      path.join(DIST, entry.name),
-      rawJs
-        .replaceAll("'../src/index.js'", "'./src/index.js'")
-        .replaceAll('"../src/index.js"', '"./src/index.js"'),
-      'utf8',
-    );
-  }
-  await copyDir(path.join(ROOT, 'dist-lib'), path.join(DIST, 'src'));
-
-  const runtimeDist = path.join(
-    ROOT,
-    'node_modules',
-    '@build-once-spa',
-    'runtime-base-path',
-    'dist',
-  );
-  await copyDir(runtimeDist, path.join(DIST, 'vendor', 'runtime-base-path'));
+  // Bundle workbench + library into one ad-blocker-safe neutral ESM asset (zero /analytics.js or /ads/* requests)
+  const rolldownBin = path.join(ROOT, 'node_modules', '.bin', 'rolldown');
+  const entryFile = path.join(ROOT, 'workbench', 'app.ts');
+  const outBundle = path.join(DIST, 'assets', 'workbench-app.js');
+  await execFileAsync(rolldownBin, [
+    entryFile,
+    '-o',
+    outBundle,
+    '-f',
+    'esm',
+    '-p',
+    'browser',
+    '-m',
+    '--no-code-splitting',
+  ]);
 
   // Bundle Google Shaka Player locally (zero external CDN dependency)
   const shakaSrc = path.join(ROOT, 'node_modules', 'shaka-player', 'dist', 'shaka-player.compiled.js');
@@ -73,7 +53,7 @@ async function main() {
     appName: 'shared-browser-client-workbench',
   });
 
-  console.log('Built shared-browser-client-components workbench into', DIST);
+  console.log('Built ad-blocker-safe shared-browser-client-components workbench into', DIST);
 }
 
 main().catch((err) => {

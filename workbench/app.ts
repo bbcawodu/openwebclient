@@ -9,6 +9,7 @@ import {
   type SbcCarousel,
   type SbcHero,
   type SbcNotificationCenter,
+  type SbcSearchView,
   type SbcSettingsPanel,
   type SbcSideNav,
   type SbcVideoPlayer,
@@ -16,6 +17,7 @@ import {
 import {
   SAMPLE_ITEMS,
   WORKBENCH_DEMO_STREAM,
+  WORKBENCH_NAV_ITEMS,
   WORKBENCH_ROUTES,
   type WorkbenchSampleItem,
 } from './sampleItems.ts';
@@ -37,21 +39,61 @@ const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES });
 const navEl = document.getElementById('nav') as SbcSideNav | null;
 const heroEl = document.getElementById('hero') as SbcHero | null;
 const carouselEl = document.getElementById('carousel') as SbcCarousel | null;
+const browseCarouselEl = document.getElementById('browse-carousel') as SbcCarousel | null;
+const watchlistCarouselEl = document.getElementById('watchlist-carousel') as SbcCarousel | null;
+const watchlistEmptyEl = document.getElementById('watchlist-empty');
+const searchViewEl = document.getElementById('search-view') as SbcSearchView | null;
 const playerEl = document.getElementById('player') as SbcVideoPlayer | null;
 const settingsEl = document.getElementById('settings') as SbcSettingsPanel | null;
 const notifEl = document.getElementById('notifications') as SbcNotificationCenter | null;
 const diagEl = document.getElementById('diagnostics');
 const targetSelect = document.getElementById('target-select') as HTMLSelectElement | null;
+const panels = Array.from(document.querySelectorAll<HTMLElement>('.panel'));
 let streamLoaded = false;
+let searchQuery = '';
+
+if (navEl) navEl.items = [...WORKBENCH_NAV_ITEMS];
+
+function resolveActivePanel(routePath: string): string {
+  if (routePath === '/browse') return 'browse';
+  if (routePath === '/player' || routePath.startsWith('/items/')) return 'player';
+  if (routePath === '/search') return 'search';
+
+  if (routePath === '/watchlist') return 'watchlist';
+  if (routePath === '/profiles') return 'profiles';
+  if (routePath === '/settings') return 'settings';
+  return 'home';
+}
 
 function renderState(): void {
   const st = store.getState();
   const route = router.getCurrent().path;
+  const activePanel = resolveActivePanel(route);
 
-  if (navEl) navEl.activePath = route;
+  for (const panel of panels) {
+    panel.classList.toggle('active', panel.dataset['panel'] === activePanel);
+  }
+
+  if (navEl) navEl.activePath = route.startsWith('/items/') ? '/player' : route;
   if (heroEl) heroEl.item = SAMPLE_ITEMS[0];
   if (carouselEl) carouselEl.items = SAMPLE_ITEMS;
+  if (browseCarouselEl) browseCarouselEl.items = SAMPLE_ITEMS;
   if (playerEl) playerEl.playerState = player.getState();
+
+  if (searchViewEl) {
+    const q = searchQuery.trim().toLowerCase();
+    searchViewEl.query = searchQuery;
+    searchViewEl.results = q
+      ? SAMPLE_ITEMS.filter((i) => `${i.title} ${i.kind} ${i.synopsis}`.toLowerCase().includes(q))
+      : [...SAMPLE_ITEMS];
+  }
+
+  const saved = st.watchlist as WorkbenchSampleItem[];
+  if (watchlistEmptyEl) watchlistEmptyEl.hidden = saved.length > 0;
+  if (watchlistCarouselEl) {
+    watchlistCarouselEl.hidden = saved.length === 0;
+    watchlistCarouselEl.items = saved;
+  }
 
   if (settingsEl) {
     settingsEl.settings = st.settings;
@@ -65,7 +107,7 @@ function renderState(): void {
   if (notifEl) notifEl.notifications = st.notifications;
   if (diagEl) {
     diagEl.textContent = JSON.stringify({
-      route, basePath: router.basePath, publicPath: router.publicPath,
+      route, activePanel, basePath: router.basePath, publicPath: router.publicPath,
       targetId: deviceContext.targetId, clientClass: deviceContext.clientClass,
       inputMode: inputManager.getMode(), watchlistCount: st.watchlist.length,
     }, null, 2);
@@ -87,6 +129,7 @@ async function startDemoStream(subtitleLine: string): Promise<void> {
 
 if (SAMPLE_ITEMS[0]) player.load(SAMPLE_ITEMS[0], { upNextItem: SAMPLE_ITEMS[1] ?? null });
 router.start();
+router.subscribe(renderState);
 
 document.addEventListener('sbc-navigate', (e) => {
   const detail = (e as CustomEvent<{ path?: string }>).detail;
@@ -97,21 +140,33 @@ document.addEventListener('sbc-navigate', (e) => {
 document.addEventListener('sbc-hero-action', async (e) => {
   const detail = (e as CustomEvent<{ action?: string; item?: WorkbenchSampleItem }>).detail;
   if (!detail?.item) return;
-  if (detail.action === 'play') {
+
+  if (detail.action === 'play' || detail.action === 'details') {
     player.load(detail.item, { upNextItem: SAMPLE_ITEMS[1] ?? null });
+    router.navigate('/player');
+    renderState();
     await startDemoStream(`Playing ${detail.item.title} via Shaka Player (MPEG-DASH)`);
   } else if (detail.action === 'watchlist') {
     store.dispatch('WATCHLIST/TOGGLE', detail.item);
-    store.dispatch('NOTIFICATION/PUSH', { message: `Updated watchlist: ${detail.item.title}` });
+    store.dispatch('NOTIFICATION/PUSH', { message: `Updated My List: ${detail.item.title}` });
   }
   renderState();
 });
 
-document.addEventListener('sbc-select-item', (e) => {
+document.addEventListener('sbc-select-item', async (e) => {
   const detail = (e as CustomEvent<{ item?: WorkbenchSampleItem }>).detail;
   if (!detail?.item) return;
+
   player.load(detail.item);
   router.navigate(`/items/${detail.item.id}`);
+  renderState();
+  await startDemoStream(`Playing ${detail.item.title} via Shaka Player (MPEG-DASH)`);
+  renderState();
+});
+
+document.addEventListener('sbc-search', (e) => {
+  const detail = (e as CustomEvent<{ query?: string }>).detail;
+  searchQuery = detail?.query ?? '';
   renderState();
 });
 

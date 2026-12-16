@@ -35,7 +35,50 @@ function rewriteImports(source: string, ownDomain: string | null): string {
   );
 }
 
-async function copyAndRewriteDir(srcDir: string, destDir: string, ownDomain: string | null): Promise<void> {
+async function copyMapAndSource(
+  srcMapPath: string,
+  destMapPath: string,
+  srcRoot: string,
+  pkgSrcDir: string,
+  relFromPkgDist: string,
+): Promise<void> {
+  try {
+    const raw = await fs.readFile(srcMapPath, 'utf8');
+    const parsed = JSON.parse(raw) as { sources?: string[] };
+    const depth = relFromPkgDist.split('/').length;
+    const prefix = '../'.repeat(depth);
+
+    if (Array.isArray(parsed.sources)) {
+      const nextSources: string[] = [];
+      for (const s of parsed.sources) {
+        const resolvedTs = path.resolve(path.dirname(srcMapPath), s);
+        const relFromSrcRoot = path.relative(srcRoot, resolvedTs);
+        if (!relFromSrcRoot.startsWith('..')) {
+          const destTs = path.join(pkgSrcDir, relFromSrcRoot);
+          await fs.mkdir(path.dirname(destTs), { recursive: true });
+          await fs.copyFile(resolvedTs, destTs).catch(() => {});
+          nextSources.push(`${prefix}src/${relFromSrcRoot.replace(/\\/g, '/')}`);
+        } else {
+          nextSources.push(s);
+        }
+      }
+      parsed.sources = nextSources;
+    }
+
+    await fs.writeFile(destMapPath, JSON.stringify(parsed), 'utf8');
+  } catch {
+    // Map file optional for synthetic barrels
+  }
+}
+
+async function copyAndRewriteDir(
+  srcDir: string,
+  destDir: string,
+  ownDomain: string | null,
+  srcRoot: string,
+  pkgDistRoot: string,
+  pkgSrcDir: string,
+): Promise<void> {
   await fs.mkdir(destDir, { recursive: true });
 
   for (const entry of await fs.readdir(srcDir, { withFileTypes: true })) {
@@ -45,10 +88,13 @@ async function copyAndRewriteDir(srcDir: string, destDir: string, ownDomain: str
     const destPath = path.join(destDir, entry.name);
 
     if (entry.isDirectory()) {
-      await copyAndRewriteDir(srcPath, destPath, ownDomain);
+      await copyAndRewriteDir(srcPath, destPath, ownDomain, srcRoot, pkgDistRoot, pkgSrcDir);
     } else if (entry.name.endsWith('.js') || entry.name.endsWith('.d.ts')) {
       const content = await fs.readFile(srcPath, 'utf8');
       await fs.writeFile(destPath, rewriteImports(content, ownDomain), 'utf8');
+    } else if (entry.name.endsWith('.d.ts.map') || entry.name.endsWith('.js.map')) {
+      const rel = path.relative(pkgDistRoot, destPath).replace(/\\/g, '/');
+      await copyMapAndSource(srcPath, destPath, srcRoot, pkgSrcDir, rel);
     }
   }
 }
@@ -65,6 +111,8 @@ async function emitDomainSlice(
   files: ReadonlyArray<string>,
   subdirs: ReadonlyArray<string>,
   pkgDistDir: string,
+  srcRoot: string,
+  pkgSrcDir: string,
 ): Promise<void> {
   const barrelPaths: string[] = [];
 
@@ -72,13 +120,20 @@ async function emitDomainSlice(
     for (const ext of ['js', 'd.ts']) {
       const src = await fs.readFile(path.join(distLib, domain, `${file}.${ext}`), 'utf8');
       await fs.writeFile(path.join(pkgDistDir, `${file}.${ext}`), rewriteImports(src, domain), 'utf8');
+      await copyMapAndSource(
+        path.join(distLib, domain, `${file}.${ext}.map`),
+        path.join(pkgDistDir, `${file}.${ext}.map`),
+        srcRoot,
+        pkgSrcDir,
+        `${file}.${ext}.map`,
+      );
     }
     barrelPaths.push(`./${file}.js`);
   }
 
   for (const sub of subdirs) {
     const targetDir = subdirs.length === 1 && files.length === 0 ? pkgDistDir : path.join(pkgDistDir, sub);
-    await copyAndRewriteDir(path.join(distLib, domain, sub), targetDir, domain);
+    await copyAndRewriteDir(path.join(distLib, domain, sub), targetDir, domain, srcRoot, pkgDistDir, pkgSrcDir);
     if (targetDir !== pkgDistDir) barrelPaths.push(`./${sub}/index.js`);
   }
 
@@ -99,14 +154,21 @@ async function emitUmbrellaPackage(pkgDistDir: string): Promise<void> {
   for (const [sub, pkgs] of groups) await writeBarrel(pkgDistDir, pkgs, sub);
 }
 
-export async function emitPackageFiles(distLib: string, spec: ComponentPackageSpec, pkgDistDir: string): Promise<void> {
+export async function emitPackageFiles(
+  distLib: string,
+  spec: ComponentPackageSpec,
+  pkgDistDir: string,
+  srcRoot = path.resolve(distLib, '..', 'src'),
+): Promise<void> {
+  const pkgSrcDir = path.join(path.dirname(pkgDistDir), 'src');
+
   if (spec.source.type === 'domain') {
-    await copyAndRewriteDir(path.join(distLib, spec.source.subdir), pkgDistDir, spec.source.subdir);
+    await copyAndRewriteDir(path.join(distLib, spec.source.subdir), pkgDistDir, spec.source.subdir, srcRoot, pkgDistDir, pkgSrcDir);
     return;
   }
 
   if (spec.source.type === 'domain-slice') {
-    await emitDomainSlice(distLib, spec.source.domain, spec.source.files ?? [], spec.source.subdirs, pkgDistDir);
+    await emitDomainSlice(distLib, spec.source.domain, spec.source.files ?? [], spec.source.subdirs, pkgDistDir, srcRoot, pkgSrcDir);
     return;
   }
 
@@ -114,21 +176,32 @@ export async function emitPackageFiles(distLib: string, spec: ComponentPackageSp
     for (const file of ['domUtils', 'tokens']) {
       for (const ext of ['js', 'd.ts']) {
         await fs.writeFile(path.join(pkgDistDir, `${file}.${ext}`), await fs.readFile(path.join(distLib, 'components', `${file}.${ext}`), 'utf8'), 'utf8');
+        await copyMapAndSource(
+          path.join(distLib, 'components', `${file}.${ext}.map`),
+          path.join(pkgDistDir, `${file}.${ext}.map`),
+          srcRoot,
+          pkgSrcDir,
+          `${file}.${ext}.map`,
+        );
       }
     }
 
-    for (const sub of spec.source.subdirs) await copyAndRewriteDir(path.join(distLib, 'components', sub), path.join(pkgDistDir, sub), null);
+    for (const sub of spec.source.subdirs) {
+      await copyAndRewriteDir(path.join(distLib, 'components', sub), path.join(pkgDistDir, sub), null, srcRoot, pkgDistDir, pkgSrcDir);
+    }
     await writeBarrel(pkgDistDir, ['./domUtils.js', './tokens.js', ...spec.source.subdirs.map((s) => `./${s}/index.js`)]);
     return;
   }
 
   if (spec.source.type === 'component-family') {
     if (spec.source.subdirs.length === 1) {
-      await copyAndRewriteDir(path.join(distLib, 'components', spec.source.subdirs[0] ?? ''), pkgDistDir, null);
+      await copyAndRewriteDir(path.join(distLib, 'components', spec.source.subdirs[0] ?? ''), pkgDistDir, null, srcRoot, pkgDistDir, pkgSrcDir);
       return;
     }
 
-    for (const sub of spec.source.subdirs) await copyAndRewriteDir(path.join(distLib, 'components', sub), path.join(pkgDistDir, sub), null);
+    for (const sub of spec.source.subdirs) {
+      await copyAndRewriteDir(path.join(distLib, 'components', sub), path.join(pkgDistDir, sub), null, srcRoot, pkgDistDir, pkgSrcDir);
+    }
     await writeBarrel(pkgDistDir, spec.source.subdirs.map((s) => `./${s}/index.js`));
     return;
   }
