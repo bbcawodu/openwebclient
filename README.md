@@ -8,17 +8,19 @@
 [![Zero React / Vue](https://img.shields.io/badge/Frameworks-0%20React%20%7C%200%20Vue-22c55e.svg)](#problems-solved)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Web Components: 60](https://img.shields.io/badge/Web%20Components-60%20sbc--*-0ea5e9.svg)](#60-modular-web-components-srccomponents--14-openclient-packages)
-[![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openclient%2F*-6366f1.svg)](#60-modular-web-components-srccomponents--14-openclient-packages)
+[![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openwebclient%2F*-6366f1.svg)](#60-modular-web-components-srccomponents--14-openclient-packages)
 [![Tests: 221 Passing](https://img.shields.io/badge/Tests-221%2F221%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
 [![Coverage Gate](https://img.shields.io/badge/Coverage-95.5%25%20L%20%7C%2075.8%25%20B%20%7C%2090.7%25%20F-10b981.svg)](./docs/testing-and-ci.md)
 [![TV Budget: 123.8 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Budget-123.8%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 
-[<kbd>&nbsp;Codebase Tour&nbsp;</kbd>](./CODEBASE_TOUR.md) [<kbd>&nbsp;Visual Walkthrough & Demo (`DEMO.md`)&nbsp;</kbd>](./DEMO.md) [<kbd>&nbsp;Architecture&nbsp;</kbd>](./docs/architecture.md) [<kbd>&nbsp;Directory Map&nbsp;</kbd>](./docs/directory-structure.md) [<kbd>&nbsp;Testing & CI&nbsp;</kbd>](./docs/testing-and-ci.md) [<kbd>&nbsp;Localization&nbsp;</kbd>](./docs/localization.md) [<kbd>&nbsp;Contributing&nbsp;</kbd>](./CONTRIBUTING.md)
+**Jump to:** &nbsp; [**🚀 Live Workbench ↗**](https://bbcawodu.github.io/shared-browser-client-components/) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🏗️ Architecture →**](./docs/architecture.md) &nbsp;·&nbsp; [**🗺️ Directory Map →**](./docs/directory-structure.md) &nbsp;·&nbsp; [**✅ Testing & CI →**](./docs/testing-and-ci.md) &nbsp;·&nbsp; [**🌐 Localization →**](./docs/localization.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
 
 </div>
 
 > [!TIP]
-> MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—built on standard ES Modules, `EventTarget`/`CustomEvent`, reactive signals, and **60 modular Custom Elements (`sbc-*`)** published across **14 granular `@openwebclient/*` npm packages**. See **[`DEMO.md`](./DEMO.md)** for verified Workbench screenshots and 14-package publishing walkthroughs.
+> MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—try the **[live Workbench on GitHub Pages](https://bbcawodu.github.io/shared-browser-client-components/)** or see **[`DEMO.md`](./DEMO.md)** for screenshots and 14-package `@openwebclient/*` publishing walkthroughs.
+>
+> **Plain-Language Key Terms:** **Custom Elements (`sbc-*`)** = native browser HTML tags that work with zero framework runtime · **DI Backend Contract (`MediaBackendContract`)** = one shared interface letting you plug in Jellyfin, commercial OTT, or in-memory backends without touching UI code · **Zero-Platform-Awareness** = components read simple capability flags instead of checking `navigator.userAgent` or TV vendor globals · **MSE / EME / QoE** = browser adaptive video streaming (HLS/DASH), encrypted DRM playback, and playback quality telemetry.
 
 <details>
 <summary><b>Table of Contents</b></summary>

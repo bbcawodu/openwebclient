@@ -2,10 +2,14 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { createJsonHttpClient } from '../../../dist-lib/backend/httpClient.js';
 import {
+  HttpApiError,
   assertMediaBackendContract,
   createInMemoryBackendAdapter,
   createJellyfinBackendAdapter,
   createStreamingOttBackendAdapter,
+  extractErrorStatus,
+  fetchTextWithTimeout,
+  isTerminalAuthFailure,
   normalizeMediaItem,
 } from '../../../dist-lib/backend/index.js';
 
@@ -141,5 +145,101 @@ describe('HTTP Backend Adapters (Jellyfin & Streaming OTT)', () => {
     });
     assert.equal(ott.capabilities.dvrTimers, false);
     assert.equal(ott.capabilities.multiProfile, true);
+  });
+});
+
+describe('RFC-003 §2.6 Standardized Client API Consumption & Auth Failure Isolation', () => {
+  it('should classify terminal 4xx auth errors separately from transient 408/429/5xx outages', () => {
+    assert.equal(isTerminalAuthFailure(new HttpApiError('revoked', { status: 401, code: 'OTT_HTTP_401', domain: 'OTT', retryable: false })), true);
+    assert.equal(isTerminalAuthFailure({ cause: { status: 403 } }), true);
+    assert.equal(extractErrorStatus({ cause: { status: 403 } }), 403);
+    assert.equal(isTerminalAuthFailure({ status: 429 }), false);
+    assert.equal(isTerminalAuthFailure({ status: 408 }), false);
+    assert.equal(isTerminalAuthFailure({ status: 503 }), false);
+    assert.equal(isTerminalAuthFailure(new Error('network blip')), false);
+  });
+
+  it('should throw domain-distinguishable HttpApiError and abort without retrying when signal is aborted', async () => {
+    let attempts = 0;
+    const ac = new AbortController();
+    ac.abort();
+
+    const sut = createJsonHttpClient({
+      origin: 'https://api.example.com',
+      errorPrefix: 'CATALOG',
+      maxRetries: 3,
+      fetchImpl: async (_url, init) => {
+        attempts += 1;
+        if (init?.signal?.aborted) {
+          const err = new Error('Aborted');
+          err.name = 'AbortError';
+          throw err;
+        }
+        return { ok: true, status: 200, json: async () => ({}) };
+      },
+    });
+
+    await assert.rejects(
+      () => sut('GET', '/items', { signal: ac.signal }),
+      (err) => {
+        assert.ok(err instanceof HttpApiError);
+        assert.equal(err.domain, 'CATALOG');
+        assert.equal(err.code, 'CATALOG_ABORTED');
+        assert.equal(err.retryable, false);
+        assert.ok(err.cause instanceof Error);
+        return true;
+      },
+    );
+    assert.equal(attempts, 1);
+  });
+
+  it('should preserve OTT session on transient 503 refresh outage but clear session and fire onSessionExpired on terminal 401 refresh failure', async () => {
+    let refreshStatus = 503;
+    let expiredCalls = 0;
+    const mockFetch = async (url, init) => {
+      const body = init?.body ? JSON.parse(init.body) : {};
+      if (url.includes('/auth/v1/token') && body.grant_type === 'password') {
+        return {
+          ok: true,
+          status: 200,
+          headers: new Map([['content-type', 'application/json']]),
+          json: async () => ({ access_token: 'acc-1', refresh_token: 'ref-1', account_id: 'u-1' }),
+        };
+      }
+      if (url.includes('/auth/v1/token') && body.grant_type === 'refresh_token') {
+        return { ok: false, status: refreshStatus, headers: new Map(), json: async () => ({}) };
+      }
+      return { ok: false, status: 401, headers: new Map(), json: async () => ({}) };
+    };
+
+    const ott = createStreamingOttBackendAdapter({
+      baseUrl: 'https://ott.local',
+      fetchImpl: mockFetch,
+      onSessionExpired: () => {
+        expiredCalls += 1;
+      },
+    });
+
+    await ott.auth.signInWithPassword({ email: 'a@b.com', password: 'pw' });
+    await assert.rejects(() => ott.profiles.list(), /401/);
+    assert.equal(ott.auth.getSession().authenticated, true);
+    assert.equal(expiredCalls, 0);
+
+    refreshStatus = 401;
+    await assert.rejects(() => ott.profiles.list(), /401/);
+    assert.equal(ott.auth.getSession().authenticated, false);
+    assert.equal(expiredCalls, 1);
+  });
+
+  it('should fetch bounded UTF-8 text via fetchTextWithTimeout and return null on non-ok or abort', async () => {
+    const okText = await fetchTextWithTimeout('https://cdn.example.com/sub.vtt', {
+      fetchImpl: async () => ({ ok: true, text: async () => 'WEBVTT' }),
+    });
+    assert.equal(okText, 'WEBVTT');
+
+    const failedText = await fetchTextWithTimeout('https://cdn.example.com/missing.vtt', {
+      fetchImpl: async () => ({ ok: false, text: async () => '' }),
+    });
+    assert.equal(failedText, null);
   });
 });

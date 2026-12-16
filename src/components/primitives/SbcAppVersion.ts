@@ -1,4 +1,5 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
+import { fetchTextWithTimeout } from '../../backend/httpErrors.ts';
 import { BaseElement, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
 interface VersionManifest {
@@ -18,13 +19,16 @@ export class SbcAppVersion extends BaseElement {
 
     const manifestUrl = resolveStaticAssetUrl('/version.json');
     let label = 'Build provenance pending';
-    try {
-      const res = await fetch(manifestUrl);
-      if (res.ok) {
-        const m = (await res.json()) as VersionManifest;
+
+    const raw = await fetchTextWithTimeout(manifestUrl, { timeoutMs: 5000 });
+    if (raw) {
+      try {
+        const m = JSON.parse(raw) as VersionManifest;
         label = `${m.releaseId || 'dev'} · ${String(m.commitSha || '').slice(0, 8)} (${m.ref || 'local'})`;
+      } catch {
+        label = 'Local development build';
       }
-    } catch {
+    } else {
       label = 'Local development build';
     }
 

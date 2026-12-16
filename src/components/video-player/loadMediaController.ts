@@ -1,3 +1,4 @@
+import { fetchTextWithTimeout } from '../../backend/httpErrors.ts';
 import type { EventBus } from '../../core/types.ts';
 import { parseBif } from '../../media/bifParser.ts';
 import { createVideoElementDriver } from '../../media/driver/index.ts';
@@ -121,9 +122,9 @@ export async function loadPlayerMedia(
 
   if (subtitlesText) {
     host._cues = parseSubtitles(subtitlesText);
-  } else if (subtitlesUrl && typeof fetch === 'function') {
-    const res = await fetch(subtitlesUrl).catch(() => null);
-    host._cues = res?.ok ? parseSubtitles(await res.text()) : [];
+  } else if (subtitlesUrl) {
+    const rawSubtitles = await fetchTextWithTimeout(subtitlesUrl, { timeoutMs: 8000 });
+    host._cues = rawSubtitles ? parseSubtitles(rawSubtitles) : [];
   }
 
   if (bifBuffer) {

@@ -6,7 +6,15 @@ export {
   type QuarantineCatalogResult,
 } from './dataSanitizer.ts';
 export { mockMediaItem } from './__fixtures__/mediaItem.fixtures.ts';
-export { createJsonHttpClient, type CreateJsonHttpClientOptions, type FetchLike, type HttpApiError, type HttpResponseLike } from './httpClient.ts';
+export { createJsonHttpClient, type CreateJsonHttpClientOptions, type FetchLike, type HttpResponseLike } from './httpClient.ts';
+export {
+  HttpApiError,
+  extractErrorStatus,
+  fetchTextWithTimeout,
+  isTerminalAuthFailure,
+  type FetchTextOptions,
+  type HttpApiErrorOptions,
+} from './httpErrors.ts';
 export {
   RETRYABLE_HTTP_STATUSES,
   computeBackoffDelayMs,

@@ -4,6 +4,7 @@ import {
   createCapabilityMap,
 } from '../contract.ts';
 import { createJsonHttpClient, type FetchLike } from '../httpClient.ts';
+import { isTerminalAuthFailure } from '../httpErrors.ts';
 import {
   createStreamingOttAuthAndProfiles,
   type StreamingOttState,
@@ -11,12 +12,13 @@ import {
 import { createStreamingOttCatalogAndUserData } from './catalogAndUserData.ts';
 import { createStreamingOttPlaybackAndEcosystem } from './playbackAndEcosystem.ts';
 
-/** Base URL, client ID, and transport DI options for `createStreamingOttBackendAdapter`. */
+/** Base URL, client ID, session-expiry callback, and transport DI options for `createStreamingOttBackendAdapter`. */
 export interface CreateStreamingOttBackendOptions {
   baseUrl?: string;
   clientId?: string;
   fetchImpl?: FetchLike | null;
   deviceContext?: Pick<DeviceContext, 'targetId' | 'playbackProfile'> | null;
+  onSessionExpired?: (() => void) | null;
 }
 
 export function createStreamingOttBackendAdapter({
@@ -24,6 +26,7 @@ export function createStreamingOttBackendAdapter({
   clientId = 'openclient-web',
   fetchImpl = typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null,
   deviceContext = null,
+  onSessionExpired = null,
 }: CreateStreamingOttBackendOptions = {}) {
   const origin = String(baseUrl).replace(/\/+$/, '');
   const state: StreamingOttState = {
@@ -50,7 +53,14 @@ export function createStreamingOttBackendAdapter({
       try {
         await authAndProfiles.auth.refreshSession();
         return Boolean(state.accessToken);
-      } catch {
+      } catch (err: unknown) {
+        if (isTerminalAuthFailure(err)) {
+          state.accessToken = null;
+          state.refreshToken = null;
+          state.activeProfileId = null;
+          state.currentUser = null;
+          onSessionExpired?.();
+        }
         return false;
       }
     },

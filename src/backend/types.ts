@@ -31,11 +31,13 @@ export interface BackendCapabilities {
   readonly serverAdmin: boolean;
 }
 
-/** Per-request JSON payload, query parameters, and auth toggle passed to `JsonHttpRequest`. */
+/** Per-request JSON payload, query parameters, auth toggle, and abort/timeout options passed to `JsonHttpRequest`. */
 export interface HttpRequestOptions {
   body?: unknown;
   query?: Record<string, string | number | boolean | null | undefined>;
   auth?: boolean;
+  signal?: AbortSignal;
+  timeoutMs?: number;
 }
 
 export type JsonHttpRequest = <T = Record<string, unknown>>(

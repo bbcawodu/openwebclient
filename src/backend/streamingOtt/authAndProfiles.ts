@@ -98,16 +98,22 @@ export function createStreamingOttAuthAndProfiles({
         return { authenticated: true, accessToken: state.accessToken };
       },
       async signOut() {
+        let revokedUpstream = true;
         if (state.accessToken) {
-          await request('POST', '/auth/v1/revoke', {
-            body: { token: state.accessToken },
-          }).catch(() => {});
+          try {
+            await request('POST', '/auth/v1/revoke', {
+              body: { token: state.accessToken },
+            });
+          } catch {
+            revokedUpstream = false;
+          }
         }
+
         state.accessToken = null;
         state.refreshToken = null;
         state.activeProfileId = null;
         state.currentUser = null;
-        return { authenticated: false };
+        return { authenticated: false, revokedUpstream };
       },
     },
 

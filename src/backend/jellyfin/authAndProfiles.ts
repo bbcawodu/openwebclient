@@ -89,13 +89,19 @@ export function createJellyfinAuthAndProfiles({
       };
     },
     async signOut() {
+      let revokedUpstream = true;
       if (state.accessToken) {
-        await request('POST', '/Sessions/Logout').catch(() => {});
+        try {
+          await request('POST', '/Sessions/Logout');
+        } catch {
+          revokedUpstream = false;
+        }
       }
+
       state.accessToken = null;
       state.userId = null;
       state.currentUser = null;
-      return { authenticated: false };
+      return { authenticated: false, revokedUpstream };
     },
   };
 
