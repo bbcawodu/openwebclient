@@ -80,7 +80,7 @@
     "shaka-player": "^5.3.8"
   },
   "devDependencies": {
-    "@build-once-spa/deploy-cli": "^0.1.0",
+    "@build-once-spa/deploy-cli": "^0.1.1",
     "@build-once-spa/npm-publisher": "^0.1.0",
     "@build-once-spa/vite": "^0.1.0",
     "@types/node": "^22.10.2",
