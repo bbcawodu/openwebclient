@@ -139,6 +139,7 @@ export interface TelemetryPipeline {
   setContext(patch?: Record<string, unknown>): Record<string, unknown>;
   getContext(): Record<string, unknown>;
   getEvents(): TelemetryEnvelope[];
+  getDroppedCount?(): number;
   flush(): TelemetryEnvelope[];
   clear(): void;
 }

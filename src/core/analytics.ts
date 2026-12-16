@@ -11,13 +11,15 @@ export interface TelemetryDeviceContextLike {
   clientClass?: string;
 }
 
-/** Configuration for `createTelemetryPipeline` including sinks, session ID, and base context. */
+/** Configuration for `createTelemetryPipeline` including sinks, session ID, bounded ring size, and base context. */
 export interface CreateTelemetryPipelineOptions {
   deviceContext?: TelemetryDeviceContextLike | null;
   sinks?: ReadonlyArray<(envelope: TelemetryEnvelope) => void>;
   eventBus?: EventBus | null;
   sessionId?: string;
   initialContext?: Record<string, unknown>;
+  /** Hard ring-buffer cap preventing unbounded heap growth during long offline sessions (default `200`). */
+  maxQueueSize?: number;
 }
 
 export function createTelemetryPipeline({
@@ -26,8 +28,11 @@ export function createTelemetryPipeline({
   eventBus = null,
   sessionId = `sess-${Date.now().toString(36)}`,
   initialContext = {},
+  maxQueueSize = 200,
 }: CreateTelemetryPipelineOptions = {}): TelemetryPipeline {
+  const safeMax = Math.max(1, Math.floor(maxQueueSize));
   const queue: TelemetryEnvelope[] = [];
+  let droppedCount = 0;
   let context: Record<string, unknown> = { ...initialContext };
 
   function setContext(patch: Record<string, unknown> = {}): Record<string, unknown> {
@@ -49,6 +54,11 @@ export function createTelemetryPipeline({
       context: Object.freeze({ ...context }),
       properties: Object.freeze({ ...context, ...properties }),
     });
+
+    if (queue.length >= safeMax) {
+      queue.shift();
+      droppedCount += 1;
+    }
     queue.push(envelope);
 
     for (const sink of sinks) {
@@ -79,6 +89,7 @@ export function createTelemetryPipeline({
     setContext,
     getContext: () => ({ ...context }),
     getEvents: () => queue.slice(),
+    getDroppedCount: () => droppedCount,
     flush,
     clear: () => {
       queue.length = 0;

@@ -1,3 +1,4 @@
+import { getDefaultViewportReclaimer } from '../../core/viewportReclaimer.ts';
 import {
   BaseElement,
   emitComponentEvent,
@@ -20,6 +21,8 @@ export class SbcRecyclerRail extends BaseElement {
   private _title = 'Virtualized Catalog Rail';
   private _itemWidth = 212;
   private _scrollLeft = 0;
+  private _reclaimed = false;
+  private _unobserve: (() => void) | null = null;
 
   set titleText(val: string | null | undefined) {
     this._title = val || 'Virtualized Catalog Rail';
@@ -37,7 +40,28 @@ export class SbcRecyclerRail extends BaseElement {
   }
 
   connectedCallback(): void {
+    this._unobserve?.();
+    this._unobserve = getDefaultViewportReclaimer().observe(this, {
+      isPinned: () => Boolean(this.shadowRoot?.activeElement),
+      onEnter: () => {
+        if (!this._reclaimed) return;
+        this._reclaimed = false;
+        this.render();
+      },
+      onLeave: () => {
+        if (this._reclaimed || this._items.length === 0) return;
+        this._reclaimed = true;
+        this.render();
+      },
+    });
     this.render();
+  }
+
+  override disconnectedCallback(): void {
+    this._unobserve?.();
+    this._unobserve = null;
+    this._reclaimed = false;
+    super.disconnectedCallback();
   }
 
   render(): void {
@@ -53,11 +77,13 @@ export class SbcRecyclerRail extends BaseElement {
     });
 
     const slice =
-      win.visibleCount > 0 ? this._items.slice(win.startIndex, win.endIndex + 1) : [];
+      !this._reclaimed && win.visibleCount > 0
+        ? this._items.slice(win.startIndex, win.endIndex + 1)
+        : [];
 
     root.innerHTML = `
       <style>
-        section { font-family: system-ui, sans-serif; margin-top: 1rem; }
+        section { font-family: system-ui, sans-serif; margin-top: 1rem; content-visibility: auto; contain-intrinsic-size: auto 156px; }
         .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
         h3 { margin: 0; font-size: 1rem; color: #e2e8f0; }
         .stats { font-size: 0.74rem; color: #94a3b8; }
@@ -80,7 +106,7 @@ export class SbcRecyclerRail extends BaseElement {
       <section>
         <div class="head">
           <h3>${escapeHtml(this._title)}</h3>
-          <span class="stats">Mounted ${slice.length} / ${this._items.length} nodes</span>
+          <span class="stats">Mounted ${slice.length} / ${this._items.length} nodes${this._reclaimed ? ' (reclaimed)' : ''}</span>
         </div>
         <div class="viewport">
           <div class="track">
@@ -100,6 +126,8 @@ export class SbcRecyclerRail extends BaseElement {
         </div>
       </section>
     `;
+
+    if (this._reclaimed) return;
 
     const vp = root.querySelector('.viewport') as HTMLElement | null;
     if (vp) {

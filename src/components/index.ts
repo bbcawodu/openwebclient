@@ -4,8 +4,11 @@ export {
   type CustomElementsRegistryLike,
 } from './registry.ts';
 export {
+  getComponentMemoryStats,
+  resetComponentMemoryStats,
   setComponentTranslator,
   tComponent,
+  type ComponentMemoryStats,
   type ComponentTranslator,
 } from './domUtils.ts';
 export { SBC_DESIGN_TOKENS, renderDesignTokenCssBlock } from './tokens.ts';

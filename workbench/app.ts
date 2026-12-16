@@ -3,8 +3,11 @@ import {
   createDeviceContext,
   createEventBus,
   createInputManager,
+  createOpsSignalsClient,
   createPlaybackEngine,
   createReactiveStore,
+  getComponentMemoryStats,
+  getDefaultViewportReclaimer,
   registerAllComponents,
   type SbcCarousel,
   type SbcHero,
@@ -35,6 +38,10 @@ let deviceContext = createDeviceContext({ targetId: 'desktop-web' });
 let inputManager = createInputManager({ eventBus, deviceContext });
 let player = createPlaybackEngine({ deviceContext, eventBus, store });
 const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES });
+const opsSignals = createOpsSignalsClient({
+  app: 'openclient-workbench',
+  targetId: deviceContext.targetId,
+});
 
 const navEl = document.getElementById('nav') as SbcSideNav | null;
 const heroEl = document.getElementById('hero') as SbcHero | null;
@@ -132,13 +139,19 @@ function renderState(): void {
       packaged: router.packaged, playbackProfile: deviceContext.playbackProfile,
     };
   }
-
   if (notifEl) notifEl.notifications = st.notifications;
+
+  const memStats = getComponentMemoryStats();
+  const reclaimStats = getDefaultViewportReclaimer().getStats();
+  opsSignals.recordRouteView(route);
+  opsSignals.recordMemorySnapshot({ mountedComponents: memStats.mountedCount, reclaimedRegions: reclaimStats.reclaimedCount });
+
   if (diagEl) {
     diagEl.textContent = JSON.stringify({
       route, activePanel, basePath: router.basePath, publicPath: router.publicPath,
       targetId: deviceContext.targetId, clientClass: deviceContext.clientClass,
       inputMode: inputManager.getMode(), watchlistCount: st.watchlist.length,
+      memory: { ...memStats, ...reclaimStats }, opsSignals: opsSignals.getSnapshot(),
     }, null, 2);
   }
 }
@@ -148,12 +161,8 @@ async function startDemoStream(subtitleLine: string): Promise<void> {
   if (!mounted) return;
   streamLoaded = true;
   await mounted.loadMedia({
-    streamUrl: WORKBENCH_DEMO_STREAM,
-    format: 'dash',
-    deviceContext,
-    eventBus,
-    subtitlesText: `WEBVTT\n\n00:00:00.500 --> 00:00:08.000\n${subtitleLine}`,
-    autoplay: true,
+    streamUrl: WORKBENCH_DEMO_STREAM, format: 'dash', deviceContext, eventBus,
+    subtitlesText: `WEBVTT\n\n00:00:00.500 --> 00:00:08.000\n${subtitleLine}`, autoplay: true,
   });
 }
 

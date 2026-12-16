@@ -31,6 +31,8 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     subpathExports: {
       './consent': './dist/consentManager',
       './telemetry': './dist/telemetry',
+      './signals': './dist/opsSignals',
+      './memory': './dist/viewportReclaimer',
       './ssr': './dist/ssrRenderer',
       './pwa': './dist/pwaManager',
       './i18n': './dist/i18n',

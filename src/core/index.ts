@@ -102,6 +102,25 @@ export {
   type TcfApiLike,
 } from './consentManager.ts';
 export {
+  createOpsSignalsClient,
+  type ClientMemoryMetrics,
+  type ClientOpsSignal,
+  type ClientOpsSignalKind,
+  type CreateOpsSignalsClientOptions,
+  type OpsSignalsClient,
+  type OpsSignalsClientSnapshot,
+} from './opsSignals.ts';
+export {
+  createViewportReclaimer,
+  getDefaultViewportReclaimer,
+  resetDefaultViewportReclaimer,
+  type ViewportObserverLike,
+  type ViewportReclaimHandlers,
+  type ViewportReclaimer,
+  type ViewportReclaimerOptions,
+  type ViewportReclaimerStats,
+} from './viewportReclaimer.ts';
+export {
   createObservabilitySinks,
   type DatadogRumLike,
   type MuxDataLike,

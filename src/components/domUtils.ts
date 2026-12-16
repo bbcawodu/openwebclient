@@ -31,16 +31,44 @@ const NativeHtmlElement = (
   typeof HTMLElement !== 'undefined' ? HTMLElement : class {}
 ) as unknown as { new (): HTMLElement };
 
+/** Live residency counters tracking mounted vs. reclaimed `BaseElement` instances. */
+export interface ComponentMemoryStats {
+  readonly mountedCount: number;
+  readonly totalMounts: number;
+  readonly totalUnmounts: number;
+}
+
+const memoryCounters = { mountedCount: 0, totalMounts: 0, totalUnmounts: 0 };
+
+export function getComponentMemoryStats(): ComponentMemoryStats {
+  return Object.freeze({ ...memoryCounters });
+}
+
+export function resetComponentMemoryStats(): void {
+  memoryCounters.mountedCount = 0;
+  memoryCounters.totalMounts = 0;
+  memoryCounters.totalUnmounts = 0;
+}
+
 /**
  * Base Custom Element inherited by all 60 `sbc-*` components enforcing deterministic
- * teardown on DOM removal (timers, observers, listeners, and active `<video>`/`<audio>`).
+ * teardown on DOM removal (timers, observers, listeners, `<video>`/`<audio>`, and `<img>` textures).
  */
 export class BaseElement extends NativeHtmlElement {
   private _sbcCleanups: Array<() => void> = [];
   private _sbcAbort: AbortController | null = null;
+  private _sbcMounted = false;
 
   protected registerCleanup(fn: () => void): void {
     this._sbcCleanups.push(fn);
+  }
+
+  protected registerObserver(observer: { disconnect(): void }): void {
+    this.registerCleanup(() => observer.disconnect());
+  }
+
+  protected registerTimer(timerId: ReturnType<typeof setTimeout>): void {
+    this.registerCleanup(() => clearTimeout(timerId));
   }
 
   protected getCleanupSignal(): AbortSignal | undefined {
@@ -51,12 +79,19 @@ export class BaseElement extends NativeHtmlElement {
     return this._sbcAbort.signal;
   }
 
+  /** Idempotently marks this element active in live residency counters. */
+  markMounted(): void {
+    if (this._sbcMounted) return;
+    this._sbcMounted = true;
+    memoryCounters.mountedCount += 1;
+    memoryCounters.totalMounts += 1;
+  }
+
   protected teardownMediaElements(): void {
     const root = this.shadowRoot;
     if (!root || typeof root.querySelectorAll !== 'function') return;
 
-    const mediaNodes = root.querySelectorAll('video, audio');
-    mediaNodes.forEach((node) => {
+    root.querySelectorAll('video, audio').forEach((node) => {
       const media = node as HTMLMediaElement;
       try {
         media.pause?.();
@@ -67,9 +102,25 @@ export class BaseElement extends NativeHtmlElement {
         // Ignore teardown errors on synthetic test DOM nodes
       }
     });
+
+    root.querySelectorAll('img').forEach((node) => {
+      try {
+        if ((node.tagName || '').toUpperCase() !== 'IMG') return;
+        node.removeAttribute?.('src');
+        node.removeAttribute?.('srcset');
+      } catch {
+        // Ignore synthetic node cleanup errors
+      }
+    });
   }
 
   disconnectedCallback(): void {
+    if (this._sbcMounted) {
+      this._sbcMounted = false;
+      memoryCounters.mountedCount = Math.max(0, memoryCounters.mountedCount - 1);
+      memoryCounters.totalUnmounts += 1;
+    }
+
     if (this._sbcAbort) {
       this._sbcAbort.abort();
       this._sbcAbort = null;
@@ -101,6 +152,7 @@ export function escapeHtml(value: unknown): string {
 
 export function ensureShadowRoot(host: HTMLElement | null | undefined): ShadowRoot | null {
   if (!host || typeof host.attachShadow !== 'function') return null;
+  if (host instanceof BaseElement) host.markMounted();
   return host.shadowRoot || host.attachShadow({ mode: 'open' });
 }
 

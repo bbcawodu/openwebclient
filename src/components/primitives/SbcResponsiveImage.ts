@@ -1,3 +1,4 @@
+import { getDefaultViewportReclaimer } from '../../core/viewportReclaimer.ts';
 import { BaseElement, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
 /** Responsive image descriptor specifying base URL, breakpoint widths, sizes, and formats. */
@@ -8,6 +9,8 @@ export interface ResponsiveImageSource {
   alt?: string;
   aspectRatio?: string;
   formats?: ReadonlyArray<'avif' | 'webp'>;
+  /** Release decoded `<img>` textures when scrolled out of viewport band (default `true`). */
+  reclaimOffscreen?: boolean;
 }
 
 export function buildSrcSet(baseSrc: string, widths: ReadonlyArray<number>, format?: string): string {
@@ -20,10 +23,10 @@ export function buildSrcSet(baseSrc: string, widths: ReadonlyArray<number>, form
 export class SbcResponsiveImage extends BaseElement {
   private _source: ResponsiveImageSource | null = null;
   private _visible = false;
-  private _observer: IntersectionObserver | null = null;
+  private _unobserve: (() => void) | null = null;
 
   static get observedAttributes(): string[] {
-    return ['src', 'alt', 'sizes', 'aspect-ratio'];
+    return ['src', 'alt', 'sizes', 'aspect-ratio', 'reclaim-offscreen'];
   }
 
   set source(val: ResponsiveImageSource | null | undefined) {
@@ -32,13 +35,13 @@ export class SbcResponsiveImage extends BaseElement {
   }
 
   connectedCallback(): void {
-    this.setupObserver();
+    this.setupReclaimer();
     this.render();
   }
 
   override disconnectedCallback(): void {
-    this._observer?.disconnect();
-    this._observer = null;
+    this._unobserve?.();
+    this._unobserve = null;
     super.disconnectedCallback();
   }
 
@@ -46,25 +49,29 @@ export class SbcResponsiveImage extends BaseElement {
     this.render();
   }
 
-  private setupObserver(): void {
-    if (typeof IntersectionObserver === 'undefined') {
-      this._visible = true;
-      return;
-    }
+  private shouldReclaim(): boolean {
+    if (typeof this._source?.reclaimOffscreen === 'boolean') return this._source.reclaimOffscreen;
+    return this.getAttribute('reclaim-offscreen') !== 'false';
+  }
 
-    this._observer?.disconnect();
-    this._observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          this._visible = true;
-          this._observer?.disconnect();
-          this.render();
-        }
+  private setupReclaimer(): void {
+    this._unobserve?.();
+    this._visible = typeof IntersectionObserver === 'undefined';
+
+    const reclaimer = getDefaultViewportReclaimer();
+    this._unobserve = reclaimer.observe(this, {
+      onEnter: () => {
+        if (this._visible) return;
+        this._visible = true;
+        this.render();
       },
-      { rootMargin: '160px' },
-    );
-
-    this._observer.observe(this as unknown as Element);
+      onLeave: () => {
+        if (!this.shouldReclaim() || !this._visible) return;
+        this._visible = false;
+        this.teardownMediaElements();
+        this.render();
+      },
+    });
   }
 
   render(): void {
