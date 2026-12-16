@@ -38,9 +38,13 @@ let deviceContext = createDeviceContext({ targetId: 'desktop-web' });
 let inputManager = createInputManager({ eventBus, deviceContext });
 let player = createPlaybackEngine({ deviceContext, eventBus, store });
 const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES });
+const signalsMeta = document.querySelector<HTMLMetaElement>('meta[name="ops-signals-url"]')?.content?.trim();
 const opsSignals = createOpsSignalsClient({
   app: 'openclient-workbench',
   targetId: deviceContext.targetId,
+  endpointUrl: window.location.protocol === 'https:' && signalsMeta ? signalsMeta : null,
+  batchSize: 5,
+  flushIntervalMs: 8000,
 });
 
 const navEl = document.getElementById('nav') as SbcSideNav | null;
