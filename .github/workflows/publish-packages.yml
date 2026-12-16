@@ -19,6 +19,11 @@ on:
         type: boolean
         default: true
 
+permissions:
+  contents: read
+  id-token: write
+  packages: write
+
 jobs:
   publish-components:
     uses: bbcawodu/Build-Once-SPA-Platform/.github/workflows/npm-publish.yml@main
