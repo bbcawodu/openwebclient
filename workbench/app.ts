@@ -1,42 +1,35 @@
 import {
-  createClientRouter,
-  createDeviceContext,
-  createEventBus,
-  createInputManager,
-  createOpsSignalsClient,
-  createPlaybackEngine,
-  createReactiveStore,
-  getComponentMemoryStats,
-  getDefaultViewportReclaimer,
-  registerAllComponents,
-  type SbcCarousel,
-  type SbcHero,
-  type SbcNotificationCenter,
-  type SbcSearchView,
-  type SbcSettingsPanel,
-  type SbcSideNav,
-  type SbcVideoPlayer,
+  applyDeviceTargetPresentation, createClientRouter, createDeviceContext,
+  createEventBus, createInputManager, createOpsSignalsClient, createPlaybackEngine,
+  createReactiveStore, getActiveTheme, getComponentMemoryStats,
+  getDefaultViewportReclaimer, registerAllComponents,
+  type SbcCarousel, type SbcHero, type SbcNotificationCenter,
+  type SbcProfileSwitcher, type SbcSearchView, type SbcSettingsPanel,
+  type SbcSideNav, type SbcVideoPlayer,
 } from '../src/index.ts';
 import {
-  SAMPLE_ITEMS,
-  WORKBENCH_DEMO_STREAM,
-  WORKBENCH_NAV_ITEMS,
-  WORKBENCH_ROUTES,
-  type WorkbenchSampleItem,
-} from './sampleItems.ts';
+  loadWorkbenchBackendSnapshot,
+  type WorkbenchBackendSnapshot,
+} from './backendBridge.ts';
+import { bindWorkbenchEvents } from './bindWorkbenchEvents.ts';
 import { mountWorkbenchDevTools } from './catalogAndDevTools.ts';
 import {
-  dispatchWorkbenchPlayerAction,
-  type WorkbenchPlayerActionDetail,
-} from './playerCommands.ts';
+  SAMPLE_ITEMS, WORKBENCH_DEMO_STREAM, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES,
+  type WorkbenchSampleItem,
+} from './sampleItems.ts';
+import { initWorkbenchTheme } from './themeBridge.ts';
 
 registerAllComponents();
+initWorkbenchTheme(document.getElementById('theme-select') as HTMLSelectElement | null);
 
+const urlParams = new URLSearchParams(window.location.search);
 const eventBus = createEventBus();
 const store = createReactiveStore({ eventBus });
-let deviceContext = createDeviceContext({ targetId: 'desktop-web' });
+let deviceContext = createDeviceContext({ targetId: urlParams.get('target') || 'desktop-web' });
 let inputManager = createInputManager({ eventBus, deviceContext });
 let player = createPlaybackEngine({ deviceContext, eventBus, store });
+let activeItems: ReadonlyArray<WorkbenchSampleItem> = SAMPLE_ITEMS;
+let activeBackend: WorkbenchBackendSnapshot | null = null;
 const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES });
 const signalsMeta = document.querySelector<HTMLMetaElement>('meta[name="ops-signals-url"]')?.content?.trim();
 const opsSignals = createOpsSignalsClient({
@@ -54,17 +47,22 @@ const browseCarouselEl = document.getElementById('browse-carousel') as SbcCarous
 const watchlistCarouselEl = document.getElementById('watchlist-carousel') as SbcCarousel | null;
 const watchlistEmptyEl = document.getElementById('watchlist-empty');
 const searchViewEl = document.getElementById('search-view') as SbcSearchView | null;
+const profilesEl = document.getElementById('profiles') as SbcProfileSwitcher | null;
 const playerSlot = document.getElementById('player-slot');
 let playerEl: SbcVideoPlayer | null = null;
 const settingsEl = document.getElementById('settings') as SbcSettingsPanel | null;
 const notifEl = document.getElementById('notifications') as SbcNotificationCenter | null;
 const diagEl = document.getElementById('diagnostics');
 const targetSelect = document.getElementById('target-select') as HTMLSelectElement | null;
+const backendSelect = document.getElementById('backend-select') as HTMLSelectElement | null;
+const deviceCapSummaryEl = document.getElementById('device-capability-summary');
+const backendCapSummaryEl = document.getElementById('backend-capability-summary');
 const panels = Array.from(document.querySelectorAll<HTMLElement>('.panel'));
 let streamLoaded = false;
 let searchQuery = '';
 
 if (navEl) navEl.items = [...WORKBENCH_NAV_ITEMS];
+if (targetSelect) targetSelect.value = deviceContext.targetId;
 
 function resolveActivePanel(routePath: string): string {
   if (routePath === '/browse') return 'browse';
@@ -103,9 +101,15 @@ function renderState(): void {
   const st = store.getState();
   const route = router.getCurrent().path;
   const activePanel = resolveActivePanel(route);
+  const presentation = applyDeviceTargetPresentation(deviceContext);
 
   for (const panel of panels) {
     panel.classList.toggle('active', panel.dataset['panel'] === activePanel);
+  }
+
+  if (deviceCapSummaryEl) deviceCapSummaryEl.textContent = presentation.summary;
+  if (backendCapSummaryEl && activeBackend) {
+    backendCapSummaryEl.textContent = activeBackend.capabilitiesSummary;
   }
 
   if (activePanel === 'player') {
@@ -116,16 +120,21 @@ function renderState(): void {
   }
 
   if (navEl) navEl.activePath = route.startsWith('/items/') ? '/player' : route;
-  if (heroEl) heroEl.item = SAMPLE_ITEMS[0];
-  if (carouselEl) carouselEl.items = SAMPLE_ITEMS;
-  if (browseCarouselEl) browseCarouselEl.items = SAMPLE_ITEMS;
+  if (heroEl) heroEl.item = activeItems[0];
+  if (carouselEl) {
+    carouselEl.titleText = activeBackend?.flavor === 'ott' ? 'Featured Simulcasts & Originals' : 'Featured Jellyfin Library';
+    carouselEl.items = activeItems;
+  }
+  if (browseCarouselEl) browseCarouselEl.items = activeItems;
+  if (profilesEl && activeBackend) profilesEl.profiles = activeBackend.profiles;
 
   if (searchViewEl) {
     const q = searchQuery.trim().toLowerCase();
+    searchViewEl.showVirtualKeyboard = presentation.requiresVirtualKeyboard;
     searchViewEl.query = searchQuery;
     searchViewEl.results = q
-      ? SAMPLE_ITEMS.filter((i) => `${i.title} ${i.kind} ${i.synopsis}`.toLowerCase().includes(q))
-      : [...SAMPLE_ITEMS];
+      ? activeItems.filter((i) => `${i.title} ${i.kind} ${i.synopsis}`.toLowerCase().includes(q))
+      : [...activeItems];
   }
 
   const saved = st.watchlist as WorkbenchSampleItem[];
@@ -152,12 +161,25 @@ function renderState(): void {
 
   if (diagEl) {
     diagEl.textContent = JSON.stringify({
-      route, activePanel, basePath: router.basePath, publicPath: router.publicPath,
-      targetId: deviceContext.targetId, clientClass: deviceContext.clientClass,
-      inputMode: inputManager.getMode(), watchlistCount: st.watchlist.length,
+      route, activePanel, theme: getActiveTheme().id, uiMode: presentation.uiMode,
+      backendId: activeBackend?.backendId ?? 'local', targetId: deviceContext.targetId,
+      clientClass: deviceContext.clientClass, inputMode: inputManager.getMode(),
+      safeAreaInsetPx: presentation.safeAreaInsetPx, watchlistCount: st.watchlist.length,
       memory: { ...memStats, ...reclaimStats }, opsSignals: opsSignals.getSnapshot(),
     }, null, 2);
   }
+}
+
+async function applyBackendFlavor(flavor: string, announce = false): Promise<void> {
+  const snapshot = await loadWorkbenchBackendSnapshot(flavor);
+  activeBackend = snapshot;
+  activeItems = snapshot.items;
+
+  if (backendSelect) backendSelect.value = snapshot.flavor;
+  if (activeItems[0]) player.load(activeItems[0], { upNextItem: activeItems[1] ?? null });
+  if (announce) store.dispatch('NOTIFICATION/PUSH', { message: `Switched source: ${snapshot.label}` });
+
+  renderState();
 }
 
 async function startDemoStream(subtitleLine: string): Promise<void> {
@@ -170,80 +192,27 @@ async function startDemoStream(subtitleLine: string): Promise<void> {
   });
 }
 
-if (SAMPLE_ITEMS[0]) player.load(SAMPLE_ITEMS[0], { upNextItem: SAMPLE_ITEMS[1] ?? null });
 router.start();
 router.subscribe(renderState);
 
-document.addEventListener('sbc-navigate', (e) => {
-  const detail = (e as CustomEvent<{ path?: string }>).detail;
-  router.navigate(detail?.path || '/');
-  renderState();
-});
+bindWorkbenchEvents({
+  router, store, getPlayer: () => player, getActiveItems: () => activeItems,
+  getStreamLoaded: () => streamLoaded, setSearchQuery: (q) => { searchQuery = q; },
+  startDemoStream, renderState, targetSelect, backendSelect,
+  onSelectTarget: (targetId) => {
+    deviceContext = createDeviceContext({ targetId });
+    inputManager = createInputManager({ eventBus, deviceContext });
+    player = createPlaybackEngine({ deviceContext, eventBus, store });
 
-document.addEventListener('sbc-hero-action', async (e) => {
-  const detail = (e as CustomEvent<{ action?: string; item?: WorkbenchSampleItem }>).detail;
-  if (!detail?.item) return;
-
-  if (detail.action === 'play' || detail.action === 'details') {
-    player.load(detail.item, { upNextItem: SAMPLE_ITEMS[1] ?? null });
-    router.navigate('/player');
+    const pres = applyDeviceTargetPresentation(deviceContext);
+    if (activeItems[0]) player.load(activeItems[0], { upNextItem: activeItems[1] ?? null });
+    store.dispatch('NOTIFICATION/PUSH', { message: `Device target: ${pres.summary}` });
     renderState();
-    await startDemoStream(`Playing ${detail.item.title} via Shaka Player (MPEG-DASH)`);
-  } else if (detail.action === 'watchlist') {
-    store.dispatch('WATCHLIST/TOGGLE', detail.item);
-    store.dispatch('NOTIFICATION/PUSH', { message: `Updated My List: ${detail.item.title}` });
-  }
-  renderState();
+  },
+  onSelectBackend: (flavor) => { void applyBackendFlavor(flavor, true); },
+  onKeyDown: (e) => { if (inputManager.handleKeyEvent(e)) renderState(); },
+  onPageHide: unmountPlayer,
 });
 
-document.addEventListener('sbc-select-item', async (e) => {
-  const detail = (e as CustomEvent<{ item?: WorkbenchSampleItem }>).detail;
-  if (!detail?.item) return;
-
-  player.load(detail.item);
-  router.navigate(`/items/${detail.item.id}`);
-  renderState();
-  await startDemoStream(`Playing ${detail.item.title} via Shaka Player (MPEG-DASH)`);
-  renderState();
-});
-
-document.addEventListener('sbc-search', (e) => {
-  const detail = (e as CustomEvent<{ query?: string }>).detail;
-  searchQuery = detail?.query ?? '';
-  renderState();
-});
-
-document.addEventListener('sbc-player-action', async (e) => {
-  const detail = (e as CustomEvent<WorkbenchPlayerActionDetail>).detail;
-  await dispatchWorkbenchPlayerAction(player, detail, () => streamLoaded, startDemoStream);
-  renderState();
-});
-
-document.addEventListener('sbc-setting-change', (e) => {
-  const detail = (e as CustomEvent<{ key?: string; value?: unknown }>).detail;
-  if (detail?.key) store.dispatch('SETTINGS/UPDATE', { [detail.key]: detail.value });
-  renderState();
-});
-
-document.addEventListener('sbc-dismiss-notification', (e) => {
-  const detail = (e as CustomEvent<{ id?: string }>).detail;
-  if (detail?.id) store.dispatch('NOTIFICATION/DISMISS', detail.id);
-  renderState();
-});
-
-targetSelect?.addEventListener('change', () => {
-  deviceContext = createDeviceContext({ targetId: targetSelect.value });
-  inputManager = createInputManager({ eventBus, deviceContext });
-  player = createPlaybackEngine({ deviceContext, eventBus, store });
-  if (SAMPLE_ITEMS[0]) player.load(SAMPLE_ITEMS[0], { upNextItem: SAMPLE_ITEMS[1] ?? null });
-  renderState();
-});
-
-window.addEventListener('keydown', (e) => { if (inputManager.handleKeyEvent(e)) renderState(); });
-window.addEventListener('pagehide', unmountPlayer);
-window.addEventListener('pageshow', () => {
-  router.resolveCurrent();
-  renderState();
-});
 mountWorkbenchDevTools({ getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player, router, eventBus });
-renderState();
+void applyBackendFlavor(urlParams.get('backend') || 'jellyfin');

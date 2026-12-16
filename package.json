@@ -1,6 +1,6 @@
 {
   "name": "shared-browser-client-components",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Framework-agnostic, strictly typed TypeScript event-based/reactive Web Components, spatial/pointer/gamepad input, DeviceContext contracts, and media playback primitives for Smart TVs, desktop/mobile browsers, and game consoles.",
   "type": "module",
   "main": "./dist-lib/index.js",
@@ -35,6 +35,11 @@
       "@openclient/source": "./src/components/index.ts",
       "types": "./dist-lib/components/index.d.ts",
       "import": "./dist-lib/components/index.js"
+    },
+    "./theme": {
+      "@openclient/source": "./src/components/theme/index.ts",
+      "types": "./dist-lib/components/theme/index.d.ts",
+      "import": "./dist-lib/components/theme/index.js"
     },
     "./legacy": {
       "types": "./dist-lib/index.d.ts",
@@ -71,9 +76,9 @@
     "deploy:plan": "npx build-once-spa plan --mode preview --dist dist --bucket example-workbench-bucket --pr 1 --site-url https://workbench.example.com",
     "dev:edge": "node ../build-once-spa-platform/tools/local-edge-server/server.mjs --dist dist",
     "bench:tv": "npm run build:lib && node scripts/benchmark-tv-budgets.ts",
-    "test:coverage": "npm run build:lib && node --test --experimental-test-coverage '--test-coverage-include=dist-lib/**' src/core/__tests__/*.test.mjs src/core/errorManager/__tests__/*.test.mjs src/platform/__tests__/*.test.mjs src/backend/__tests__/*.test.mjs src/media/__tests__/*.test.mjs src/components/__tests__/*.test.mjs tests/*.test.mjs",
-    "test:coverage:gate": "npm run build:lib && npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'dist-lib/**' --tests 'src/core/__tests__/*.test.mjs,src/core/errorManager/__tests__/*.test.mjs,src/platform/__tests__/*.test.mjs,src/backend/__tests__/*.test.mjs,src/media/__tests__/*.test.mjs,src/components/__tests__/*.test.mjs,tests/*.test.mjs'",
-    "test": "npm run build:lib && node --test src/core/__tests__/*.test.mjs src/core/errorManager/__tests__/*.test.mjs src/platform/__tests__/*.test.mjs src/backend/__tests__/*.test.mjs src/media/__tests__/*.test.mjs src/components/__tests__/*.test.mjs tests/*.test.mjs"
+    "test:coverage": "npm run build:lib && node --test --experimental-test-coverage '--test-coverage-include=dist-lib/**' src/core/__tests__/*.test.mjs src/core/errorManager/__tests__/*.test.mjs src/platform/__tests__/*.test.mjs src/backend/__tests__/*.test.mjs src/media/__tests__/*.test.mjs src/components/__tests__/*.test.mjs src/components/theme/__tests__/*.test.mjs tests/*.test.mjs",
+    "test:coverage:gate": "npm run build:lib && npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'dist-lib/**' --tests 'src/core/__tests__/*.test.mjs,src/core/errorManager/__tests__/*.test.mjs,src/platform/__tests__/*.test.mjs,src/backend/__tests__/*.test.mjs,src/media/__tests__/*.test.mjs,src/components/__tests__/*.test.mjs,src/components/theme/__tests__/*.test.mjs,tests/*.test.mjs'",
+    "test": "npm run build:lib && node --test src/core/__tests__/*.test.mjs src/core/errorManager/__tests__/*.test.mjs src/platform/__tests__/*.test.mjs src/backend/__tests__/*.test.mjs src/media/__tests__/*.test.mjs src/components/__tests__/*.test.mjs src/components/theme/__tests__/*.test.mjs tests/*.test.mjs"
   },
   "dependencies": {
     "@build-once-spa/runtime-base-path": "^0.1.0",

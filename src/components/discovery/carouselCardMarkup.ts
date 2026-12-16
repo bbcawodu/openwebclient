@@ -1,21 +1,16 @@
 import { escapeHtml } from '../domUtils.ts';
+import { getActiveTheme } from '../theme/index.ts';
 import type { CarouselCardItem } from './SbcCarousel.ts';
 
-const ARTWORK_PALETTES = [
-  'linear-gradient(135deg, #0f172a 0%, #1d4ed8 52%, #0ea5e9 100%)',
-  'linear-gradient(135deg, #1e1b4b 0%, #6d28d9 52%, #ec4899 100%)',
-  'linear-gradient(135deg, #064e3b 0%, #0f766e 52%, #14b8a6 100%)',
-  'linear-gradient(135deg, #451a03 0%, #b45309 52%, #f59e0b 100%)',
-  'linear-gradient(135deg, #3b0764 0%, #9d174d 52%, #f43f5e 100%)',
-  'linear-gradient(135deg, #172554 0%, #3730a3 52%, #6366f1 100%)',
-];
-
 function pickArtworkGradient(seed: string): string {
+  const palettes = getActiveTheme().palette.cardArtworkGradients;
   let hash = 0;
+
   for (let i = 0; i < seed.length; i += 1) {
     hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
   }
-  return ARTWORK_PALETTES[hash % ARTWORK_PALETTES.length] ?? ARTWORK_PALETTES[0]!;
+
+  return palettes[hash % palettes.length] ?? palettes[0] ?? 'linear-gradient(135deg, #2b0a4d, #ff2a85, #ffd447)';
 }
 
 /** Renders the 16:9 interactive card markup for a single `SbcCarousel` entry. */

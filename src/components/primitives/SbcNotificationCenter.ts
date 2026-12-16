@@ -30,13 +30,15 @@ export class SbcNotificationCenter extends BaseElement {
 
     root.innerHTML = `
       <style>
-        .stack { display: flex; flex-direction: column; gap: 0.4rem; font-family: system-ui, sans-serif; }
+        .stack { display: flex; flex-direction: column; gap: 0.45rem; font-family: var(--sbc-font-sans, system-ui, sans-serif); }
         .toast {
-          background: #1e293b; border-left: 4px solid #38bdf8; color: #f8fafc;
-          padding: 0.55rem 0.75rem; border-radius: 6px; font-size: 0.85rem;
-          display: flex; justify-content: space-between; align-items: center;
+          background: var(--sbc-surface-alt, #241447); border-inline-start: 4px solid var(--sbc-primary, #ffd447);
+          border-top: 1px solid var(--sbc-border, rgba(255,212,71,0.22));
+          color: var(--sbc-text, #fff9ec); padding: 0.62rem 0.9rem; border-radius: var(--sbc-radius-sm, 8px);
+          font-size: 0.86rem; display: flex; justify-content: space-between; align-items: center;
+          box-shadow: var(--sbc-card-shadow, 0 10px 24px rgba(7,2,20,0.5));
         }
-        button { background: transparent; border: none; color: #94a3b8; cursor: pointer; }
+        button { background: transparent; border: none; color: var(--sbc-primary, #ffd447); font-weight: 700; cursor: pointer; }
       </style>
       <div class="stack" role="status" aria-live="polite">
         ${list

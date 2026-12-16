@@ -98,10 +98,14 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   },
   {
     id: 'ui-kit', name: '@openwebclient/ui-kit', dirName: 'ui-kit',
-    description: 'BaseElement/Shadow DOM utilities, design tokens, 8 atomic & 8 primitive <sbc-*> Web Components.',
-    source: { type: 'ui-kit', subdirs: ['atoms', 'primitives'] },
+    description: 'BaseElement/Shadow DOM utilities, granular theme/brand engine, design tokens, 8 atomic & 8 primitive <sbc-*> Web Components.',
+    source: { type: 'ui-kit', subdirs: ['theme', 'atoms', 'primitives'] },
     internalDeps: ['@openwebclient/core'], externalDeps: BOSP_RUNTIME_DEP,
-    subpathExports: { './tokens': './dist/tokens', './dom-utils': './dist/domUtils' },
+    subpathExports: {
+      './tokens': './dist/tokens',
+      './theme': './dist/theme/index',
+      './dom-utils': './dist/domUtils',
+    },
   },
   {
     id: 'ui-player', name: '@openwebclient/ui-player', dirName: 'ui-player',

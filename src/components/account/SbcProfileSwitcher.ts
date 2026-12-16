@@ -30,14 +30,20 @@ export class SbcProfileSwitcher extends BaseElement {
 
     root.innerHTML = `
       <style>
-        .grid { display: flex; gap: 0.75rem; flex-wrap: wrap; font-family: system-ui, sans-serif; }
+        .grid { display: flex; gap: 0.85rem; flex-wrap: wrap; font-family: var(--sbc-font-sans, system-ui, sans-serif); }
         button {
-          background: #0f172a; border: 2px solid #334155; border-radius: 10px;
-          padding: 0.9rem 1.1rem; color: #f8fafc; cursor: pointer; min-width: 140px; text-align: left;
+          background: var(--sbc-surface, #170d30); border: 2px solid var(--sbc-border, rgba(255,212,71,0.28));
+          border-radius: var(--sbc-radius-md, 14px); padding: 1rem 1.25rem; color: var(--sbc-text, #fff9ec);
+          cursor: pointer; min-width: 155px; text-align: start;
+          transition: transform var(--sbc-duration-fast, 140ms) var(--sbc-ease-spring, ease),
+            border-color var(--sbc-duration-fast, 140ms) ease, box-shadow var(--sbc-duration-fast, 140ms) ease;
         }
-        button:focus-visible, button:hover { border-color: #38bdf8; outline: none; }
-        .name { font-weight: 700; margin-bottom: 0.25rem; }
-        .sub { font-size: 0.78rem; color: #94a3b8; }
+        button:focus-visible, button:hover {
+          border-color: var(--sbc-border-accent, #ffd447); outline: none;
+          transform: translateY(-4px) scale(1.02); box-shadow: var(--sbc-card-hover-shadow, 0 16px 32px rgba(255,42,133,0.28));
+        }
+        .name { font-weight: 800; margin-bottom: 0.25rem; color: var(--sbc-primary, #ffd447); }
+        .sub { font-size: 0.78rem; color: var(--sbc-text-muted, #c5a8e6); }
       </style>
       <div class="grid">
         ${profiles

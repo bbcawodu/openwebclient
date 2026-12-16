@@ -12,6 +12,7 @@ export {
   type ComponentTranslator,
 } from './domUtils.ts';
 export { SBC_DESIGN_TOKENS, renderDesignTokenCssBlock } from './tokens.ts';
+export * from './theme/index.ts';
 export * from './atoms/index.ts';
 export * from './account/index.ts';
 export * from './discovery/index.ts';

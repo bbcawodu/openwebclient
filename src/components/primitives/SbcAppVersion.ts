@@ -34,7 +34,14 @@ export class SbcAppVersion extends BaseElement {
 
     root.innerHTML = `
       <style>
-        span { font: 500 0.78rem/1.3 ui-monospace, monospace; color: #94a3b8; }
+        span {
+          font: 600 0.74rem/1.3 var(--sbc-font-mono, ui-monospace, monospace);
+          color: var(--sbc-highlight, #00e5ff);
+          background: var(--sbc-surface-alt, #241447);
+          border: 1px solid var(--sbc-border, rgba(255,212,71,0.28));
+          border-radius: var(--sbc-radius-pill, 999px);
+          padding: 0.25rem 0.65rem; display: inline-block;
+        }
       </style>
       <span>${escapeHtml(label)}</span>
     `;

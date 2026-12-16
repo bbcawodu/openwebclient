@@ -26,6 +26,7 @@ function rewriteImports(source: string, ownDomain: string | null): string {
   const withUiKit = source
     .replace(/(from\s+['"])(?:\.\.\/)+domUtils(?:\.js)?(['"])/g, `$1@openwebclient/ui-kit/dom-utils$2`)
     .replace(/(from\s+['"])(?:\.\.\/)+tokens(?:\.js)?(['"])/g, `$1@openwebclient/ui-kit/tokens$2`)
+    .replace(/(from\s+['"])(?:\.\.\/)+theme(?:\/index)?(?:\.js)?(['"])/g, `$1@openwebclient/ui-kit/theme$2`)
     .replace(/(from\s+['"])(?:\.\.\/)+atoms\/[^'"]+(['"])/g, `$1@openwebclient/ui-kit$2`);
 
   return withUiKit.replace(

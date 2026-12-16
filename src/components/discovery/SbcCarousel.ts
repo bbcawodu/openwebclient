@@ -5,6 +5,7 @@ import {
   ensureShadowRoot,
   escapeHtml,
 } from '../domUtils.ts';
+import { subscribeTheme } from '../theme/index.ts';
 import { renderCarouselCardHtml } from './carouselCardMarkup.ts';
 
 /** Focusable catalog rail card item rendered inside `SbcCarousel`. */
@@ -22,7 +23,7 @@ export class SbcCarousel extends BaseElement {
   private _title = '';
   private _items: ReadonlyArray<CarouselCardItem> = [];
   private _reclaimed = false;
-  private _lockedHeightPx = 250;
+  private _lockedHeightPx = 260;
   private _unobserve: (() => void) | null = null;
 
   set titleText(val: string | null | undefined) {
@@ -36,7 +37,9 @@ export class SbcCarousel extends BaseElement {
   }
 
   connectedCallback(): void {
+    this.registerCleanup(subscribeTheme(() => this.render()));
     this._unobserve?.();
+
     this._unobserve = getDefaultViewportReclaimer().observe(this, {
       isPinned: () => Boolean(this.shadowRoot?.activeElement),
       onEnter: () => {
@@ -46,12 +49,13 @@ export class SbcCarousel extends BaseElement {
       },
       onLeave: () => {
         if (this._reclaimed || this._items.length === 0) return;
-        const measured = typeof this.offsetHeight === 'number' && this.offsetHeight > 80 ? this.offsetHeight : 250;
+        const measured = typeof this.offsetHeight === 'number' && this.offsetHeight > 80 ? this.offsetHeight : 260;
         this._lockedHeightPx = measured;
         this._reclaimed = true;
         this.render();
       },
     });
+
     this.render();
   }
 
@@ -65,60 +69,82 @@ export class SbcCarousel extends BaseElement {
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
+
     const title = this._title || this.getAttribute('title') || 'Catalog Rail';
     const items = this._items || [];
 
     root.innerHTML = `
       <style>
         section {
-          font-family: system-ui, -apple-system, sans-serif; margin-top: 1.5rem;
+          font-family: var(--sbc-font-sans, system-ui, -apple-system, sans-serif); margin-top: 1.6rem;
           content-visibility: auto; contain-intrinsic-size: auto ${this._lockedHeightPx}px;
         }
-        .row-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem; }
-        h3 { margin: 0; font-size: 1.12rem; font-weight: 700; color: #f8fafc; letter-spacing: -0.01em; }
-        .count { font-size: 0.78rem; color: #94a3b8; }
+        .row-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.85rem; }
+        h3 {
+          margin: 0; font-family: var(--sbc-font-display, system-ui, sans-serif);
+          font-size: 1.2rem; font-weight: 800; color: var(--sbc-text, #fff9ec); letter-spacing: -0.015em;
+          display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        h3::before {
+          content: ''; width: 4px; height: 1.05rem; border-radius: 999px;
+          background: var(--sbc-brand-badge-gradient, linear-gradient(180deg, #ffd447, #ff2a85));
+        }
+        .count { font-size: 0.78rem; font-weight: 700; color: var(--sbc-primary, #ffd447); letter-spacing: 0.04em; text-transform: uppercase; }
         .rail {
-          display: grid; grid-auto-flow: column; grid-auto-columns: minmax(235px, 265px);
-          gap: 1rem; overflow-x: auto; padding: 0.25rem 0.1rem 0.75rem;
-          scrollbar-color: #334155 transparent; scrollbar-width: thin;
+          display: grid; grid-auto-flow: column; grid-auto-columns: minmax(245px, 278px);
+          gap: 1.15rem; overflow-x: auto; padding: 0.5rem 0.2rem 1rem;
+          scrollbar-color: var(--sbc-border-strong, #ff2a85) transparent; scrollbar-width: thin;
         }
         .rail-placeholder {
-          min-height: ${Math.max(160, this._lockedHeightPx - 44)}px; border-radius: 12px;
-          background: rgba(15,23,42,0.4); border: 1px dashed rgba(51,65,85,0.45);
+          min-height: ${Math.max(160, this._lockedHeightPx - 44)}px; border-radius: var(--sbc-radius-md, 14px);
+          background: var(--sbc-surface-glass, rgba(23,13,48,0.45)); border: 1px dashed var(--sbc-border, rgba(255,212,71,0.3));
         }
         .card {
-          text-align: left; background: #0f172a; border: 2px solid rgba(51,65,85,0.65);
-          border-radius: 12px; padding: 0; color: #f8fafc; cursor: pointer; overflow: hidden;
-          transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+          text-align: start; background: var(--sbc-surface, #170d30);
+          border: 2px solid var(--sbc-border, rgba(255,212,71,0.26));
+          border-radius: var(--sbc-radius-md, 14px); padding: 0; color: var(--sbc-text, #fff9ec);
+          cursor: pointer; overflow: hidden; box-shadow: var(--sbc-card-shadow, 0 14px 32px rgba(7,2,20,0.62));
+          transition: transform var(--sbc-duration-base, 240ms) var(--sbc-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+            border-color var(--sbc-duration-fast, 140ms) ease, box-shadow var(--sbc-duration-base, 240ms) ease;
         }
         .card:focus-visible, .card:hover {
-          border-color: #38bdf8; outline: none; transform: translateY(-4px);
-          box-shadow: 0 12px 28px rgba(2,6,23,0.6);
+          border-color: var(--sbc-border-accent, #ffd447); outline: none;
+          transform: translateY(var(--sbc-hover-lift, -7px)) scale(var(--sbc-hover-scale, 1.035));
+          box-shadow: var(--sbc-card-hover-shadow, 0 20px 44px rgba(255,42,133,0.3));
         }
         .thumb {
           position: relative; aspect-ratio: 16 / 9; width: 100%;
           display: flex; align-items: center; justify-content: center; overflow: hidden;
         }
+        .thumb::after {
+          content: ''; position: absolute; inset: auto 0 0 0; height: 48%;
+          background: linear-gradient(180deg, transparent, rgba(11, 6, 23, 0.72)); pointer-events: none;
+        }
         .thumb-play {
-          width: 42px; height: 42px; border-radius: 999px; background: rgba(9,13,22,0.72);
-          border: 1px solid rgba(255,255,255,0.45); color: #ffffff;
-          display: grid; place-items: center; font-size: 1rem; opacity: 0.85;
+          position: relative; z-index: 1; width: 48px; height: 48px; border-radius: 999px;
+          background: rgba(11,6,23,0.72); border: 2px solid var(--sbc-primary, #ffd447); color: var(--sbc-primary, #ffd447);
+          display: grid; place-items: center; font-size: 1.05rem; opacity: 0.9;
+          transition: transform var(--sbc-duration-fast, 140ms) var(--sbc-ease-spring, ease), background var(--sbc-duration-fast, 140ms) ease, color var(--sbc-duration-fast, 140ms) ease;
         }
-        .card:hover .thumb-play { background: #ffffff; color: #090d16; opacity: 1; }
+        .card:hover .thumb-play, .card:focus-visible .thumb-play {
+          background: var(--sbc-cta-gradient, linear-gradient(110deg, #ffd447, #ff2a85));
+          color: var(--sbc-on-primary, #1a0a2e); border-color: transparent; transform: scale(1.14); opacity: 1;
+        }
         .dur {
-          position: absolute; right: 0.55rem; bottom: 0.5rem;
-          background: rgba(9,13,22,0.88); color: #f8fafc; font-size: 0.72rem; font-weight: 700;
-          padding: 0.16rem 0.42rem; border-radius: 5px;
+          position: absolute; z-index: 1; inset-inline-end: 0.6rem; bottom: 0.55rem;
+          background: rgba(11,6,23,0.88); color: var(--sbc-text, #fff9ec); font-size: 0.72rem; font-weight: 800;
+          padding: 0.18rem 0.48rem; border-radius: 6px; border: 1px solid var(--sbc-border, rgba(255,212,71,0.28));
         }
-        .dur.live { background: #dc2626; color: #ffffff; }
+        .dur.live { background: var(--sbc-danger, #ff3b5c); color: #ffffff; border-color: transparent; }
         .kind {
-          position: absolute; left: 0.55rem; top: 0.5rem;
-          background: rgba(9,13,22,0.78); color: #bae6fd; font-size: 0.68rem; font-weight: 700;
-          letter-spacing: 0.04em; padding: 0.16rem 0.45rem; border-radius: 5px;
+          position: absolute; z-index: 1; inset-inline-start: 0.6rem; top: 0.55rem;
+          background: rgba(11,6,23,0.82); color: var(--sbc-primary, #ffd447); font-size: 0.68rem; font-weight: 800;
+          letter-spacing: 0.08em; padding: 0.18rem 0.5rem; border-radius: 6px;
+          border: 1px solid rgba(255, 212, 71, 0.38); text-transform: uppercase;
         }
-        .info { padding: 0.75rem 0.85rem 0.85rem; }
-        .title { font-weight: 700; font-size: 0.94rem; margin-bottom: 0.25rem; line-height: 1.3; }
-        .meta { font-size: 0.78rem; color: #94a3b8; }
+        .info { padding: 0.85rem 0.95rem 0.95rem; }
+        .title { font-weight: 800; font-size: 0.97rem; margin-bottom: 0.28rem; line-height: 1.28; }
+        .meta { font-size: 0.79rem; color: var(--sbc-text-muted, #c5a8e6); }
       </style>
       <section>
         <div class="row-head">
