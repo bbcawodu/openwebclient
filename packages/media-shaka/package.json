@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/media-shaka",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Opt-in Shaka MSE/EME engine, FairPlay/HDCP/offline DRM & Tizen AVPlay hardware driver.",
   "type": "module",
   "sideEffects": false,
@@ -33,9 +33,9 @@
   },
   "dependencies": {
     "shaka-player": "^5.3.8",
-    "@openwebclient/core": "^0.1.2",
-    "@openwebclient/media-core": "^0.1.2",
-    "@openwebclient/platform": "^0.1.2"
+    "@openwebclient/core": "^0.1.3",
+    "@openwebclient/media-core": "^0.1.3",
+    "@openwebclient/platform": "^0.1.3"
   },
   "publishConfig": {
     "access": "public"

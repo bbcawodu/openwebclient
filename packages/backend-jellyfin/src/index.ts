@@ -3,6 +3,7 @@ import type { DeviceContext } from '@openwebclient/platform/types';
 import { assertMediaBackendContract } from '@openwebclient/backend-contract/contract';
 import { createJsonHttpClient, type FetchLike } from '@openwebclient/backend-contract/httpClient';
 import { createJellyfinAdminAndMetadata } from './adminAndMetadata.ts';
+export type { JellyfinAdminAndMetadataApi } from './adminAndMetadata.ts';
 import { createJellyfinAuthAndProfiles, type JellyfinAdapterState } from './authAndProfiles.ts';
 import {
   JELLYFIN_CAPABILITIES,

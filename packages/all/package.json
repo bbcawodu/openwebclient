@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/all",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Single convenience umbrella re-exporting all @openwebclient/* core, platform, backend, media & UI packages plus COMPONENT_REGISTRY.",
   "type": "module",
   "sideEffects": false,
@@ -67,19 +67,19 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/backend-contract": "^0.1.2",
-    "@openwebclient/backend-jellyfin": "^0.1.2",
-    "@openwebclient/backend-ott": "^0.1.2",
-    "@openwebclient/core": "^0.1.2",
-    "@openwebclient/media-ads": "^0.1.2",
-    "@openwebclient/media-books": "^0.1.2",
-    "@openwebclient/media-core": "^0.1.2",
-    "@openwebclient/media-shaka": "^0.1.2",
-    "@openwebclient/platform": "^0.1.2",
-    "@openwebclient/ui-catalog": "^0.1.2",
-    "@openwebclient/ui-ecosystem": "^0.1.2",
-    "@openwebclient/ui-kit": "^0.1.2",
-    "@openwebclient/ui-player": "^0.1.2"
+    "@openwebclient/backend-contract": "^0.1.3",
+    "@openwebclient/backend-jellyfin": "^0.1.3",
+    "@openwebclient/backend-ott": "^0.1.3",
+    "@openwebclient/core": "^0.1.3",
+    "@openwebclient/media-ads": "^0.1.3",
+    "@openwebclient/media-books": "^0.1.3",
+    "@openwebclient/media-core": "^0.1.3",
+    "@openwebclient/media-shaka": "^0.1.3",
+    "@openwebclient/platform": "^0.1.3",
+    "@openwebclient/ui-catalog": "^0.1.3",
+    "@openwebclient/ui-ecosystem": "^0.1.3",
+    "@openwebclient/ui-kit": "^0.1.3",
+    "@openwebclient/ui-player": "^0.1.3"
   },
   "publishConfig": {
     "access": "public"
