@@ -21,7 +21,7 @@ Follow **RFC-001 v2.5**, **RFC-002 v1.5**, and **RFC-003 v1.5** across every edi
   - Zero silent empty `catch {}` blocks in production code; guard untrusted iterables and handle empty user collections gracefully.
   - Log non-critical background enrichment failures (`watch-history`, `skip-cues`, `presence`) via `console.warn` and expected `BEX-*` gates via `info` — never `console.error`.
   - Use RTL-safe CSS logical properties (`inset-inline-start`/`end`, `border-inline-start`), viewport-clamped overlays, universal `BaseElement` disconnect teardown, and `createViewportReclaimer` focus-pinned reclamation.
-- **Package Inspectability & Toolchain (`MUST` / `SHOULD`):** Keep `.nvmrc` aligned with `package.json` `"engines"`, preserve `"src"` + `.d.ts.map` + `"@openclient/source"` in emitted `@openclient/*` packages, and wire new components in `src/components/registry.ts` + package specs.
+- **Package Inspectability, Filesystem Bijection & Toolchain (`MUST` / `SHOULD`):** Every granular `@openwebclient/*` package lives directly under `packages/<pkg>/` (`packages/ui-catalog/src/account/SbcAuthGate.ts` → `@openwebclient/ui-catalog`) using bare `@openwebclient/*` cross-package imports; keep `.nvmrc` aligned with `package.json` `"engines"`, preserve `"src"` + `.d.ts.map` + `"@openclient/source"` in every workspace `package.json`, and wire new components in `packages/all/src/registry.ts`.
 
 ## Required Verification Before Completing Changes
 

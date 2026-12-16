@@ -1,5 +1,5 @@
-import type { RouteDefinition } from '../src/core/types.ts';
-import type { SkipSegment } from '../src/backend/types.ts';
+import type { RouteDefinition } from '@openwebclient/core';
+import type { SkipSegment } from '@openwebclient/backend-contract';
 
 /** Static catalog entry used to seed workbench hero, carousel, and playback demos. */
 export interface WorkbenchSampleItem {

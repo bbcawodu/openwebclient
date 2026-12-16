@@ -8,7 +8,7 @@ import { COMPONENT_PACKAGE_SCOPE } from '../src/packaging/index.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const DIST_PACKAGES = path.join(ROOT, 'dist-packages');
+const PACKAGES_DIR = path.join(ROOT, 'packages');
 
 /** Publishable package directory and manifest coordinates resolved in topological order. */
 export interface InteractivePublishTarget {
@@ -31,7 +31,7 @@ async function resolveTargets(): Promise<readonly InteractivePublishTarget[]> {
     version: string;
   };
   const plan = await buildPublishPlan({
-    packagesDir: DIST_PACKAGES,
+    packagesDir: PACKAGES_DIR,
     scope: COMPONENT_PACKAGE_SCOPE,
     skipRegistryCheck: true,
   });
@@ -41,12 +41,12 @@ async function resolveTargets(): Promise<readonly InteractivePublishTarget[]> {
   }
 
   return [
-    { name: rootPkg.name, version: rootPkg.version, dir: ROOT },
     ...plan.entries.map((entry) => ({
       name: entry.name,
       version: entry.version,
       dir: entry.dir,
     })),
+    { name: rootPkg.name, version: rootPkg.version, dir: ROOT },
   ];
 }
 

@@ -1,0 +1,629 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+  SbcAccountMigration,
+  SbcBadge,
+  SbcButton,
+  SbcCatalogFilterBar,
+  SbcComplianceGate,
+  SbcConfirmDialog,
+  SbcContentRatingBug,
+  SbcDevToolsOverlay,
+  SbcEmptyState,
+  SbcEndSlate,
+  SbcLiveBadge,
+  SbcOnboardingSplash,
+  SbcPaginationBar,
+  SbcPaywallPlans,
+  SbcProfileCustomization,
+  SbcProgressBar,
+  SbcQosHud,
+  SbcQrCode,
+  SbcResponsiveImage,
+  SbcServerAdminConsole,
+  SbcSkipButton,
+  SbcSpinner,
+  SbcSubtitlePreviewer,
+  SbcTrailerPreview,
+  SbcVideoPlayer,
+  buildSrcSet,
+  registerAllComponents,
+} from '../../../../dist-lib/index.js';
+import { mountComponent } from '../../../../tests/helpers/domTestHarness.mjs';
+
+function buildMinimalBif(frameCount = 2) {
+  const headerSize = 64;
+  const indexSize = (frameCount + 1) * 8;
+  const frameBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+  const total = headerSize + indexSize + frameCount * frameBytes.length;
+  const buf = new ArrayBuffer(total);
+  const view = new DataView(buf);
+  const bytes = new Uint8Array(buf);
+  bytes.set([0x89, 0x42, 0x49, 0x46, 0x0d, 0x0a, 0x1a, 0x0a], 0);
+  view.setUint32(8, 0, true);
+  view.setUint32(12, frameCount, true);
+  view.setUint32(16, 1000, true);
+  let dataOffset = headerSize + indexSize;
+  for (let i = 0; i < frameCount; i += 1) {
+    view.setUint32(headerSize + i * 8, i * 10, true);
+    view.setUint32(headerSize + i * 8 + 4, dataOffset, true);
+    bytes.set(frameBytes, dataOffset);
+    dataOffset += frameBytes.length;
+  }
+  view.setUint32(headerSize + frameCount * 8, 0xffffffff, true);
+  view.setUint32(headerSize + frameCount * 8 + 4, dataOffset, true);
+  return bytes;
+}
+
+describe('SbcVideoPlayer controls, video events, and media loading', () => {
+  describe('loadMediaController integration', () => {
+    it('should load a stream with WebVTT subtitles and BIF trickplay frames and sync Shaka audio languages', async () => {
+      const { el } = mountComponent(SbcVideoPlayer);
+      el._driver = {
+        async loadStream() {
+          return {
+            engine: 'shaka',
+            adapter: { getAudioLanguages: () => ['en-US', 'ja-JP'] },
+          };
+        },
+        getQos: () => ({ bitrateKbps: 5400, droppedFrames: 0, bufferHealthSec: 12 }),
+        setRate() {},
+        selectAudioTrack() {},
+        selectTextTrack() {},
+        requestPictureInPicture: async () => {},
+        destroy() {},
+      };
+
+      const res = await el.loadMedia({
+        streamUrl: 'https://cdn.example.com/master.mpd',
+        format: 'dash',
+        subtitlesText: 'WEBVTT\n\n00:00:01.000 --> 00:00:05.000\nHello world',
+        bifBuffer: buildMinimalBif(2),
+      });
+      assert.equal(res.engine, 'shaka');
+      assert.deepEqual(el._state.audioTracks, ['en-US', 'ja-JP']);
+      assert.equal(el._cues.length, 1);
+      assert.ok(el._bif);
+
+      const missing = await el.loadMedia({ streamUrl: '' });
+      assert.equal(missing, null);
+    });
+
+    it('should quarantine invalid BIF buffers and surface stream loader errors in the error banner', async () => {
+      const { el } = mountComponent(SbcVideoPlayer);
+      el._driver = {
+        async loadStream() {
+          throw new Error('Manifest 404');
+        },
+        getQos: () => null,
+        setRate() {},
+        selectAudioTrack() {},
+        selectTextTrack() {},
+        requestPictureInPicture: async () => {},
+        destroy() {},
+      };
+
+      const res = await el.loadMedia({
+        streamUrl: 'https://cdn.example.com/missing.mpd',
+        bifBuffer: new Uint8Array([1, 2, 3]),
+      });
+      assert.equal(res, null);
+      assert.equal(el._bif, null);
+      assert.equal(el._errorMessage, 'Manifest 404');
+    });
+
+    it('should load YouTube embeds via iframe adapter, surface gateway guidance for raw RTSP, and rewrite RTSP via streamGatewayUrl', async () => {
+      const { el } = mountComponent(SbcVideoPlayer);
+      const ytRes = await el.loadNetworkUrl('https://youtu.be/dQw4w9WgXcQ?t=30', { autoplay: true });
+      assert.equal(ytRes.activeEngine, 'youtube-embed');
+      assert.equal(el._state.playMethod, 'YouTubeEmbed');
+      assert.ok(el._els.embedFrame.src.includes('youtube-nocookie.com/embed/dQw4w9WgXcQ'));
+      assert.equal(el._els.video.style.display, 'none');
+
+      const blocked = await el.loadNetworkUrl('rtsp://cam.local:554/front');
+      assert.equal(blocked, null);
+      assert.ok(el._errorMessage.includes('streamGatewayUrl'));
+      assert.equal(el._embedAdapter, null);
+      assert.equal(el._els.video.style.display, 'block');
+
+      let loadedArgs = null;
+      el._driver = {
+        async loadStream(args) {
+          loadedArgs = args;
+          return { activeEngine: 'shaka', streamUrl: args.streamUrl, adapter: null };
+        },
+        getQos: () => null,
+        setRate() {},
+        selectAudioTrack() {},
+        selectTextTrack() {},
+        requestPictureInPicture: async () => false,
+        destroy() {},
+      };
+      const proxied = await el.loadNetworkUrl('rtsp://cam.local:554/front', {
+        streamGatewayUrl: 'https://gw.local/hls',
+      });
+      assert.equal(proxied.activeEngine, 'shaka');
+      assert.equal(loadedArgs.format, 'hls');
+      assert.ok(loadedArgs.streamUrl.startsWith('https://gw.local/hls?source=rtsp'));
+    });
+  });
+
+  describe('bindControlEvents user interactions', () => {
+    it('should handle transport buttons, scrubber trickplay preview, volume, tracks, PiP, fullscreen, and keyboard shortcuts', () => {
+      const { el, dispatched } = mountComponent(SbcVideoPlayer);
+      const els = el._els;
+      const calls = [];
+      el._driver = {
+        setRate: (r) => calls.push(['rate', r]),
+        selectAudioTrack: (a) => calls.push(['audio', a]),
+        selectTextTrack: (s) => calls.push(['sub', s]),
+        requestPictureInPicture: async () => { calls.push(['pip']); },
+        getQos: () => ({ bitrateKbps: 3200 }),
+        destroy() {},
+      };
+      el._bif = {
+        getFrameAt: () => ({ index: 1, timestampSec: 10, length: 4, bytes: new Uint8Array([0xff, 0xd8]) }),
+      };
+      el._state = { ...el._state, durationSec: 200, liveEdgeSec: 195, isLive: true };
+      els.video.src = 'https://cdn.example.com/v.mp4';
+      els.video.currentTime = 25;
+      els.stage.requestFullscreen = async () => { calls.push(['fs']); };
+
+      const btnPlay = els.stage.querySelector('button[data-cmd="toggle-play"]');
+      const btnBack = els.stage.querySelector('button[data-cmd="seek-back"]');
+      const btnFwd = els.stage.querySelector('button[data-cmd="seek-forward"]');
+      const btnLive = els.stage.querySelector('button[data-cmd="jump-live"]');
+
+      btnPlay.click();
+      assert.equal(els.video.paused, false);
+      btnPlay.click();
+      assert.equal(els.video.paused, true);
+
+      btnBack.click();
+      assert.equal(els.video.currentTime, 15);
+      btnFwd.click();
+      assert.equal(els.video.currentTime, 25);
+      btnLive.click();
+      assert.equal(els.video.currentTime, 195);
+
+      els.scrubber.value = '40';
+      els.scrubber.dispatchEvent({ type: 'input' });
+      assert.equal(els.video.currentTime, 40);
+      assert.equal(els.scrubPreview.style.display, 'block');
+      els.scrubber.dispatchEvent({ type: 'change' });
+      assert.equal(els.scrubPreview.style.display, 'none');
+
+      el._state = { ...el._state, status: 'ad-break' };
+      els.scrubber.value = '100';
+      els.scrubber.dispatchEvent({ type: 'input' });
+      assert.equal(els.video.currentTime, 40);
+
+      els.btnMute.click();
+      assert.equal(els.video.muted, true);
+      assert.equal(els.btnMute.textContent, 'Unmute');
+      els.volSlider.value = '0.6';
+      els.volSlider.dispatchEvent({ type: 'input' });
+      assert.equal(els.video.muted, false);
+      assert.equal(els.btnMute.textContent, 'Mute');
+
+      els.selRate.value = '1.5';
+      els.selRate.dispatchEvent({ type: 'change' });
+      els.selAudio.value = 'ja-JP';
+      els.selAudio.dispatchEvent({ type: 'change' });
+      els.selSub.value = 'en-US';
+      els.selSub.dispatchEvent({ type: 'change' });
+      els.btnPip.click();
+      els.btnFs.click();
+
+      els.stage.dispatchEvent({ type: 'keydown', key: 'k' });
+      els.stage.dispatchEvent({ type: 'keydown', key: 'm' });
+      els.stage.dispatchEvent({ type: 'keydown', key: 'f' });
+
+      assert.ok(calls.some(([c, v]) => c === 'rate' && v === 1.5));
+      assert.ok(calls.some(([c, v]) => c === 'audio' && v === 'ja-JP'));
+      assert.ok(calls.some(([c, v]) => c === 'sub' && v === 'en-US'));
+      assert.ok(calls.some(([c]) => c === 'pip'));
+      assert.ok(calls.some(([c]) => c === 'fs'));
+      assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail.command === 'seek'));
+    });
+  });
+
+  describe('bindVideoEvents DOM media lifecycle', () => {
+    it('should update state and emit player events on loadedmetadata, timeupdate, play, pause, ended, live-ended, and error', () => {
+      const { el, dispatched } = mountComponent(SbcVideoPlayer);
+      const { video } = el._els;
+      el._state = { ...el._state, isLive: true, item: { id: 'ch-1', title: 'Live News' } };
+
+      video.duration = 360;
+      video.dispatchEvent({ type: 'loadedmetadata' });
+      assert.equal(el._state.durationSec, 360);
+
+      video.currentTime = 45;
+      video.dispatchEvent({ type: 'timeupdate' });
+      assert.equal(el._state.positionSec, 45);
+      assert.ok(dispatched.some((e) => e.type === 'sbc-player-timeupdate' && e.detail.positionSec === 45));
+
+      video.dispatchEvent({ type: 'play' });
+      assert.equal(el._state.status, 'playing');
+
+      video.dispatchEvent({ type: 'pause' });
+      assert.equal(el._state.status, 'paused');
+
+      el._state = { ...el._state, status: 'ad-break' };
+      video.dispatchEvent({ type: 'pause' });
+      assert.equal(el._state.status, 'ad-break');
+
+      video.dispatchEvent({ type: 'ended' });
+      assert.equal(el._state.status, 'ended');
+      assert.ok(dispatched.some((e) => e.type === 'sbc-live-ended' && e.detail.itemId === 'ch-1'));
+      assert.ok(dispatched.some((e) => e.type === 'sbc-player-ended' && e.detail.isLive === true));
+
+      video.error = { code: 3, message: 'Decode pipeline stalled' };
+      video.dispatchEvent({ type: 'error' });
+      assert.equal(el._errorMessage, 'Decode pipeline stalled');
+
+      video.error = { code: 4 };
+      video.dispatchEvent({ type: 'error' });
+      assert.ok(el._errorMessage.includes('code 4'));
+    });
+  });
+});
+
+describe('SbcProfileCustomization', () => {
+  describe('customize, welcome, and downgrade modes', () => {
+    it('should update avatar/backdrop selections, emit save, and handle two-step delete confirmation and cancellation', () => {
+      const { el, root, dispatched } = mountComponent(SbcProfileCustomization, {
+        props: {
+          config: { mode: 'customize', profileId: 'p-1', profileName: '<b>Alex</b>', avatarId: 'avatar-orbit' },
+        },
+      });
+      assert.ok(root.innerHTML.includes('&lt;b&gt;Alex&lt;/b&gt;'));
+
+      root.querySelector('#avatar-picker').dispatchEvent({ type: 'sbc-avatar-select', detail: { avatarId: 'avatar-nova' } });
+      root.querySelector('#backdrop-picker').dispatchEvent({ type: 'sbc-backdrop-select', detail: { backdropId: 'bg-aurora' } });
+      root.querySelector('button[data-action="save"]').click();
+
+      const saved = dispatched.find((e) => e.detail?.action === 'save');
+      assert.equal(saved.detail.avatarId, 'avatar-nova');
+      assert.equal(saved.detail.backdropId, 'bg-aurora');
+
+      root.querySelector('button[data-action="request-delete"]').click();
+      const confirmCancel = el.shadowRoot.querySelector('#delete-confirm');
+      assert.ok(confirmCancel);
+      confirmCancel.dispatchEvent({ type: 'sbc-cancel' });
+      assert.equal(el.shadowRoot.querySelector('#delete-confirm'), null);
+
+      el.shadowRoot.querySelector('button[data-action="request-delete"]').click();
+      el.shadowRoot.querySelector('#delete-confirm').dispatchEvent({ type: 'sbc-confirm' });
+      assert.ok(dispatched.some((e) => e.detail?.action === 'delete' && e.detail.profileId === 'p-1'));
+    });
+
+    it('should render welcome and downgrade modes and emit welcome-complete and downgrade-prune events', () => {
+      const { el, dispatched } = mountComponent(SbcProfileCustomization, {
+        props: { config: { mode: 'welcome', profileId: 'p-2', profileName: 'Sam' } },
+      });
+      el.shadowRoot.querySelector('button[data-action="continue-welcome"]').click();
+      assert.ok(dispatched.some((e) => e.detail?.action === 'welcome-complete'));
+
+      el.config = {
+        mode: 'downgrade',
+        maxAllowedProfiles: 1,
+        profiles: [
+          { id: 'p-primary', name: 'Owner', isPrimary: true },
+          { id: 'p-extra', name: 'Guest' },
+        ],
+      };
+      el.shadowRoot.querySelector('button[data-prune="p-extra"]').click();
+      assert.ok(dispatched.some((e) => e.detail?.action === 'downgrade-prune' && e.detail.profileId === 'p-extra'));
+    });
+  });
+});
+
+describe('SbcComplianceGate & SbcOnboardingSplash', () => {
+  describe('compliance gate modes', () => {
+    it('should emit mode-specific primary and secondary actions for tos, force-update, and session-expired', () => {
+      const { el, dispatched } = mountComponent(SbcComplianceGate, {
+        props: { config: { kind: 'tos', tosVersion: '2026-04' } },
+      });
+      assert.ok(el.shadowRoot.innerHTML.includes('2026-04'));
+      el.shadowRoot.querySelector('button[data-action="primary"]').click();
+      el.shadowRoot.querySelector('button[data-action="secondary"]').click();
+
+      el.config = { kind: 'force-update', version: '1.0.0', minVersion: '2.0.0', updateUrl: 'https://store.example' };
+      assert.ok(el.shadowRoot.innerHTML.includes('2.0.0'));
+      el.shadowRoot.querySelector('button[data-action="primary"]').click();
+      el.shadowRoot.querySelector('button[data-action="secondary"]').click();
+
+      el.config = { kind: 'session-expired' };
+      el.shadowRoot.querySelector('button[data-action="primary"]').click();
+
+      const actions = dispatched.map((e) => e.detail.action);
+      assert.deepEqual(actions, ['accept-tos', 'sign-out', 'open-update', 'exit-app', 'reauthenticate']);
+    });
+  });
+
+  describe('onboarding walkthrough and splash screen', () => {
+    it('should render splash mode via attributes and advance through onboarding steps to completion or skip', () => {
+      const { el, dispatched } = mountComponent(SbcOnboardingSplash, {
+        attrs: { mode: 'splash', 'app-name': 'OpenClient TV', status: 'Connecting...' },
+      });
+      assert.ok(el.shadowRoot.innerHTML.includes('OpenClient TV'));
+      assert.ok(SbcOnboardingSplash.observedAttributes.includes('mode'));
+
+      el.setAttribute('mode', 'onboarding');
+      el.steps = [
+        { id: 's1', title: 'Step One', description: 'First' },
+        { id: 's2', title: 'Step Two', description: 'Second' },
+      ];
+      el.shadowRoot.querySelector('button[data-action="next"]').click();
+      assert.ok(el.shadowRoot.innerHTML.includes('Step Two'));
+      el.shadowRoot.querySelector('button[data-action="complete"]').click();
+      el.shadowRoot.querySelector('button[data-action="skip"]').click();
+
+      assert.deepEqual(dispatched.map((e) => e.detail.action), ['complete', 'skip']);
+    });
+  });
+});
+
+describe('SbcDevToolsOverlay & SbcResponsiveImage', () => {
+  describe('developer diagnostics drawer', () => {
+    it('should toggle drawer open state, render QoS and events, and emit feature flag toggle events', () => {
+      const { el, dispatched } = mountComponent(SbcDevToolsOverlay, {
+        props: {
+          snapshot: {
+            targetId: 'tizen',
+            backendId: 'jellyfin',
+            basePath: '/previews/pr-1/',
+            flags: { lowMemoryMode: true },
+            qos: { bitrateKbps: 4200 },
+            recentEvents: [{ eventName: 'playback:play' }],
+          },
+        },
+      });
+      assert.equal(el.open, false);
+      el.shadowRoot.querySelector('button[data-action="toggle"]').click();
+      assert.equal(el.open, true);
+      assert.ok(el.shadowRoot.innerHTML.includes('playback:play'));
+
+      el.shadowRoot.querySelector('button[data-flag="lowMemoryMode"]').click();
+      assert.deepEqual(dispatched[0].detail, { key: 'lowMemoryMode', value: false });
+      el.open = false;
+      assert.equal(el.open, false);
+    });
+  });
+
+  describe('responsive picture/srcset and IntersectionObserver hydration', () => {
+    it('should build srcset with proper query separators and reveal picture markup when intersecting', () => {
+      assert.equal(buildSrcSet('https://img.example/a.jpg', [320, 640], 'avif'), 'https://img.example/a.jpg?w=320&fm=avif 320w, https://img.example/a.jpg?w=640&fm=avif 640w');
+      assert.equal(buildSrcSet('https://img.example/a.jpg?v=2', [320]), 'https://img.example/a.jpg?v=2&w=320 320w');
+      assert.ok(SbcResponsiveImage.observedAttributes.includes('src'));
+
+      const origIO = globalThis.IntersectionObserver;
+      let observerCb = null;
+      let disconnected = 0;
+      globalThis.IntersectionObserver = class {
+        constructor(cb) { observerCb = cb; }
+        observe() {}
+        disconnect() { disconnected += 1; }
+      };
+      try {
+        const { el } = mountComponent(SbcResponsiveImage, {
+          props: { source: { src: 'https://img.example/poster.jpg', alt: 'Poster', widths: [320, 640] } },
+        });
+        assert.ok(el.shadowRoot.innerHTML.includes('role="img"'));
+        observerCb([{ isIntersecting: true }]);
+        assert.ok(el.shadowRoot.innerHTML.includes('<picture>'));
+        el.source = null;
+        el.setAttribute('src', 'https://img.example/fallback.jpg');
+        el.setAttribute('alt', 'Updated Poster');
+        assert.ok(el.shadowRoot.innerHTML.includes('Updated Poster'));
+        el.disconnectedCallback();
+        assert.ok(disconnected >= 1);
+      } finally {
+        globalThis.IntersectionObserver = origIO;
+      }
+    });
+  });
+});
+
+describe('SbcAccountMigration, SbcServerAdminConsole, SbcTrailerPreview, SbcCatalogFilterBar & Atomic Attributes', () => {
+  describe('account migration and admin console workflows', () => {
+    it('should switch between migrate, soft-register, and sso tabs and emit corresponding events', () => {
+      const { el, dispatched } = mountComponent(SbcAccountMigration, {
+        props: { legacyBrand: 'OldStream', statusMessage: 'Ready' },
+      });
+      assert.equal(el.mode, 'migrate');
+      assert.equal(el.legacyBrand, 'OldStream');
+      assert.equal(el.statusMessage, 'Ready');
+
+      el.shadowRoot.querySelector('#mig-email').value = 'a@b.com';
+      el.shadowRoot.querySelector('#mig-pass').value = 'secret';
+      el.shadowRoot.querySelector('#btn-migrate').click();
+
+      el.shadowRoot.querySelector('button[data-mode="soft-register"]').click();
+      el.shadowRoot.querySelector('#soft-email').value = 'guest@b.com';
+      el.shadowRoot.querySelector('#btn-soft').click();
+      el.shadowRoot.querySelector('#btn-skip-soft').click();
+
+      el.shadowRoot.querySelector('button[data-mode="sso"]').click();
+      el.shadowRoot.querySelector('button[data-sso="apple"]').click();
+
+      assert.deepEqual(
+        dispatched.map((e) => e.detail.action),
+        ['migrate', 'soft-register', 'skip-guest', 'sso'],
+      );
+    });
+
+    it('should switch across all 8 admin console tabs and emit actions and hardware acceleration updates', () => {
+      const { el, dispatched } = mountComponent(SbcServerAdminConsole, {
+        props: {
+          adminState: {
+            serverName: 'HomeJF',
+            users: [{ id: 'u1', name: 'Alice', isAdmin: true, disabled: false }],
+            activeStreams: [{ sessionId: 's1', userName: 'Alice', title: 'Movie', playMethod: 'DirectPlay' }],
+            hwAcceleration: 'vaapi',
+            plugins: [{ id: 'p1', name: 'IntroSkipper', version: '1.0', installed: true }],
+            scheduledTasks: [{ id: 't1', name: 'Scan', state: 'Idle' }],
+            apiKeys: [{ appName: 'CLI', tokenPreview: 'abc...' }],
+            logs: ['[INFO] Server ready'],
+          },
+        },
+      });
+
+      for (const tab of ['users', 'streams', 'transcoding', 'plugins', 'tasks', 'apikeys', 'logs', 'overview']) {
+        el.shadowRoot.querySelector(`button[data-tab="${tab}"]`).click();
+        const opBtn = el.shadowRoot.querySelector('button[data-op]');
+        if (opBtn) opBtn.click();
+        const hwSel = el.shadowRoot.querySelector('#hw-accel');
+        if (hwSel) {
+          hwSel.value = 'nvenc';
+          hwSel.dispatchEvent({ type: 'change', target: hwSel });
+        }
+      }
+
+      assert.ok(dispatched.some((e) => e.detail.action === 'toggle-user'));
+      assert.ok(dispatched.some((e) => e.detail.action === 'stop-stream'));
+      assert.ok(dispatched.some((e) => e.detail.action === 'set-hw-accel' && e.detail.value === 'nvenc'));
+      assert.ok(dispatched.some((e) => e.detail.action === 'uninstall-plugin'));
+      assert.ok(dispatched.some((e) => e.detail.action === 'run-task'));
+      assert.ok(dispatched.some((e) => e.detail.action === 'revoke-key'));
+      assert.ok(dispatched.some((e) => e.detail.action === 'refresh-library'));
+    });
+  });
+
+  describe('trailer preview, catalog filter bar, and atomic component attribute updates', () => {
+    it('should toggle trailer preview playback, mute state, and clean up timers on disconnect', () => {
+      const { el, dispatched } = mountComponent(SbcTrailerPreview, {
+        props: {
+          delayMs: 5,
+          item: { itemId: 'm-1', title: 'Orbit', posterUrl: '/p.jpg', trailerUrl: '/t.mp4' },
+        },
+      });
+      assert.equal(el.item.itemId, 'm-1');
+      el.shadowRoot.querySelector('#btn-toggle').click();
+      assert.ok(el.shadowRoot.innerHTML.includes('<video'));
+      el.shadowRoot.querySelector('#btn-mute').click();
+      el.shadowRoot.querySelector('#btn-toggle').click();
+      el.disconnectedCallback();
+
+      assert.deepEqual(
+        dispatched.map((e) => e.detail.action),
+        ['start', 'mute-toggle', 'stop'],
+      );
+    });
+
+    it('should emit updated filter criteria and reset defaults in SbcCatalogFilterBar', () => {
+      const { el, dispatched } = mountComponent(SbcCatalogFilterBar, {
+        props: { genres: ['all', 'Sci-Fi', 'Drama'], filters: { audio: 'sub' } },
+      });
+      assert.equal(el.filters.audio, 'sub');
+      const selSort = el.shadowRoot.querySelector('#f-sort');
+      selSort.value = 'newest';
+      selSort.dispatchEvent({ type: 'change' });
+      assert.equal(dispatched[0].detail.sort, 'newest');
+
+      el.shadowRoot.querySelector('#btn-reset').click();
+      assert.equal(dispatched[1].detail.sort, 'popular');
+      assert.equal(el.filters.audio, 'all');
+    });
+
+    it('should react to attributeChangedCallback across atomic and primitive components', () => {
+      const badge = mountComponent(SbcBadge, { attrs: { label: 'HD' } });
+      badge.el.setAttribute('label', '4K');
+      assert.ok(badge.root.innerHTML.includes('4K'));
+
+      const progress = mountComponent(SbcProgressBar, { attrs: { value: '10', max: '100' } });
+      progress.el.setAttribute('value', '80');
+      assert.ok(progress.root.innerHTML.includes('80%'));
+
+      const spinner = mountComponent(SbcSpinner, { attrs: { label: 'Wait' } });
+      spinner.el.setAttribute('label', 'Loading');
+      assert.ok(spinner.root.innerHTML.includes('Loading'));
+
+      const qr = mountComponent(SbcQrCode, { attrs: { value: 'abc' } });
+      qr.el.setAttribute('value', 'xyz');
+      assert.ok(qr.root.innerHTML.includes('<svg'));
+
+      const pager = mountComponent(SbcPaginationBar, { attrs: { page: '1', 'total-pages': '3' } });
+      pager.el.setAttribute('page', '2');
+      assert.ok(pager.root.innerHTML.includes('3'));
+
+      const empty = mountComponent(SbcEmptyState, { attrs: { title: 'Empty' } });
+      empty.el.setAttribute('title', 'Nothing here');
+      assert.ok(empty.root.innerHTML.includes('Nothing here'));
+
+      const confirm = mountComponent(SbcConfirmDialog, { attrs: { prompt: 'Sure?' } });
+      confirm.el.setAttribute('prompt', 'Delete?');
+      assert.ok(confirm.root.innerHTML.includes('Delete?'));
+
+      const btn = mountComponent(SbcButton, { attrs: { label: 'Go', variant: 'primary' } });
+      btn.el.setAttribute('disabled', 'true');
+      btn.el.setAttribute('label', 'Disabled');
+      assert.ok(btn.root.innerHTML.includes('Disabled'));
+
+      const rating = mountComponent(SbcContentRatingBug, { attrs: { rating: 'TV-MA', advisories: 'Language' } });
+      rating.el.setAttribute('rating', 'TV-PG');
+      assert.ok(rating.root.innerHTML.includes('TV-PG'));
+
+      const live = mountComponent(SbcLiveBadge, { attrs: { 'behind-sec': '0' } });
+      live.el.setAttribute('behind-sec', '42');
+      live.root.querySelector('button')?.click();
+      assert.ok(live.dispatched.length >= 1);
+
+      const skip = mountComponent(SbcSkipButton, { attrs: { label: 'Skip Intro' } });
+      skip.el.setAttribute('label', 'Skip Recap');
+      skip.root.querySelector('button')?.click();
+      assert.ok(skip.dispatched.length >= 1);
+
+      const qos = mountComponent(SbcQosHud, { props: { metrics: { bitrateKbps: 4800, resolution: '1080p', droppedFrames: 2, bufferHealthSec: 15, playMethod: 'DirectPlay' } } });
+      assert.ok(qos.root.innerHTML.includes('4800'));
+      qos.el.metrics = null;
+
+      const subPrev = mountComponent(SbcSubtitlePreviewer);
+      const fontSel = subPrev.root.querySelector('select');
+      if (fontSel) {
+        fontSel.value = 'large';
+        fontSel.dispatchEvent({ type: 'change', target: fontSel });
+      }
+
+      const endSlate = mountComponent(SbcEndSlate, {
+        props: {
+          config: {
+            nextItem: { id: 'ep-2', title: 'Next Episode', subtitle: 'S1 E2' },
+            countdownSec: 5,
+            recommendations: [{ id: 'rec-1', title: 'Recommended Show' }],
+          },
+        },
+      });
+      endSlate.root.querySelector('button[data-action="play-next"]')?.click();
+      endSlate.root.querySelector('button[data-action="cancel"]')?.click();
+      endSlate.el.disconnectedCallback?.();
+
+      const paywall = mountComponent(SbcPaywallPlans, {
+        props: {
+          plans: [
+            { id: 'free', name: 'Free', priceMonthly: '$0', features: ['SD'] },
+            { id: 'pro', name: 'Pro', priceMonthly: '$9.99', priceAnnual: '$99', badge: 'Popular', features: ['4K'] },
+          ],
+        },
+      });
+      paywall.root.querySelector('button[data-billing]')?.click();
+      paywall.root.querySelector('button[data-plan]')?.click();
+      assert.ok(paywall.dispatched.length >= 1);
+
+      assert.deepEqual(registerAllComponents(null), []);
+      const defined = new Map();
+      const firstReg = registerAllComponents({
+        get: (tag) => defined.get(tag),
+        define: (tag, ctor) => defined.set(tag, ctor),
+      });
+      assert.ok(firstReg.length >= 40);
+      const secondReg = registerAllComponents({
+        get: (tag) => defined.get(tag),
+        define: (tag, ctor) => defined.set(tag, ctor),
+      });
+      assert.equal(secondReg.length, 0);
+    });
+  });
+});

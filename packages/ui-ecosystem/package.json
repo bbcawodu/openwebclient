@@ -1,0 +1,69 @@
+{
+  "name": "@openwebclient/ui-ecosystem",
+  "version": "0.1.2",
+  "description": "Opt-in streaming ecosystem Web Components with per-vertical subpaths (Live TV, SyncPlay, Music, Books, Admin).",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./live-tv": {
+      "@openclient/source": "./src/SbcLiveTvGuide.ts",
+      "types": "./dist/SbcLiveTvGuide.d.ts",
+      "import": "./dist/SbcLiveTvGuide.js"
+    },
+    "./music": {
+      "@openclient/source": "./src/SbcMusicHub.ts",
+      "types": "./dist/SbcMusicHub.d.ts",
+      "import": "./dist/SbcMusicHub.js"
+    },
+    "./books": {
+      "@openclient/source": "./src/SbcBookReader.ts",
+      "types": "./dist/SbcBookReader.d.ts",
+      "import": "./dist/SbcBookReader.js"
+    },
+    "./admin": {
+      "@openclient/source": "./src/SbcServerAdminConsole.ts",
+      "types": "./dist/SbcServerAdminConsole.d.ts",
+      "import": "./dist/SbcServerAdminConsole.js"
+    },
+    "./syncplay": {
+      "@openclient/source": "./src/SbcSyncPlayRoom.ts",
+      "types": "./dist/SbcSyncPlayRoom.d.ts",
+      "import": "./dist/SbcSyncPlayRoom.js"
+    },
+    "./*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openwebclient/openwebclient.git",
+    "directory": "packages/ui-ecosystem"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openwebclient/media-books": "^0.1.2",
+    "@openwebclient/media-core": "^0.1.2",
+    "@openwebclient/ui-kit": "^0.1.2",
+    "@openwebclient/ui-player": "^0.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

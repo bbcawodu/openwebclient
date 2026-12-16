@@ -1,0 +1,81 @@
+{
+  "name": "@openwebclient/core",
+  "version": "0.1.2",
+  "description": "EventBus, reactive signals/store, router, i18n, error manager, consent, telemetry, PWA SW generator, SSR & WCAG audit.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./consent": {
+      "@openclient/source": "./src/consentManager.ts",
+      "types": "./dist/consentManager.d.ts",
+      "import": "./dist/consentManager.js"
+    },
+    "./telemetry": {
+      "@openclient/source": "./src/telemetry.ts",
+      "types": "./dist/telemetry.d.ts",
+      "import": "./dist/telemetry.js"
+    },
+    "./signals": {
+      "@openclient/source": "./src/opsSignals.ts",
+      "types": "./dist/opsSignals.d.ts",
+      "import": "./dist/opsSignals.js"
+    },
+    "./memory": {
+      "@openclient/source": "./src/viewportReclaimer.ts",
+      "types": "./dist/viewportReclaimer.d.ts",
+      "import": "./dist/viewportReclaimer.js"
+    },
+    "./ssr": {
+      "@openclient/source": "./src/ssrRenderer.ts",
+      "types": "./dist/ssrRenderer.d.ts",
+      "import": "./dist/ssrRenderer.js"
+    },
+    "./pwa": {
+      "@openclient/source": "./src/pwaManager.ts",
+      "types": "./dist/pwaManager.d.ts",
+      "import": "./dist/pwaManager.js"
+    },
+    "./i18n": {
+      "@openclient/source": "./src/i18n.ts",
+      "types": "./dist/i18n.d.ts",
+      "import": "./dist/i18n.js"
+    },
+    "./router": {
+      "@openclient/source": "./src/router/index.ts",
+      "types": "./dist/router/index.d.ts",
+      "import": "./dist/router/index.js"
+    },
+    "./*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openwebclient/openwebclient.git",
+    "directory": "packages/core"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@build-once-spa/runtime-base-path": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

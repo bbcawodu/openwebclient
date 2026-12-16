@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 import { describe, it } from 'node:test';
 
 import {
@@ -12,17 +10,12 @@ import {
   executePublishPlan,
 } from '@build-once-spa/npm-publisher';
 
-const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
-const DIST_PACKAGES = path.join(REPO_ROOT, 'dist-packages');
+const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 
-describe('Component Package Preparation & Injectable Registry Publishing', () => {
-  it('prepares all 14 granular @openwebclient/* packages and publishes topologically via @build-once-spa/npm-publisher', async () => {
-    await execFileAsync(process.execPath, ['scripts/prepare-component-packages.ts'], {
-      cwd: REPO_ROOT,
-    });
-
+describe('Workspace Package Structure & Injectable Registry Publishing', () => {
+  it('mirrors all 14 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
     const published = new Map();
     const server = http.createServer((req, res) => {
       const pkgName = decodeURIComponent((req.url || '/').slice(1));
@@ -40,7 +33,7 @@ describe('Component Package Preparation & Injectable Registry Publishing', () =>
 
     try {
       const plan = await buildPublishPlan({
-        packagesDir: DIST_PACKAGES,
+        packagesDir: PACKAGES_DIR,
         registryUrl,
         scope: '@openwebclient',
       });
@@ -48,7 +41,6 @@ describe('Component Package Preparation & Injectable Registry Publishing', () =>
       assert.equal(plan.counts.total, 14);
       assert.equal(plan.counts.publish, 14);
 
-      // Verify strict topological order: foundational primitives first, opt-in domain packages middle, umbrella last
       const order = plan.entries.map((e) => e.name);
       assert.ok(order.indexOf('@openwebclient/core') < order.indexOf('@openwebclient/ui-kit'));
       assert.ok(order.indexOf('@openwebclient/backend-contract') < order.indexOf('@openwebclient/backend-jellyfin'));
@@ -57,25 +49,30 @@ describe('Component Package Preparation & Injectable Registry Publishing', () =>
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-catalog'));
       assert.equal(order[order.length - 1], '@openwebclient/all');
 
-      // Verify zero-Shaka isolation on @openwebclient/media-core vs opt-in shaka-player on @openwebclient/media-shaka
-      const mediaCorePkg = JSON.parse(await fs.readFile(path.join(DIST_PACKAGES, 'media-core', 'package.json'), 'utf8'));
-      const mediaShakaPkg = JSON.parse(await fs.readFile(path.join(DIST_PACKAGES, 'media-shaka', 'package.json'), 'utf8'));
+      const mediaCorePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'media-core', 'package.json'), 'utf8'));
+      const mediaShakaPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'media-shaka', 'package.json'), 'utf8'));
       assert.equal(mediaCorePkg.dependencies['shaka-player'], undefined);
       assert.ok(mediaShakaPkg.dependencies['shaka-player']);
 
-      // Verify named subpath exports on @openwebclient/core and @openwebclient/ui-ecosystem
-      const corePkg = JSON.parse(await fs.readFile(path.join(DIST_PACKAGES, 'core', 'package.json'), 'utf8'));
-      const ecoPkg = JSON.parse(await fs.readFile(path.join(DIST_PACKAGES, 'ui-ecosystem', 'package.json'), 'utf8'));
+      const corePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'core', 'package.json'), 'utf8'));
+      const ecoPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-ecosystem', 'package.json'), 'utf8'));
       assert.ok(corePkg.exports['./consent'] && corePkg.exports['./ssr']);
       assert.ok(ecoPkg.exports['./live-tv'] && ecoPkg.exports['./books']);
 
-      // Verify cross-package imports were rewritten cleanly to @openwebclient/ui-kit and @openwebclient/core
-      const authGateJs = await fs.readFile(
-        path.join(DIST_PACKAGES, 'ui-catalog', 'dist', 'account', 'SbcAuthGate.js'),
+      // Filesystem-to-package bijection: SbcAuthGate lives directly in packages/ui-catalog/src/account/
+      const authGateSrc = await fs.readFile(
+        path.join(PACKAGES_DIR, 'ui-catalog', 'src', 'account', 'SbcAuthGate.ts'),
         'utf8',
       );
-      assert.ok(authGateJs.includes("'@openwebclient/core/qrSvg'") || authGateJs.includes('"@openwebclient/core/qrSvg"'));
-      assert.ok(authGateJs.includes("'@openwebclient/ui-kit/dom-utils'") || authGateJs.includes('"@openwebclient/ui-kit/dom-utils"'));
+      assert.ok(authGateSrc.includes('@openwebclient/core/qrSvg'));
+      assert.ok(authGateSrc.includes('@openwebclient/ui-kit/dom-utils'));
+
+      const authGateJs = await fs.readFile(
+        path.join(PACKAGES_DIR, 'ui-catalog', 'dist', 'account', 'SbcAuthGate.js'),
+        'utf8',
+      );
+      assert.ok(authGateJs.includes('@openwebclient/core/qrSvg'));
+      assert.ok(authGateJs.includes('@openwebclient/ui-kit/dom-utils'));
 
       const report = await executePublishPlan(plan, {
         dryRun: false,
@@ -88,9 +85,8 @@ describe('Component Package Preparation & Injectable Registry Publishing', () =>
       assert.equal(report.ok, true);
       assert.equal(report.results.filter((r) => r.status === 'published').length, 14);
 
-      // Second plan against the same custom registry skips all 14 idempotently!
       const secondPlan = await buildPublishPlan({
-        packagesDir: DIST_PACKAGES,
+        packagesDir: PACKAGES_DIR,
         registryUrl,
         scope: '@openwebclient',
       });

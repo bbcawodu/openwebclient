@@ -13,12 +13,12 @@
 [![Coverage Gate](https://img.shields.io/badge/Coverage-95.5%25%20L%20%7C%2075.8%25%20B%20%7C%2090.7%25%20F-10b981.svg)](./docs/testing-and-ci.md)
 [![TV Budget: 123.8 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Budget-123.8%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 
-**Jump to:** &nbsp; [**🚀 Live Workbench ↗**](https://bbcawodu.github.io/openwebclient/) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🏗️ Architecture →**](./docs/architecture.md) &nbsp;·&nbsp; [**🗺️ Directory Map →**](./docs/directory-structure.md) &nbsp;·&nbsp; [**✅ Testing & CI →**](./docs/testing-and-ci.md) &nbsp;·&nbsp; [**🌐 Localization →**](./docs/localization.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
+**Jump to:** &nbsp; [**🚀 Live Workbench ↗**](https://openwebclient.github.io/openwebclient/) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🏗️ Architecture →**](./docs/architecture.md) &nbsp;·&nbsp; [**🗺️ Directory Map →**](./docs/directory-structure.md) &nbsp;·&nbsp; [**✅ Testing & CI →**](./docs/testing-and-ci.md) &nbsp;·&nbsp; [**🌐 Localization →**](./docs/localization.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
 
 </div>
 
 > [!TIP]
-> MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—try the **[live Workbench on GitHub Pages](https://bbcawodu.github.io/openwebclient/)** or see **[`DEMO.md`](./DEMO.md)** for screenshots and 14-package `@openwebclient/*` publishing walkthroughs.
+> MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—try the **[live Workbench on GitHub Pages](https://openwebclient.github.io/openwebclient/)** or see **[`DEMO.md`](./DEMO.md)** for screenshots and 14-package `@openwebclient/*` publishing walkthroughs.
 >
 > **Plain-Language Key Terms:** **Custom Elements (`sbc-*`)** = native browser HTML tags that work with zero framework runtime · **DI Backend Contract (`MediaBackendContract`)** = one shared interface letting you plug in Jellyfin, commercial OTT, or in-memory backends without touching UI code · **Zero-Platform-Awareness** = components read simple capability flags instead of checking `navigator.userAgent` or TV vendor globals · **MSE / EME / QoE** = browser adaptive video streaming (HLS/DASH), encrypted DRM playback, and playback quality telemetry.
 
@@ -48,7 +48,7 @@ Multi-platform streaming clients routinely duplicate UI primitives, spatial navi
 - **Framework lock-in & TV memory overhead:** Heavy virtual-DOM frameworks inflate bundle size and heap usage on low-RAM Smart TV WebViews (Tizen, webOS, VIDAA). This library ships **60 small, composable zero-framework Web Components** across **14 independently installable npm packages**, including a virtualized `sbc-recycler-rail` for 10,000+ item catalogs.
 - **Vendor-coupled backend calls:** Components hardcoding a single REST API cannot run against both commercial SVOD/OTT backends and self-hosted Jellyfin servers. Every controller consumes an injected `MediaBackendContract`.
 - **Fragmented playback, ad & QoE stacks:** Unifying DASH/HLS playback, Widevine/PlayReady/FairPlay EME, VAST/SSAI ad guardrails, BIF thumbnail scrubbing, concurrent-stream leases, and unload-safe QoE beacons prevents regressions across 10 target devices.
-- **Re-implemented deployment plumbing:** Rather than duplicating base-path routing, subpath deep links, or PR preview gates, all runtime and CI/CD platform concerns delegate directly to [`build-once-spa-platform`](https://github.com/bbcawodu/Build-Once-SPA-Platform).
+- **Re-implemented deployment plumbing:** Rather than duplicating base-path routing, subpath deep links, or PR preview gates, all runtime and CI/CD platform concerns delegate directly to [`build-once-spa-platform`](https://github.com/build-once-spa/Build-Once-SPA-Platform).
 
 ---
 
@@ -170,7 +170,7 @@ Only browser runtime packages (`@build-once-spa/runtime-base-path`, `shaka-playe
 | Synchronous `<head>` bootstrap & `<base href>` injection | `@build-once-spa/vite` | `devDependencies` *(build)* | `scripts/build-workbench.mjs` |
 | `version.json` stamping, split-cache deploy plans, live HTTP + Chromium smoke checks, PR quality gate | `@build-once-spa/deploy-cli` | `devDependencies` *(CI/test)* | `scripts/build-workbench.mjs`, `package.json`, `tests/components.test.mjs` |
 | Topological npm package publishing, `.npmrc` rendering & injectable registry checks | `@build-once-spa/npm-publisher` | `devDependencies` *(publish)* | `scripts/prepare-component-packages.ts`, `package.json`, `.github/workflows/publish-packages.yml` |
-| Ephemeral per-PR HTTPS previews, immutable releases & component package publishing | `bbcawodu/Build-Once-SPA-Platform/.github/workflows/{spa-preview-release,npm-publish}.yml@main` | `CI workflow_call` | `.github/workflows/preview-release.yml`, `.github/workflows/publish-packages.yml` |
+| Ephemeral per-PR HTTPS previews, immutable releases & component package publishing | `build-once-spa/Build-Once-SPA-Platform/.github/workflows/{spa-preview-release,npm-publish}.yml@main` | `CI workflow_call` | `.github/workflows/preview-release.yml`, `.github/workflows/publish-packages.yml` |
 
 ---
 

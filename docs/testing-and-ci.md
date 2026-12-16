@@ -55,6 +55,6 @@
 
 ## CI/CD & Quality Gates
 
-- **Reusable GitHub Actions Workflow:** `.github/workflows/preview-release.yml` delegates PR preview hosting, live verification, and release promotion directly to `bbcawodu/Build-Once-SPA-Platform/.github/workflows/spa-preview-release.yml@main`.
+- **Reusable GitHub Actions Workflow:** `.github/workflows/preview-release.yml` delegates PR preview hosting, live verification, and release promotion directly to `build-once-spa/Build-Once-SPA-Platform/.github/workflows/spa-preview-release.yml@main`.
 - **PR & `main` Merge Gate:** `.github/workflows/pr-merge-gate.yml` + `.github/rulesets/main-branch-protection.json` + `.github/CODEOWNERS` reject PRs and merges to `main` if strict TS, RFC-001 §7.5 AST lint, `test:coverage:gate` (`80/75/80`), `publish:plan`, or PR template quality sections fail.
 - **RFC-001 Static Audit:** Enforces `<= 150 LOC` per non-test source file, `<= 1` exported class/file, barrel `index.ts` in every source directory, zero sibling shims, zero `: any` / `@ts-*` escape hatches, §7.5 contract JSDoc + semantic spacing, selector-only store reads, and zero `navigator.userAgent` leaks outside `src/platform/`.

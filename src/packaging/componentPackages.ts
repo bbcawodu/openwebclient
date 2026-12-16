@@ -8,17 +8,7 @@ export {
 } from './packageSpecs.ts';
 
 function resolveSourceDirectory(spec: ComponentPackageSpec): string {
-  if (spec.source.type === 'domain') return `src/${spec.source.subdir}`;
-  if (spec.source.type === 'domain-slice') {
-    if (spec.source.subdirs.length === 1 && !spec.source.files?.length) {
-      return `src/${spec.source.domain}/${spec.source.subdirs[0]}`;
-    }
-    return `src/${spec.source.domain}`;
-  }
-  if (spec.source.type === 'component-family' && spec.source.subdirs.length === 1) {
-    return `src/components/${spec.source.subdirs[0]}`;
-  }
-  return spec.source.type === 'umbrella' ? 'src' : 'src/components';
+  return `packages/${spec.dirName}`;
 }
 
 export function buildComponentPackageManifest(
@@ -32,16 +22,12 @@ export function buildComponentPackageManifest(
   }
 
   const isUmbrella = spec.source.type === 'umbrella';
-  const sourceDir = resolveSourceDirectory(spec);
-  const hasDirectSourceEntry =
-    spec.source.type === 'domain' ||
-    (spec.source.type === 'component-family' && spec.source.subdirs.length === 1) ||
-    (spec.source.type === 'domain-slice' && spec.source.subdirs.length === 1 && !spec.source.files?.length);
-
   const exportsField: Record<string, unknown> = {
-    '.': hasDirectSourceEntry
-      ? { '@openclient/source': `./${sourceDir}/index.ts`, types: './dist/index.d.ts', import: './dist/index.js' }
-      : { types: './dist/index.d.ts', import: './dist/index.js' },
+    '.': {
+      '@openclient/source': './src/index.ts',
+      types: './dist/index.d.ts',
+      import: './dist/index.js',
+    },
   };
 
   if (spec.subpathExports) {
@@ -70,7 +56,7 @@ export function buildComponentPackageManifest(
     files: isUmbrella ? ['dist'] : ['dist', 'src'],
     repository: {
       type: 'git',
-      url: 'https://github.com/bbcawodu/openwebclient.git',
+      url: 'https://github.com/openwebclient/openwebclient.git',
       directory: resolveSourceDirectory(spec),
     },
     dependencies,

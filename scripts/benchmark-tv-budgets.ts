@@ -59,15 +59,80 @@ export const TV_BUDGETS_GZIP_KB = Object.freeze({
   fullLibrary60Components: 165,
 });
 
+async function measureJsDirectories(dirs: ReadonlyArray<string>): Promise<DirSizeMetrics> {
+  const chunks: Buffer[] = [];
+  let rawBytes = 0;
+
+  async function walk(cur: string): Promise<void> {
+    let entries;
+    try {
+      entries = await fs.readdir(cur, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.name === '__tests__' || entry.name === '__fixtures__') continue;
+      const full = path.join(cur, entry.name);
+      if (entry.isDirectory()) {
+        await walk(full);
+      } else if (entry.name.endsWith('.js')) {
+        const buf = await fs.readFile(full);
+        chunks.push(buf);
+        rawBytes += buf.length;
+      }
+    }
+  }
+
+  for (const dir of dirs) await walk(dir);
+  const gzipBytes = chunks.length > 0 ? zlib.gzipSync(Buffer.concat(chunks), { level: 9 }).length : 0;
+  return Object.freeze({
+    files: chunks.length,
+    rawBytes,
+    gzipBytes,
+    rawKb: Number((rawBytes / 1024).toFixed(2)),
+    gzipKb: Number((gzipBytes / 1024).toFixed(2)),
+  });
+}
+
 export async function runTvBudgetBenchmark(rootDir = ROOT) {
-  const distLib = path.join(rootDir, 'dist-lib');
+  const pkgs = path.join(rootDir, 'packages');
   const [core, platform, backend, media, components, fullLibrary] = await Promise.all([
-    measureJsDirectory(path.join(distLib, 'core')),
-    measureJsDirectory(path.join(distLib, 'platform')),
-    measureJsDirectory(path.join(distLib, 'backend')),
-    measureJsDirectory(path.join(distLib, 'media')),
-    measureJsDirectory(path.join(distLib, 'components')),
-    measureJsDirectory(distLib),
+    measureJsDirectory(path.join(pkgs, 'core', 'dist')),
+    measureJsDirectory(path.join(pkgs, 'platform', 'dist')),
+    measureJsDirectories([
+      path.join(pkgs, 'backend-contract', 'dist'),
+      path.join(pkgs, 'backend-jellyfin', 'dist'),
+      path.join(pkgs, 'backend-ott', 'dist'),
+    ]),
+    measureJsDirectories([
+      path.join(pkgs, 'media-core', 'dist'),
+      path.join(pkgs, 'media-shaka', 'dist'),
+      path.join(pkgs, 'media-ads', 'dist'),
+      path.join(pkgs, 'media-books', 'dist'),
+    ]),
+    measureJsDirectories([
+      path.join(pkgs, 'ui-kit', 'dist'),
+      path.join(pkgs, 'ui-player', 'dist'),
+      path.join(pkgs, 'ui-catalog', 'dist'),
+      path.join(pkgs, 'ui-ecosystem', 'dist'),
+      path.join(pkgs, 'all', 'dist'),
+    ]),
+    measureJsDirectories([
+      path.join(pkgs, 'core', 'dist'),
+      path.join(pkgs, 'platform', 'dist'),
+      path.join(pkgs, 'backend-contract', 'dist'),
+      path.join(pkgs, 'backend-jellyfin', 'dist'),
+      path.join(pkgs, 'backend-ott', 'dist'),
+      path.join(pkgs, 'media-core', 'dist'),
+      path.join(pkgs, 'media-shaka', 'dist'),
+      path.join(pkgs, 'media-ads', 'dist'),
+      path.join(pkgs, 'media-books', 'dist'),
+      path.join(pkgs, 'ui-kit', 'dist'),
+      path.join(pkgs, 'ui-player', 'dist'),
+      path.join(pkgs, 'ui-catalog', 'dist'),
+      path.join(pkgs, 'ui-ecosystem', 'dist'),
+      path.join(pkgs, 'all', 'dist'),
+    ]),
   ]);
 
   const corePlusPlatformGzipKb = Number((core.gzipKb + platform.gzipKb).toFixed(2));
