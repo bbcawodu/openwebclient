@@ -1,38 +1,88 @@
-name: Publish Component Packages
+name: Publish Component Packages (OIDC)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'src/packaging/**'
   workflow_dispatch:
     inputs:
-      registry_url:
-        description: 'Target npm registry URL (npmjs, GitHub Packages, Verdaccio, Artifactory, CodeArtifact)'
-        required: false
-        type: string
-        default: 'https://registry.npmjs.org/'
-      tag:
-        description: 'npm dist-tag'
-        required: false
-        type: string
-        default: 'latest'
       dry_run:
-        description: 'Validate and dry-run publish without mutating registry'
+        description: 'Validate and dry-run publish without mutating npmjs.org'
         required: false
         type: boolean
-        default: true
+        default: false
+
+concurrency:
+  group: publish-component-packages
+  cancel-in-progress: false
 
 permissions:
   contents: read
   id-token: write
-  packages: write
 
 jobs:
-  publish-components:
-    uses: bbcawodu/Build-Once-SPA-Platform/.github/workflows/npm-publish.yml@main
-    with:
-      registry_url: ${{ inputs.registry_url }}
-      scope: '@openwebclient'
-      packages_dir: dist-packages
-      prepare_command: npm run packages:prepare
-      tag: ${{ inputs.tag }}
-      dry_run: ${{ inputs.dry_run }}
-    secrets:
-      NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+  publish-oidc:
+    name: Publish shared-browser-client-components & @openwebclient/* via OIDC
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18'
+          cache: npm
+
+      - name: Upgrade npm CLI for OIDC Trusted Publishing (>= 11.5.1)
+        run: npm install -g npm@latest && npm --version
+
+      - name: Install, verify, and prepare packages
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm run build:lib
+          npm run build:legacy
+          npm run packages:prepare
+
+      - name: Publish root and 14 granular @openwebclient/* packages via OIDC
+        env:
+          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+        run: |
+          node --input-type=module <<'EOF'
+          import { spawnSync } from 'node:child_process';
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          import { buildPublishPlan } from '@build-once-spa/npm-publisher';
+
+          const dryRun = process.env.DRY_RUN === 'true';
+          const rootPkg = JSON.parse(await fs.readFile('package.json', 'utf8'));
+          const plan = await buildPublishPlan({
+            packagesDir: path.resolve('dist-packages'),
+            scope: '@openwebclient',
+            registryUrl: 'https://registry.npmjs.org/',
+            skipRegistryCheck: true,
+          });
+          if (!plan.ok) throw new Error('Invalid publish plan');
+
+          const targets = [
+            { name: rootPkg.name, version: rootPkg.version, dir: process.cwd() },
+            ...plan.entries.map((e) => ({ name: e.name, version: e.version, dir: e.dir })),
+          ];
+
+          for (const t of targets) {
+            const exists = spawnSync('npm', ['view', `${t.name}@${t.version}`, 'version', '--prefer-online'], { encoding: 'utf8' });
+            if (!dryRun && exists.status === 0 && exists.stdout.trim() === t.version) {
+              console.log(`[skip] ${t.name}@${t.version} already live`);
+              continue;
+            }
+            const args = ['publish', '--access', 'public', '--provenance'];
+            if (dryRun) args.push('--dry-run');
+            console.log(`==> Publishing ${t.name}@${t.version}`);
+            const res = spawnSync('npm', args, { cwd: t.dir, stdio: 'inherit' });
+            if (res.status !== 0) {
+              process.exit(res.status ?? 1);
+            }
+          }
+          EOF
