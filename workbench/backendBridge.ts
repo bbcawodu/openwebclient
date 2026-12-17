@@ -1,4 +1,5 @@
 import {
+  buildCinemaArtworkDataUri,
   createInMemoryBackendAdapter,
   DEFAULT_LIVE_CHANNELS,
   OPEN_REFERENCE_STREAM_CATALOG,
@@ -29,6 +30,8 @@ const LIVE_WORKBENCH_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze(
     isLive: true,
     streamUrl: String(ch['streamUrl'] ?? OPEN_REFERENCE_STREAM_CATALOG.angelOne.url),
     streamFormat: (String(ch['streamFormat'] ?? 'dash') as 'dash' | 'hls' | 'direct'),
+    posterUrl: typeof ch.posterUrl === 'string' ? ch.posterUrl : buildCinemaArtworkDataUri('live'),
+    backdropUrl: typeof ch.backdropUrl === 'string' ? ch.backdropUrl : buildCinemaArtworkDataUri('live'),
     synopsis: '24/7 linear open-source broadcast channel with instant live-edge playback.',
   })),
 );
@@ -50,6 +53,10 @@ const OTT_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     durationLabel: '15m',
     streamUrl: OPEN_REFERENCE_STREAM_CATALOG.sintel.url,
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.sintel.format,
+    posterUrl: buildCinemaArtworkDataUri('sintel'),
+    backdropUrl: buildCinemaArtworkDataUri('sintel'),
+    previewUrl: OPEN_REFERENCE_STREAM_CATALOG.elephantsDream.url,
+    progressPct: 18,
     synopsis: 'Streaming OTT premiere demonstrating JWT bearer auth, concurrency leases, and multi-track MPEG-DASH anime playback.',
     skipSegments: [{ label: 'Opening', startSec: 15, endSec: 65 }],
   },
@@ -64,6 +71,8 @@ const OTT_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     durationLabel: '10m',
     streamUrl: OPEN_REFERENCE_STREAM_CATALOG.superman1941.url,
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.superman1941.format,
+    posterUrl: buildCinemaArtworkDataUri('fleischer'),
+    backdropUrl: buildCinemaArtworkDataUri('fleischer'),
     synopsis: 'Restored public-domain 1941 action classic showcasing hand-drawn combat choreography.',
   },
   {
@@ -77,6 +86,8 @@ const OTT_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     durationLabel: '88m',
     streamUrl: OPEN_REFERENCE_STREAM_CATALOG.joeLouis.url,
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.joeLouis.format,
+    posterUrl: buildCinemaArtworkDataUri('boxing'),
+    backdropUrl: buildCinemaArtworkDataUri('boxing'),
     synopsis: 'Classic public-domain championship boxing retrospective featuring archival heavyweight bouts.',
   },
   {
@@ -90,6 +101,8 @@ const OTT_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     durationLabel: '60m',
     streamUrl: OPEN_REFERENCE_STREAM_CATALOG.combatWrestling.url,
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.combatWrestling.format,
+    posterUrl: buildCinemaArtworkDataUri('grappling'),
+    backdropUrl: buildCinemaArtworkDataUri('grappling'),
     synopsis: 'Full Creative Commons combat grappling dual meet featuring high-pace takedowns and scrambles.',
   },
   {
@@ -103,6 +116,8 @@ const OTT_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     durationLabel: '31m',
     streamUrl: OPEN_REFERENCE_STREAM_CATALOG.boxingSparring.url,
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.boxingSparring.format,
+    posterUrl: buildCinemaArtworkDataUri('sparring'),
+    backdropUrl: buildCinemaArtworkDataUri('sparring'),
     synopsis: 'Open ringside sparring footage highlighting inside-pocket combinations and ring craft.',
   },
   {
@@ -116,6 +131,8 @@ const OTT_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     durationLabel: '12m',
     streamUrl: OPEN_REFERENCE_STREAM_CATALOG.tearsOfSteel.url,
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.tearsOfSteel.format,
+    posterUrl: buildCinemaArtworkDataUri('cyberpunk'),
+    backdropUrl: buildCinemaArtworkDataUri('cyberpunk'),
     synopsis: 'CC-BY cyberpunk sci-fi action film streamed in adaptive MPEG-DASH with TTML/WebVTT captions.',
   },
   {
@@ -129,6 +146,8 @@ const OTT_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     durationLabel: '11m',
     streamUrl: OPEN_REFERENCE_STREAM_CATALOG.elephantsDream.url,
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.elephantsDream.format,
+    posterUrl: buildCinemaArtworkDataUri('clockwork'),
+    backdropUrl: buildCinemaArtworkDataUri('clockwork'),
     synopsis: 'Surreal CC-BY animated sci-fi feature inside an endless clockwork machine.',
   },
   {
@@ -142,6 +161,8 @@ const OTT_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     durationLabel: '10m',
     streamUrl: OPEN_REFERENCE_STREAM_CATALOG.bigBuckBunnyHls.url,
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.bigBuckBunnyHls.format,
+    posterUrl: buildCinemaArtworkDataUri('forest'),
+    backdropUrl: buildCinemaArtworkDataUri('forest'),
     synopsis: 'High-motion adaptive HLS comedy showdown for benchmarking smooth 60fps playback.',
   },
   {
@@ -155,6 +176,8 @@ const OTT_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     durationLabel: '20m',
     streamUrl: OPEN_REFERENCE_STREAM_CATALOG.angelOne.url,
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.angelOne.format,
+    posterUrl: buildCinemaArtworkDataUri('space'),
+    backdropUrl: buildCinemaArtworkDataUri('space'),
     synopsis: 'Multi-language space drama reference stream for testing live subtitle and audio-track selection.',
   },
   {
@@ -168,6 +191,8 @@ const OTT_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
     durationLabel: '35m',
     streamUrl: OPEN_REFERENCE_STREAM_CATALOG.heliocentrism.url,
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.heliocentrism.format,
+    posterUrl: buildCinemaArtworkDataUri('optics'),
+    backdropUrl: buildCinemaArtworkDataUri('optics'),
     synopsis: 'Open science documentary examining planetary mechanics and adaptive video telemetry.',
   },
   ...LIVE_WORKBENCH_ITEMS.slice(2),

@@ -83,6 +83,13 @@ export function normalizeMediaItem(raw: RawMediaItemInput = {}): MediaItem {
         ? Math.round(raw.UserData.PlaybackPositionTicks / 10_000_000)
         : 0;
 
+  const progressPct =
+    typeof raw.progressPct === 'number'
+      ? Math.min(100, Math.max(0, Math.round(raw.progressPct)))
+      : durationSec > 0 && resumeSec > 0
+        ? Math.min(100, Math.max(0, Math.round((resumeSec / durationSec) * 100)))
+        : 0;
+
   return {
     id: String(raw.id ?? raw.Id ?? ''),
     title: String(raw.title ?? raw.Name ?? 'Untitled'),
@@ -97,6 +104,7 @@ export function normalizeMediaItem(raw: RawMediaItemInput = {}): MediaItem {
       raw.durationLabel ||
       (raw.isLive ? 'LIVE' : durationSec > 0 ? `${Math.max(1, Math.round(durationSec / 60))}m` : '—'),
     resumeSec,
+    progressPct,
     isLive: Boolean(raw.isLive || raw.Type === 'TvChannel'),
     played: Boolean(raw.played ?? raw.UserData?.Played ?? false),
     isFavorite: Boolean(raw.isFavorite ?? raw.UserData?.IsFavorite ?? false),
@@ -110,5 +118,8 @@ export function normalizeMediaItem(raw: RawMediaItemInput = {}): MediaItem {
     ...(raw.number !== undefined ? { number: raw.number } : {}),
     ...(raw.streamUrl ? { streamUrl: raw.streamUrl } : {}),
     ...(raw.streamFormat ? { streamFormat: raw.streamFormat } : {}),
+    ...(raw.posterUrl ? { posterUrl: raw.posterUrl } : {}),
+    ...(raw.backdropUrl ? { backdropUrl: raw.backdropUrl } : {}),
+    ...(raw.previewUrl ? { previewUrl: raw.previewUrl } : {}),
   };
 }

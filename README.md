@@ -13,7 +13,7 @@
 [![Coverage Gate](https://img.shields.io/badge/Coverage-95.5%25%20L%20%7C%2075.8%25%20B%20%7C%2090.7%25%20F-10b981.svg)](./docs/testing-and-ci.md)
 [![TV Budget: 123.8 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Budget-123.8%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 
-**Jump to:** &nbsp; [**🚀 Live Workbench ↗**](https://openwebclient.github.io/openwebclient/) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🏗️ Architecture →**](./docs/architecture.md) &nbsp;·&nbsp; [**🗺️ Directory Map →**](./docs/directory-structure.md) &nbsp;·&nbsp; [**✅ Testing & CI →**](./docs/testing-and-ci.md) &nbsp;·&nbsp; [**🌐 Localization →**](./docs/localization.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
+**Jump to:** &nbsp; [**🚀 Live Workbench ↗**](https://openwebclient.github.io/openwebclient/) &nbsp;·&nbsp; [**📺 Install on LG / Samsung TV →**](./docs/device-installation-guide.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🏗️ Architecture →**](./docs/architecture.md) &nbsp;·&nbsp; [**🗺️ Directory Map →**](./docs/directory-structure.md) &nbsp;·&nbsp; [**✅ Testing & CI →**](./docs/testing-and-ci.md) &nbsp;·&nbsp; [**🌐 Localization →**](./docs/localization.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
 
 </div>
 

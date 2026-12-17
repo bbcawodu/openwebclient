@@ -23,17 +23,38 @@ describe('Discovery & Virtualized Rail Web Components', () => {
     episodes: [{ id: 'ep-1', title: 'Episode 1', durationLabel: '24m' }],
   };
 
-  it('SbcHero emits sbc-hero-action for play, details, and watchlist', () => {
-    const { root, dispatched } = mountComponent(SbcHero, { props: { item: sampleItem } });
+  it('SbcHero emits sbc-hero-action and supports optional muted video preview controls with teardown', () => {
+    const { el, root, dispatched } = mountComponent(SbcHero, {
+      props: {
+        item: {
+          ...sampleItem,
+          backdropUrl: 'https://example.invalid/backdrop.jpg',
+          previewUrl: 'https://example.invalid/preview.mp4',
+        },
+      },
+    });
     root.querySelector('button[data-action="play"]')?.click();
     assert.equal(dispatched[0]?.type, 'sbc-hero-action');
     assert.equal(dispatched[0]?.detail.action, 'play');
+
+    root.querySelector('button[data-preview-toggle="true"]')?.click();
+    assert.match(root.innerHTML, /<video class="hero-video"/);
+    assert.match(root.innerHTML, /data-preview-mute="true"/);
+
+    root.querySelector('button[data-preview-mute="true"]')?.click();
+    assert.match(root.innerHTML, /Sound/);
+
+    el.disconnectedCallback();
   });
 
-  it('SbcCarousel & SbcRecyclerRail render items and emit sbc-select-item', () => {
+  it('SbcCarousel & SbcRecyclerRail render items with resume progress bar and emit sbc-select-item', () => {
     const carousel = mountComponent(SbcCarousel, {
-      props: { titleText: 'Featured', items: [sampleItem] },
+      props: {
+        titleText: 'Featured',
+        items: [{ ...sampleItem, progressPct: 42 }],
+      },
     });
+    assert.match(carousel.root.innerHTML, /progress-fill" style="width:42%"/);
     carousel.root.querySelector('button[data-id="show-1"]')?.click();
     assert.equal(carousel.dispatched[0]?.type, 'sbc-select-item');
 

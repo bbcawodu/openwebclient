@@ -4,18 +4,22 @@ export const DEVTOOLS_OVERLAY_STYLES = `
   .trigger {
     display: inline-flex; align-items: center; gap: 0.42rem;
     padding: 0.42rem 0.78rem; border-radius: var(--sbc-radius-pill, 999px);
-    border: 1px solid var(--sbc-border, rgba(255, 212, 71, 0.28));
-    background: var(--sbc-surface, rgba(23, 13, 48, 0.82));
-    color: var(--sbc-text-secondary, #f3d9ff);
+    border: 1px solid var(--sbc-border, rgba(255, 255, 255, 0.12));
+    background: var(--sbc-surface, rgba(20, 22, 29, 0.86));
+    color: var(--sbc-text-secondary, #cbd2dc);
     font-family: var(--sbc-font-sans, system-ui, sans-serif);
-    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.01em;
-    cursor: pointer; opacity: 0.86;
-    transition: opacity 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em;
+    cursor: pointer; opacity: 0.88;
+    transition: opacity 140ms ease, border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+  }
+  .trigger.compact {
+    width: 34px; height: 34px; padding: 0; justify-content: center;
+    background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1);
   }
   .trigger:hover, .trigger:focus-visible {
-    opacity: 1; border-color: var(--sbc-border-accent, #ffd447);
-    color: var(--sbc-primary, #ffd447);
-    box-shadow: var(--sbc-focus-glow, 0 0 0 3px rgba(255, 212, 71, 0.42));
+    opacity: 1; border-color: var(--sbc-border-accent, #ffffff);
+    color: var(--sbc-text, #f5f7fa); background: rgba(255, 255, 255, 0.12);
+    box-shadow: var(--sbc-focus-glow, 0 0 0 2px rgba(255, 255, 255, 0.85));
     outline: none;
   }
   .trigger-dot {

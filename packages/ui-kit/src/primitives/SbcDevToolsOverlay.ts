@@ -45,6 +45,7 @@ function renderPillGroup(
 export class SbcDevToolsOverlay extends BaseElement {
   private _snapshot: DevToolsSnapshot = {};
   private _open = false;
+  private _compact = false;
 
   set snapshot(val: DevToolsSnapshot | null | undefined) {
     this._snapshot = val ?? {};
@@ -60,7 +61,20 @@ export class SbcDevToolsOverlay extends BaseElement {
     return this._open;
   }
 
+  set compact(val: boolean) {
+    const next = Boolean(val);
+    if (this._compact === next) return;
+    this._compact = next;
+    this.toggleAttribute?.('compact', next);
+    this.render();
+  }
+
+  get compact(): boolean {
+    return this._compact;
+  }
+
   connectedCallback(): void {
+    if (this.hasAttribute?.('compact')) this._compact = true;
     this.render();
   }
 
@@ -81,12 +95,20 @@ export class SbcDevToolsOverlay extends BaseElement {
     const targetGroup = renderPillGroup('target', 'Device Target', s.targetId, s.targetOptions);
     const sourceGroup = renderPillGroup('source', 'Backend Source', s.backendFlavor, s.backendOptions);
 
+    const slidersIcon =
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/>' +
+      '<line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/>' +
+      '<line x1="4" y1="17" x2="20" y2="17"/><circle cx="11" cy="17" r="2"/></svg>';
+    const triggerInner = this._compact
+      ? slidersIcon
+      : `<span class="trigger-dot" aria-hidden="true"></span><span>${this._open ? 'Close Lab' : 'DevTools'}</span><span class="kbd">Shift+D</span>`;
+
     root.innerHTML = `
       <style>${DEVTOOLS_OVERLAY_STYLES}</style>
-      <button type="button" class="trigger" data-action="toggle" data-focusable="true" aria-expanded="${this._open ? 'true' : 'false'}" aria-label="Open Developer Tools">
-        <span class="trigger-dot" aria-hidden="true"></span>
-        <span>${this._open ? 'Close Lab' : 'DevTools'}</span>
-        <span class="kbd">Shift+D</span>
+      <button type="button" class="trigger ${this._compact ? 'compact' : ''}" data-action="toggle" data-focusable="true" aria-expanded="${this._open ? 'true' : 'false'}" aria-label="Open Developer Tools (Shift+D)" title="Developer Tools (Shift+D)">
+        ${triggerInner}
       </button>
       ${
         this._open

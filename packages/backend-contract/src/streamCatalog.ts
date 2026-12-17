@@ -1,4 +1,7 @@
 import type { RawMediaItemInput } from './contract.ts';
+import { buildCinemaArtworkDataUri } from './seedArtwork.ts';
+
+const LIVE_ART = buildCinemaArtworkDataUri('live');
 
 /** Verified open-source & public-domain CORS-enabled DASH/HLS/MP4 demo streams across anime, boxing, combat, sci-fi & documentary genres. */
 export const OPEN_REFERENCE_STREAM_CATALOG = Object.freeze({
@@ -95,6 +98,8 @@ export const DEFAULT_LIVE_CHANNELS: ReadonlyArray<RawMediaItemInput> = Object.fr
     title: 'NHK World-Japan (Live IPTV)',
     kind: 'LIVE',
     isLive: true,
+    posterUrl: LIVE_ART,
+    backdropUrl: LIVE_ART,
     rating: 'NR',
     genres: ['Japan', 'News', 'Culture'],
     streamUrl: LIVE_IPTV_STREAMS.nhkWorld.url,
@@ -106,6 +111,8 @@ export const DEFAULT_LIVE_CHANNELS: ReadonlyArray<RawMediaItemInput> = Object.fr
     title: 'ANTENNA Anime 24/7 (Live IPTV)',
     kind: 'LIVE',
     isLive: true,
+    posterUrl: LIVE_ART,
+    backdropUrl: LIVE_ART,
     rating: 'PG',
     genres: ['Anime', 'Animation'],
     streamUrl: LIVE_IPTV_STREAMS.antennaAnime.url,
@@ -117,6 +124,8 @@ export const DEFAULT_LIVE_CHANNELS: ReadonlyArray<RawMediaItemInput> = Object.fr
     title: 'ADN TV+ Animation (Live IPTV)',
     kind: 'LIVE',
     isLive: true,
+    posterUrl: LIVE_ART,
+    backdropUrl: LIVE_ART,
     rating: 'PG',
     genres: ['Anime', 'Animation'],
     streamUrl: LIVE_IPTV_STREAMS.adnAnimation.url,
@@ -128,6 +137,8 @@ export const DEFAULT_LIVE_CHANNELS: ReadonlyArray<RawMediaItemInput> = Object.fr
     title: 'Red Bull TV Sports (Live IPTV)',
     kind: 'LIVE',
     isLive: true,
+    posterUrl: LIVE_ART,
+    backdropUrl: LIVE_ART,
     rating: 'PG',
     genres: ['Sports', 'Action'],
     streamUrl: LIVE_IPTV_STREAMS.redBullTv.url,
@@ -139,6 +150,8 @@ export const DEFAULT_LIVE_CHANNELS: ReadonlyArray<RawMediaItemInput> = Object.fr
     title: 'DW English (Live IPTV)',
     kind: 'LIVE',
     isLive: true,
+    posterUrl: LIVE_ART,
+    backdropUrl: LIVE_ART,
     rating: 'NR',
     genres: ['News', 'Global'],
     streamUrl: LIVE_IPTV_STREAMS.dwEnglish.url,
@@ -150,6 +163,8 @@ export const DEFAULT_LIVE_CHANNELS: ReadonlyArray<RawMediaItemInput> = Object.fr
     title: 'Al Jazeera English (Live IPTV)',
     kind: 'LIVE',
     isLive: true,
+    posterUrl: LIVE_ART,
+    backdropUrl: LIVE_ART,
     rating: 'NR',
     genres: ['News', 'Global'],
     streamUrl: LIVE_IPTV_STREAMS.alJazeeraEnglish.url,
