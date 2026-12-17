@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/backend-contract",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Zero-dependency MediaBackendContract, HTTP retry/errors/sanitizer, ServerRegistry & InMemory test adapter.",
   "type": "module",
   "sideEffects": false,
@@ -32,7 +32,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/core": "^0.1.4"
+    "@openwebclient/core": "^0.1.5"
   },
   "publishConfig": {
     "access": "public"

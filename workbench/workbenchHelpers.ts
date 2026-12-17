@@ -1,14 +1,32 @@
 import {
+  DEFAULT_EPG,
+  DEFAULT_LIVE_CHANNELS,
   OPEN_COMICS_AND_MANGA_LIBRARY,
   type ClientRouter,
   type InputManager,
   type SbcBookReader,
+  type SbcLiveTvGuide,
   type SpatialDomNavigator,
 } from '../src/index.ts';
+
+/** Seeds `<sbc-live-tv-guide>` with verified 24/7 live IPTV channels and EPG rows. */
+export function initWorkbenchLiveTv(guide: SbcLiveTvGuide | null): void {
+  if (!guide) return;
+
+  guide.channels = DEFAULT_LIVE_CHANNELS.map((c) => ({
+    id: String(c.id ?? ''),
+    title: String(c.title ?? 'Live IPTV'),
+    streamUrl: String(c['streamUrl'] ?? ''),
+    group: Array.isArray(c.genres) ? c.genres.join(' · ') : 'Live IPTV',
+  }));
+  guide.programs = [...DEFAULT_EPG];
+}
 
 /** Maps a workbench router path to its active `.panel[data-panel]` identifier. */
 export function resolveActivePanel(routePath: string): string {
   if (routePath === '/browse') return 'browse';
+  if (routePath === '/live-tv') return 'live-tv';
+  if (routePath === '/source') return 'source';
   if (routePath === '/books') return 'books';
   if (routePath === '/player' || routePath.startsWith('/items/')) return 'player';
 
@@ -54,6 +72,7 @@ export function handleWorkbenchKeyDown(
     spatialNav: SpatialDomNavigator;
     router: ClientRouter;
     devTools: { toggle(): void; isOpen(): boolean; close(): void };
+    navEl?: { menuOpen: boolean; closeMenu(): void } | null;
   },
 ): void {
   const tag = (e.target as HTMLElement | null)?.tagName;
@@ -62,6 +81,12 @@ export function handleWorkbenchKeyDown(
   if ((e.key === 'F2' || (e.shiftKey && e.key.toLowerCase() === 'd')) && !isTyping) {
     e.preventDefault();
     deps.devTools.toggle();
+    return;
+  }
+
+  if (e.key === 'Escape' && deps.navEl?.menuOpen) {
+    e.preventDefault();
+    deps.navEl.closeMenu();
     return;
   }
 

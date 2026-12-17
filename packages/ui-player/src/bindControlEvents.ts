@@ -1,5 +1,4 @@
 import type { ParsedBif } from '@openwebclient/media-core/bifParser';
-import type { YouTubeEmbedAdapter } from '@openwebclient/media-core/network/index';
 import type { QosMetrics, SubtitleCue } from '@openwebclient/media-core/types';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { BifThumbPreviewController } from './bifThumbPreview.ts';
@@ -12,7 +11,7 @@ import { formatTimecode, type PlayerElements } from './template.ts';
 export interface VideoPlayerHostLike extends EventTarget {
   _els: PlayerElements | null;
   _driver: PlayerDriverLike | null;
-  _embedAdapter: YouTubeEmbedAdapter | null;
+  _streamGatewayUrl?: string | null;
   _state: PlayerViewState;
   _cues: SubtitleCue[];
   _bif: ParsedBif | null;
@@ -41,16 +40,7 @@ export function bindControlEvents({
   els.stage.querySelectorAll('button[data-cmd]').forEach((btn) => {
     btn.addEventListener('click', function onCommandButtonClick() {
       const cmd = btn.getAttribute('data-cmd');
-      if (cmd === 'toggle-play' && host._embedAdapter) {
-        if (host._state.status === 'playing') {
-          host._embedAdapter.pause();
-          host._state = { ...host._state, status: 'paused' };
-        } else {
-          host._embedAdapter.play();
-          host._state = { ...host._state, status: 'playing' };
-        }
-        host.updateStatusAndButtons();
-      } else if (cmd === 'toggle-play' && (video.src || host._driver)) {
+      if (cmd === 'toggle-play' && (video.src || host._driver)) {
         if (video.paused) void video.play?.().catch(() => {});
         else video.pause?.();
       } else if (cmd === 'seek-back') {
@@ -104,8 +94,6 @@ export function bindControlEvents({
 
   els.btnMute.addEventListener('click', () => {
     video.muted = !video.muted;
-    if (video.muted) host._embedAdapter?.mute();
-    else host._embedAdapter?.unMute();
     els.btnMute.textContent = video.muted ? 'Unmute' : 'Mute';
   });
 
@@ -120,7 +108,6 @@ export function bindControlEvents({
     const rate = Number(els.selRate.value) || 1;
     video.playbackRate = rate;
     host._driver?.setRate(rate);
-    host._embedAdapter?.setPlaybackRate(rate);
     host._state = { ...host._state, playbackRate: rate };
     emitComponentEvent(host, 'sbc-player-action', { command: 'set-rate', rate });
   });
@@ -158,7 +145,11 @@ export function bindControlEvents({
     if (!url) return;
 
     emitComponentEvent(host, 'sbc-player-open-url', { url });
-    void host.loadMedia?.({ streamUrl: url, autoplay: true });
+    void host.loadMedia?.({
+      streamUrl: url,
+      autoplay: true,
+      streamGatewayUrl: host._streamGatewayUrl ?? null,
+    });
   });
 
   els.stage.addEventListener('keydown', (e: KeyboardEvent) => {

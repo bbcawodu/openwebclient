@@ -5,6 +5,7 @@ import {
   escapeHtml,
 } from '../domUtils.ts';
 import { getActiveTheme, subscribeTheme } from '../theme/index.ts';
+import { SIDE_NAV_STYLES } from './sideNavStyles.ts';
 
 /** Route path and label entry rendered as a navigation destination in `SbcSideNav`. */
 export interface SideNavItem {
@@ -15,6 +16,7 @@ export interface SideNavItem {
 const DEFAULT_NAV_ITEMS: ReadonlyArray<SideNavItem> = Object.freeze([
   { path: '/', label: 'Home' },
   { path: '/browse', label: 'Browse' },
+  { path: '/source', label: 'Open Media' },
   { path: '/search', label: 'Search' },
   { path: '/watchlist', label: 'Watchlist' },
   { path: '/settings', label: 'Settings' },
@@ -23,12 +25,14 @@ const DEFAULT_NAV_ITEMS: ReadonlyArray<SideNavItem> = Object.freeze([
 const ROUTE_ICONS: Readonly<Record<string, string>> = Object.freeze({
   '/': '🏠',
   '/browse': '🎬',
+  '/source': '📂',
+  '/books': '📚',
   '/player': '▶',
   '/search': '🔍',
   '/watchlist': '🔖',
   '/history': '🕘',
   '/live-tv': '📡',
-  '/libraries': '📚',
+  '/libraries': '🗂',
   '/profiles': '👤',
   '/downloads': '⬇',
   '/syncplay': '👥',
@@ -41,6 +45,8 @@ const ROUTE_ICONS: Readonly<Record<string, string>> = Object.freeze({
 export class SbcSideNav extends BaseElement {
   private _items: ReadonlyArray<SideNavItem> | null = null;
   private _activePath = '/';
+  private _collapsible = false;
+  private _menuOpen = false;
 
   set items(list: ReadonlyArray<SideNavItem> | null | undefined) {
     this._items = Array.isArray(list) ? list : [];
@@ -50,6 +56,54 @@ export class SbcSideNav extends BaseElement {
   set activePath(path: string | null | undefined) {
     this._activePath = path || '/';
     this.render();
+  }
+
+  get collapsible(): boolean {
+    return this._collapsible;
+  }
+
+  set collapsible(value: boolean) {
+    const next = Boolean(value);
+    if (this._collapsible === next) return;
+    this._collapsible = next;
+    this.toggleAttribute?.('collapsible', next);
+    if (!next && this._menuOpen) {
+      this._menuOpen = false;
+      this.toggleAttribute?.('menu-open', false);
+    }
+    this.render();
+  }
+
+  get menuOpen(): boolean {
+    return this._menuOpen;
+  }
+
+  set menuOpen(value: boolean) {
+    const next = Boolean(value);
+    if (this._menuOpen === next) return;
+    this._menuOpen = next;
+    this.toggleAttribute?.('menu-open', next);
+    this.render();
+  }
+
+  openMenu(): void {
+    this.setUserMenuOpen(true);
+  }
+
+  closeMenu(): void {
+    this.setUserMenuOpen(false);
+  }
+
+  toggleMenu(): void {
+    this.setUserMenuOpen(!this._menuOpen);
+  }
+
+  private setUserMenuOpen(next: boolean): void {
+    if (this._menuOpen === next) return;
+    this._menuOpen = next;
+    this.toggleAttribute?.('menu-open', next);
+    this.render();
+    emitComponentEvent(this, 'sbc-nav-toggle', { open: next });
   }
 
   connectedCallback(): void {
@@ -63,77 +117,35 @@ export class SbcSideNav extends BaseElement {
 
     const items = this._items || DEFAULT_NAV_ITEMS;
     const active = this._activePath || '/';
+    const activeItem = items.find((item) => item.path === active) ?? items[0];
     const { brand } = getActiveTheme();
 
     root.innerHTML = `
-      <style>
-        nav {
-          display: flex; flex-direction: column; gap: 0.35rem;
-          background: var(--sbc-surface-glass, rgba(23,13,48,0.84));
-          backdrop-filter: blur(12px);
-          padding: 1.2rem 0.8rem;
-          border-inline-end: 1px solid var(--sbc-border, rgba(255,212,71,0.26));
-          min-width: 205px; height: 100%; box-sizing: border-box;
-          font-family: var(--sbc-font-sans, system-ui, -apple-system, sans-serif);
-        }
-        .brand {
-          padding: 0.4rem 0.7rem 1rem; margin-bottom: 0.35rem;
-          border-bottom: 1px solid var(--sbc-border, rgba(255,212,71,0.22));
-          display: flex; align-items: center; gap: 0.65rem;
-        }
-        .emblem {
-          width: 30px; height: 30px; border-radius: 10px;
-          background: var(--sbc-brand-badge-gradient, linear-gradient(135deg, #ffd447, #ff2a85, #00e5ff));
-          color: var(--sbc-on-primary, #1a0a2e); font-size: 0.95rem; font-weight: 900;
-          display: grid; place-items: center; flex-shrink: 0;
-          box-shadow: 0 6px 18px rgba(255, 42, 133, 0.35);
-        }
-        .brand-copy { display: flex; flex-direction: column; min-width: 0; }
-        .brand-name {
-          font-family: var(--sbc-font-display, system-ui, sans-serif);
-          font-size: 1.06rem; font-weight: 900; letter-spacing: -0.02em;
-          color: var(--sbc-text, #fff9ec); line-height: 1.15;
-        }
-        .brand-sub {
-          font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em;
-          text-transform: uppercase; color: var(--sbc-primary, #ffd447); margin-top: 0.12rem;
-        }
-        button {
-          position: relative; display: flex; align-items: center; gap: 0.68rem; text-align: start;
-          padding: 0.72rem 0.9rem; border-radius: var(--sbc-radius-md, 14px);
-          background: transparent; color: var(--sbc-text-secondary, #f3d9ff);
-          border: 2px solid transparent; cursor: pointer; font-weight: 600; font-size: 0.92rem;
-          transition: transform var(--sbc-duration-fast, 140ms) var(--sbc-ease-spring, ease),
-            background var(--sbc-duration-fast, 140ms) ease, color var(--sbc-duration-fast, 140ms) ease,
-            border-color var(--sbc-duration-fast, 140ms) ease;
-        }
-        button .ico { width: 1.2rem; text-align: center; opacity: 0.92; }
-        button.active {
-          background: linear-gradient(95deg, rgba(255, 212, 71, 0.2), rgba(255, 42, 133, 0.2));
-          color: var(--sbc-text, #fff9ec); font-weight: 800;
-          border-color: var(--sbc-border-accent, #ffd447);
-          box-shadow: 0 8px 22px rgba(255, 42, 133, 0.22);
-        }
-        button.active::before {
-          content: ''; position: absolute; inset-inline-start: 4px; top: 22%; bottom: 22%; width: 3px;
-          border-radius: 999px; background: var(--sbc-primary, #ffd447);
-        }
-        button:hover {
-          background: var(--sbc-surface-alt, #241447); color: var(--sbc-text, #fff9ec);
-          transform: translateX(3px);
-        }
-        button:focus-visible {
-          outline: none; border-color: var(--sbc-border-accent, #ffd447);
-          box-shadow: var(--sbc-focus-glow, 0 0 0 3px rgba(255,212,71,0.5));
-        }
-      </style>
-      <nav aria-label="Primary Navigation">
+      <style>${SIDE_NAV_STYLES}</style>
+      <div class="mobile-bar">
+        <div class="mobile-start">
+          <button
+            type="button"
+            class="menu-btn"
+            data-nav-toggle="true"
+            aria-expanded="${this._menuOpen ? 'true' : 'false'}"
+            aria-controls="sbc-primary-nav"
+            aria-label="${this._menuOpen ? 'Close navigation menu' : 'Open navigation menu'}"
+          >☰ Menu</button>
+          <span class="emblem" aria-hidden="true">${escapeHtml(brand.logoMark)}</span>
+          <span class="brand-name">${escapeHtml(brand.appName)}</span>
+        </div>
+        <span class="mobile-active-pill">${escapeHtml(activeItem?.label ?? 'Home')}</span>
+      </div>
+      <div class="drawer-backdrop" data-nav-backdrop="true" aria-hidden="true"></div>
+      <nav id="sbc-primary-nav" aria-label="Primary Navigation">
         <div class="brand">
           <span class="emblem" aria-hidden="true">${escapeHtml(brand.logoMark)}</span>
           <span class="brand-copy">
             <span class="brand-name">${escapeHtml(brand.appName)}</span>
             <span class="brand-sub">${escapeHtml(brand.tagline)}</span>
           </span>
+          <button type="button" class="close-btn" data-nav-close="true" aria-label="Close navigation menu">✕</button>
         </div>
         ${items
           .map((item) => {
@@ -145,11 +157,14 @@ export class SbcSideNav extends BaseElement {
       </nav>
     `;
 
-    root.querySelectorAll('button').forEach((btn) => {
+    root.querySelector('[data-nav-toggle]')?.addEventListener('click', () => this.toggleMenu());
+    root.querySelector('[data-nav-close]')?.addEventListener('click', () => this.closeMenu());
+    root.querySelector('[data-nav-backdrop]')?.addEventListener('click', () => this.closeMenu());
+
+    root.querySelectorAll('button[data-path]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-navigate', {
-          path: btn.getAttribute('data-path'),
-        });
+        if (this._menuOpen) this.setUserMenuOpen(false);
+        emitComponentEvent(this, 'sbc-navigate', { path: btn.getAttribute('data-path') });
       });
     });
   }

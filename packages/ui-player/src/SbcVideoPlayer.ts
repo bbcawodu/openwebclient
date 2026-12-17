@@ -1,6 +1,5 @@
 import type { ParsedBif } from '@openwebclient/media-core/bifParser';
 import type { LibassSubtitleBridge } from '@openwebclient/media-core/jellyfin/assRendererBridge';
-import type { YouTubeEmbedAdapter } from '@openwebclient/media-core/network/index';
 import type { QosMetrics, SubtitleCue } from '@openwebclient/media-core/types';
 import { BaseElement, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { createBifThumbPreview } from './bifThumbPreview.ts';
@@ -27,8 +26,8 @@ export class SbcVideoPlayer extends BaseElement {
   _mounted = false;
   _els: PlayerElements | null = null;
   _driver: PlayerDriverLike | null = null;
-  _embedAdapter: YouTubeEmbedAdapter | null = null;
   _unbindVideo: (() => void) | null = null;
+  _streamGatewayUrl: string | null = null;
   _state: PlayerViewState = { ...DEFAULT_PLAYER_STATE };
   _cues: SubtitleCue[] = [];
   _bif: ParsedBif | null = null;
@@ -67,6 +66,14 @@ export class SbcVideoPlayer extends BaseElement {
     return this._assBridge;
   }
 
+  set streamGatewayUrl(url: string | null | undefined) {
+    this._streamGatewayUrl = url?.trim() || null;
+  }
+
+  get streamGatewayUrl(): string | null {
+    return this._streamGatewayUrl;
+  }
+
   connectedCallback(): void {
     this.ensureDom();
     this.updateView();
@@ -88,11 +95,6 @@ export class SbcVideoPlayer extends BaseElement {
       } catch {
         // Ignore teardown errors on synthetic DOM video mocks
       }
-    }
-
-    if (this._embedAdapter) {
-      this._embedAdapter.destroy?.();
-      this._embedAdapter = null;
     }
 
     if (this._driver) {

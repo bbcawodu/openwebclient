@@ -9,7 +9,7 @@ import { parseYouTubeUrl } from './parseYouTubeUrl.ts';
  * All network URL schemes accepted by VLC and normalized by the OpenClient player.
  */
 export const SUPPORTED_VLC_PROTOCOLS: ReadonlySet<VlcNetworkProtocol> = new Set<VlcNetworkProtocol>([
-  'http', 'https', 'rtsp', 'rtsps', 'rtmp', 'rtmps', 'rtmpe', 'rtmpt',
+  'http', 'https', 'blob', 'rtsp', 'rtsps', 'rtmp', 'rtmps', 'rtmpe', 'rtmpt',
   'srt', 'rtp', 'udp', 'mms', 'mmsh', 'mmst',
   'smb', 'ftp', 'ftps', 'sftp', 'nfs', 'icy', 'shout',
 ]);
@@ -28,6 +28,7 @@ const LIVE_HINT_PROTOCOLS: ReadonlySet<VlcNetworkProtocol> = new Set<VlcNetworkP
 const UNSAFE_SCHEME_RE = /^(?:javascript|data|vbscript|file):/i;
 
 function extractScheme(raw: string): string {
+  if (/^blob:/i.test(raw)) return 'blob';
   const match = /^([a-zA-Z][a-zA-Z0-9+.-]*):\/\//.exec(raw);
 
   return match?.[1]?.toLowerCase() ?? '';
@@ -83,17 +84,37 @@ export function resolveNetworkStream(
   const protocol = scheme as VlcNetworkProtocol;
   const vlcFallbackUrl = `vlc://${trimmed.replace(/^https?:\/\//i, '')}`;
 
-  const youtube = parseYouTubeUrl(trimmed, { autoplay: options.autoplay, origin: options.origin });
-  if (youtube) {
+  if (protocol === 'blob') {
     return {
       rawUrl: trimmed,
       protocol,
-      strategy: 'youtube-embed',
-      format: 'youtube',
-      playableUrl: youtube.embedUrl,
-      isLive: youtube.isLive,
+      strategy: 'native-html5',
+      format: 'direct',
+      playableUrl: trimmed,
+      isLive: false,
       requiresGateway: false,
       gatewayGuidance: null,
+      vlcFallbackUrl,
+      youtube: null,
+    };
+  }
+
+  const youtube = parseYouTubeUrl(trimmed, { autoplay: options.autoplay, origin: options.origin });
+  if (youtube) {
+    const gateway = options.streamGatewayUrl?.trim() || '';
+    const playableUrl = gateway ? buildGatewayPlaybackUrl(gateway, youtube.canonicalUrl) : null;
+
+    return {
+      rawUrl: trimmed,
+      protocol,
+      strategy: 'remux-gateway',
+      format: 'hls',
+      playableUrl,
+      isLive: youtube.isLive,
+      requiresGateway: !playableUrl,
+      gatewayGuidance: playableUrl
+        ? null
+        : 'Third-party iframe embeds are disabled so OpenClient controls always own playback. Browsers cannot play YouTube watch pages directly inside <video>; configure a Stream Gateway URL (e.g., local FFmpeg/MediaMTX HLS proxy), paste a direct .m3u8/.mpd/.mp4 URL, or drop a local video file on Open Media.',
       vlcFallbackUrl,
       youtube,
     };

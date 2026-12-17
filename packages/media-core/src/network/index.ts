@@ -1,4 +1,5 @@
 export { createYouTubeEmbedAdapter } from './createYouTubeEmbedAdapter.ts';
+export { parseM3uPlaylist, type M3uChannelEntry } from './parseM3uPlaylist.ts';
 export type {
   IframeElementLike,
   NetworkPlaybackStrategy,

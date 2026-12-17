@@ -41,8 +41,9 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
   const quality = await checkRepoQualityContract(REPO_ROOT);
   assert.equal(quality.ok, true, JSON.stringify(quality));
 
-  // All 60 framework-agnostic Web Components registered in COMPONENT_REGISTRY
-  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 60);
+  // All 61 framework-agnostic Web Components registered in COMPONENT_REGISTRY
+  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 61);
+  assert.ok('sbc-source-launcher' in COMPONENT_REGISTRY);
   assert.ok('sbc-book-reader' in COMPONENT_REGISTRY);
   assert.ok('sbc-photo-viewer' in COMPONENT_REGISTRY);
   assert.ok('sbc-music-hub' in COMPONENT_REGISTRY);
@@ -90,6 +91,13 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
 
   it('built Workbench SPA runs cleanly on local CloudFront+S3 edge simulator with headless Chromium smoke check', async (t) => {
   const distDir = path.join(REPO_ROOT, 'dist');
+  const distHtml = await fs.readFile(path.join(distDir, 'index.html'), 'utf8');
+  const hashedMatch = /assets\/workbench-app\.([a-f0-9]{8})\.js/.exec(distHtml);
+  assert.ok(hashedMatch?.[0], 'Expected dist/index.html to reference content-hashed assets/workbench-app.<hash>.js');
+  await fs.access(path.join(distDir, hashedMatch[0]));
+  assert.equal(distHtml.includes('<select'), false, 'Workbench top bar must not contain native <select> traps');
+  assert.ok(distHtml.includes('<sbc-devtools-overlay'), 'Workbench must mount blended <sbc-devtools-overlay>');
+  assert.ok(distHtml.includes('<sbc-source-launcher'), 'Workbench must mount dedicated Open Media <sbc-source-launcher>');
   const server = createLocalEdgeServer({
     stableRoot: distDir,
     previewAccessControl: { allowedTokens: ['workbench-qa'] },

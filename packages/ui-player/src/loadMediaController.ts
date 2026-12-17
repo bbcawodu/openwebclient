@@ -1,16 +1,14 @@
 import { fetchTextWithTimeout } from '@openwebclient/backend-contract/httpErrors';
 import type { EventBus } from '@openwebclient/core/types';
 import { parseBif } from '@openwebclient/media-core/bifParser';
-import { createVideoElementDriver } from '@openwebclient/media-shaka/driver/index';
 import {
-  createYouTubeEmbedAdapter,
   resolveNetworkStream,
-  type IframeElementLike,
   type ParsedNetworkStream,
 } from '@openwebclient/media-core/network/index';
-import type { ShakaModuleLike } from '@openwebclient/media-shaka/shaka/index';
 import { parseSubtitles } from '@openwebclient/media-core/subtitleParser';
 import type { DrmConfigInput, VideoElementLike } from '@openwebclient/media-core/types';
+import { createVideoElementDriver } from '@openwebclient/media-shaka/driver/index';
+import type { ShakaModuleLike } from '@openwebclient/media-shaka/shaka/index';
 import type { DeviceContext } from '@openwebclient/platform/types';
 import type { VideoPlayerHostLike } from './bindControlEvents.ts';
 import type { PlayerDriverLike } from './playerViewSync.ts';
@@ -30,14 +28,14 @@ export interface LoadPlayerMediaOptions {
   streamGatewayUrl?: string | null;
 }
 
-function teardownEmbed(host: VideoPlayerHostLike): void {
-  if (host._embedAdapter) {
-    host._embedAdapter.destroy?.();
-    host._embedAdapter = null;
-  }
+const STREAM_GATEWAY_STORAGE_KEY = 'openclient.streamGatewayUrl';
 
-  if (host._els?.video?.style) {
-    host._els.video.style.display = 'block';
+function readStoredGatewayUrl(): string | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    return localStorage.getItem(STREAM_GATEWAY_STORAGE_KEY)?.trim() || null;
+  } catch {
+    return null;
   }
 }
 
@@ -73,10 +71,14 @@ export async function loadPlayerMedia(
   if (!host._els?.video || !streamUrl) return null;
 
   host._errorMessage = '';
+  const effectiveGateway = streamGatewayUrl ?? host._streamGatewayUrl ?? readStoredGatewayUrl();
 
   let resolved: ParsedNetworkStream | null = null;
   try {
-    resolved = resolveOptionalNetworkSource(streamUrl, { streamGatewayUrl, autoplay });
+    resolved = resolveOptionalNetworkSource(streamUrl, {
+      streamGatewayUrl: effectiveGateway,
+      autoplay,
+    });
   } catch (err: unknown) {
     host._errorMessage = err instanceof Error ? err.message : String(err);
     host.updateView();
@@ -84,47 +86,18 @@ export async function loadPlayerMedia(
   }
 
   if (resolved?.requiresGateway) {
-    teardownEmbed(host);
     host._errorMessage = resolved.gatewayGuidance || 'Stream requires an HTTP remux gateway.';
     host.updateView();
     return null;
   }
-
-  if (resolved?.strategy === 'youtube-embed' && resolved.youtube && host._els.embedFrame) {
-    host._driver?.destroy();
-    host._driver = null;
-    host._els.video.pause?.();
-    if (host._els.video.style) host._els.video.style.display = 'none';
-
-    const embedAdapter = createYouTubeEmbedAdapter(
-      host._els.embedFrame as unknown as IframeElementLike,
-      resolved.youtube,
-    );
-    host._embedAdapter = embedAdapter;
-
-    host._state = {
-      ...host._state,
-      status: autoplay ? 'playing' : 'paused',
-      isLive: resolved.isLive,
-      playMethod: 'YouTubeEmbed',
-    };
-    host.updateView();
-
-    return {
-      activeEngine: 'youtube-embed',
-      streamUrl: resolved.playableUrl ?? streamUrl,
-      adapter: embedAdapter,
-      resolved,
-    };
-  }
-
-  teardownEmbed(host);
 
   if (subtitlesText) {
     host._cues = parseSubtitles(subtitlesText);
   } else if (subtitlesUrl) {
     const rawSubtitles = await fetchTextWithTimeout(subtitlesUrl, { timeoutMs: 8000 });
     host._cues = rawSubtitles ? parseSubtitles(rawSubtitles) : [];
+  } else {
+    host._cues = [];
   }
 
   if (bifBuffer) {

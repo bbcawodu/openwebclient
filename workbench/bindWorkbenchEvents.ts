@@ -54,6 +54,26 @@ export function bindWorkbenchEvents(opts: BindWorkbenchEventsOptions): void {
     await opts.playItem(detail.item);
   });
 
+  document.addEventListener('sbc-livetv-action', async (e) => {
+    const detail = (e as CustomEvent<{ action?: string; channelId?: string; streamUrl?: string; name?: string }>).detail;
+    if (detail?.action !== 'tune' || !detail.streamUrl) return;
+
+    await opts.playItem({
+      id: detail.channelId || 'live-iptv',
+      title: detail.name || 'Live IPTV Channel',
+      kind: 'LIVE IPTV',
+      category: 'live',
+      rating: 'NR',
+      year: 2026,
+      durationSec: 0,
+      durationLabel: 'LIVE',
+      isLive: true,
+      streamUrl: detail.streamUrl,
+      streamFormat: 'hls',
+      synopsis: 'Live 24/7 public IPTV HLS broadcast stream played natively via OpenClient Shaka Player.',
+    });
+  });
+
   document.addEventListener('sbc-search', (e) => {
     opts.setSearchQuery((e as CustomEvent<{ query?: string }>).detail?.query ?? '');
     opts.renderState();

@@ -113,19 +113,17 @@ describe('SbcVideoPlayer controls, video events, and media loading', () => {
       assert.equal(el._errorMessage, 'Manifest 404');
     });
 
-    it('should load YouTube embeds via iframe adapter, surface gateway guidance for raw RTSP, and rewrite RTSP via streamGatewayUrl', async () => {
+    it('should never render third-party iframes, require streamGatewayUrl for YouTube/RTSP, and play natively via gateway or blob URL', async () => {
       const { el } = mountComponent(SbcVideoPlayer);
-      const ytRes = await el.loadNetworkUrl('https://youtu.be/dQw4w9WgXcQ?t=30', { autoplay: true });
-      assert.equal(ytRes.activeEngine, 'youtube-embed');
-      assert.equal(el._state.playMethod, 'YouTubeEmbed');
-      assert.ok(el._els.embedFrame.src.includes('youtube-nocookie.com/embed/dQw4w9WgXcQ'));
-      assert.equal(el._els.video.style.display, 'none');
+      assert.equal(el.shadowRoot.querySelector('iframe'), null);
+
+      const ytBlocked = await el.loadNetworkUrl('https://youtu.be/dQw4w9WgXcQ?t=30', { autoplay: true });
+      assert.equal(ytBlocked, null);
+      assert.ok(el._errorMessage.includes('iframe embeds are disabled'));
 
       const blocked = await el.loadNetworkUrl('rtsp://cam.local:554/front');
       assert.equal(blocked, null);
       assert.ok(el._errorMessage.includes('streamGatewayUrl'));
-      assert.equal(el._embedAdapter, null);
-      assert.equal(el._els.video.style.display, 'block');
 
       let loadedArgs = null;
       el._driver = {
@@ -140,12 +138,23 @@ describe('SbcVideoPlayer controls, video events, and media loading', () => {
         requestPictureInPicture: async () => false,
         destroy() {},
       };
+
+      const ytProxied = await el.loadNetworkUrl('https://youtu.be/dQw4w9WgXcQ', {
+        streamGatewayUrl: 'http://localhost:8097/stream?url={url}',
+      });
+      assert.equal(ytProxied.activeEngine, 'shaka');
+      assert.ok(loadedArgs.streamUrl.startsWith('http://localhost:8097/stream?url=https%3A%2F%2Fwww.youtube.com'));
+
       const proxied = await el.loadNetworkUrl('rtsp://cam.local:554/front', {
         streamGatewayUrl: 'https://gw.local/hls',
       });
       assert.equal(proxied.activeEngine, 'shaka');
       assert.equal(loadedArgs.format, 'hls');
       assert.ok(loadedArgs.streamUrl.startsWith('https://gw.local/hls?source=rtsp'));
+
+      const localRes = await el.loadNetworkUrl('blob:https://openclient.local/my-video');
+      assert.equal(localRes.activeEngine, 'shaka');
+      assert.equal(loadedArgs.format, 'direct');
     });
   });
 

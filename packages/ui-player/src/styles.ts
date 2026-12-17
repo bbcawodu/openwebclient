@@ -19,7 +19,6 @@ export const PLAYER_STYLES = `
     margin-bottom: 0.75rem; border: 1px solid var(--sbc-border, rgba(255,212,71,0.22));
   }
   video { width: 100%; max-height: 440px; display: block; background: #000; }
-  .embed-frame { width: 100%; height: 360px; border: 0; display: none; background: #000; }
   .url-bar { display: flex; gap: 0.5rem; margin-bottom: 0.7rem; }
   .url-bar input {
     flex: 1; min-width: 0; padding: 0.48rem 0.75rem; border-radius: var(--sbc-radius-sm, 8px);

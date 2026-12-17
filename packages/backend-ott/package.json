@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/backend-ott",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Opt-in Streaming OTT / SVOD backend DI adapter with 401 single-flight refresh, catalog & profile APIs.",
   "type": "module",
   "sideEffects": false,
@@ -32,8 +32,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/backend-contract": "^0.1.4",
-    "@openwebclient/platform": "^0.1.4"
+    "@openwebclient/backend-contract": "^0.1.5",
+    "@openwebclient/platform": "^0.1.5"
   },
   "publishConfig": {
     "access": "public"

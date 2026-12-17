@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   SUPPORTED_VLC_PROTOCOLS,
   createYouTubeEmbedAdapter,
+  parseM3uPlaylist,
   parseYouTubeTimeParam,
   parseYouTubeUrl,
   resolveNetworkStream,
@@ -53,6 +54,24 @@ describe('resolveNetworkStream (VLC protocols + YouTube)', () => {
     assert.equal(icy.strategy, 'native-html5');
     assert.equal(icy.playableUrl, 'http://radio.example.com:8000/stream');
     assert.equal(icy.isLive, true);
+
+    const localBlob = resolveNetworkStream('blob:https://openclient.local/clip-123');
+    assert.equal(localBlob.strategy, 'native-html5');
+    assert.equal(localBlob.protocol, 'blob');
+    assert.equal(localBlob.requiresGateway, false);
+
+    const ytNoGw = resolveNetworkStream('https://youtu.be/dQw4w9WgXcQ');
+    assert.equal(ytNoGw.strategy, 'remux-gateway');
+    assert.equal(ytNoGw.requiresGateway, true);
+    assert.equal(ytNoGw.playableUrl, null);
+    assert.ok(ytNoGw.gatewayGuidance?.includes('iframe embeds are disabled'));
+
+    const ytWithGw = resolveNetworkStream('https://youtu.be/dQw4w9WgXcQ', {
+      streamGatewayUrl: 'http://localhost:8097/stream?url={url}',
+    });
+    assert.equal(ytWithGw.strategy, 'remux-gateway');
+    assert.equal(ytWithGw.requiresGateway, false);
+    assert.ok(ytWithGw.playableUrl?.includes('youtube.com'));
   });
 
   it('should accept every VLC native transport protocol and rewrite through streamGatewayUrl when configured', () => {
@@ -138,5 +157,29 @@ describe('createYouTubeEmbedAdapter', () => {
     adapter.destroy();
     assert.equal(iframe.src, 'about:blank');
     assert.equal(iframe.style.display, 'none');
+  });
+});
+
+describe('parseM3uPlaylist', () => {
+  it('should parse #EXTM3U IPTV playlists, preserve group/logo metadata, and filter unsafe or non-HTTPS streams', () => {
+    const m3u = [
+      '#EXTM3U',
+      '#EXTINF:-1 tvg-id="nhk" tvg-logo="https://img/nhk.png" group-title="Japan",NHK World-Japan',
+      'https://media-tyo.hls.nhkworld.jp/hls/wp/live/master.m3u8',
+      '#EXTINF:-1 group-title="Bad",Unsafe',
+      'javascript:alert(1)',
+      '#EXTINF:-1 group-title="Legacy",HTTP Feed',
+      'http://legacy.example.com/live.m3u8',
+    ].join('\n');
+
+    const httpsOnly = parseM3uPlaylist(m3u, { httpsOnly: true });
+    assert.equal(httpsOnly.length, 1);
+    assert.equal(httpsOnly[0].id, 'nhk');
+    assert.equal(httpsOnly[0].title, 'NHK World-Japan');
+    assert.equal(httpsOnly[0].group, 'Japan');
+    assert.equal(httpsOnly[0].logoUrl, 'https://img/nhk.png');
+
+    const allHttp = parseM3uPlaylist(m3u, { httpsOnly: false });
+    assert.equal(allHttp.length, 2);
   });
 });

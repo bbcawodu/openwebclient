@@ -1,18 +1,19 @@
 import {
   applyDeviceTargetPresentation, applyTheme, createClientRouter, createDeviceContext,
   createEventBus, createInputManager, createOpsSignalsClient, createPlaybackEngine,
-  createReactiveStore, createSpatialDomNavigator, getComponentMemoryStats,
-  getDefaultViewportReclaimer, OPEN_COMICS_AND_MANGA_LIBRARY, registerAllComponents,
-  type SbcBookReader, type SbcCarousel, type SbcDevToolsOverlay, type SbcHero,
-  type SbcNotificationCenter, type SbcProfileSwitcher, type SbcSearchView,
-  type SbcSettingsPanel, type SbcSideNav, type SbcVideoPlayer,
+  createReactiveStore, createSpatialDomNavigator,
+  getComponentMemoryStats, getDefaultViewportReclaimer, OPEN_COMICS_AND_MANGA_LIBRARY,
+  registerAllComponents, type SbcBookReader, type SbcCarousel, type SbcDevToolsOverlay,
+  type SbcHero, type SbcLiveTvGuide, type SbcNotificationCenter, type SbcProfileSwitcher,
+  type SbcSearchView, type SbcSettingsPanel, type SbcSideNav, type SbcSourceLauncher,
+  type SbcVideoPlayer,
 } from '../src/index.ts';
 import { loadWorkbenchBackendSnapshot, type WorkbenchBackendSnapshot } from './backendBridge.ts';
 import { bindWorkbenchEvents } from './bindWorkbenchEvents.ts';
 import { mountWorkbenchDevTools } from './catalogAndDevTools.ts';
 import { SAMPLE_ITEMS, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES, type WorkbenchSampleItem } from './sampleItems.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
-import { handleWorkbenchKeyDown, renderComicsPanel, resolveActivePanel } from './workbenchHelpers.ts';
+import { handleWorkbenchKeyDown, initWorkbenchLiveTv, renderComicsPanel, resolveActivePanel } from './workbenchHelpers.ts';
 
 registerAllComponents();
 initWorkbenchTheme();
@@ -42,31 +43,21 @@ const opsSignals = createOpsSignalsClient({
 });
 
 const byId = <T extends HTMLElement>(id: string): T | null => document.getElementById(id) as T | null;
-const navEl = byId<SbcSideNav>('nav');
-const heroEl = byId<SbcHero>('hero');
-const animeEl = byId<SbcCarousel>('carousel-anime');
-const combatEl = byId<SbcCarousel>('carousel-combat');
-const scifiEl = byId<SbcCarousel>('carousel-scifi');
-const browseEl = byId<SbcCarousel>('browse-carousel');
-const browseFiltersEl = byId<HTMLElement>('browse-filters');
-const comicPickerEl = byId<HTMLElement>('comic-picker');
-const bookReaderEl = byId<SbcBookReader>('book-reader');
-const watchlistEl = byId<SbcCarousel>('watchlist-carousel');
-const watchlistEmptyEl = byId<HTMLElement>('watchlist-empty');
-const searchViewEl = byId<SbcSearchView>('search-view');
-const profilesEl = byId<SbcProfileSwitcher>('profiles');
-const playerHeadingEl = byId<HTMLElement>('player-heading');
-const playerSubEl = byId<HTMLElement>('player-sub');
-const playerSlot = byId<HTMLElement>('player-slot');
-const settingsEl = byId<SbcSettingsPanel>('settings');
-const notifEl = byId<SbcNotificationCenter>('notifications');
-const devToolsEl = byId<SbcDevToolsOverlay>('devtools-overlay');
-const deviceCapEl = byId<HTMLElement>('device-capability-summary');
-const backendCapEl = byId<HTMLElement>('backend-capability-summary');
-const diagEl = byId<HTMLElement>('diagnostics');
+const navEl = byId<SbcSideNav>('nav'), heroEl = byId<SbcHero>('hero');
+const animeEl = byId<SbcCarousel>('carousel-anime'), combatEl = byId<SbcCarousel>('carousel-combat'), scifiEl = byId<SbcCarousel>('carousel-scifi');
+const browseEl = byId<SbcCarousel>('browse-carousel'), browseFiltersEl = byId<HTMLElement>('browse-filters');
+const comicPickerEl = byId<HTMLElement>('comic-picker'), bookReaderEl = byId<SbcBookReader>('book-reader');
+const watchlistEl = byId<SbcCarousel>('watchlist-carousel'), watchlistEmptyEl = byId<HTMLElement>('watchlist-empty');
+const searchViewEl = byId<SbcSearchView>('search-view'), profilesEl = byId<SbcProfileSwitcher>('profiles');
+const playerHeadingEl = byId<HTMLElement>('player-heading'), playerSubEl = byId<HTMLElement>('player-sub'), playerSlot = byId<HTMLElement>('player-slot');
+const sourceLauncherEl = byId<SbcSourceLauncher>('source-launcher'), liveTvGuideEl = byId<SbcLiveTvGuide>('live-tv-guide');
+const settingsEl = byId<SbcSettingsPanel>('settings'), notifEl = byId<SbcNotificationCenter>('notifications');
+const devToolsEl = byId<SbcDevToolsOverlay>('devtools-overlay'), diagEl = byId<HTMLElement>('diagnostics');
+const deviceCapEl = byId<HTMLElement>('device-capability-summary'), backendCapEl = byId<HTMLElement>('backend-capability-summary');
 const panels = Array.from(document.querySelectorAll<HTMLElement>('.panel'));
 
 if (navEl) navEl.items = [...WORKBENCH_NAV_ITEMS];
+initWorkbenchLiveTv(liveTvGuideEl);
 
 function unmountPlayer(): void {
   if (playerEl) { playerEl.stop?.(); playerEl.remove(); playerEl = null; }
@@ -112,7 +103,17 @@ function renderState(): void {
     unmountPlayer();
   }
 
-  if (navEl) navEl.activePath = route.startsWith('/items/') ? '/player' : route;
+  if (activePanel === 'source' && sourceLauncherEl) {
+    sourceLauncherEl.deviceContext = deviceContext;
+    sourceLauncherEl.eventBus = eventBus;
+  } else {
+    sourceLauncherEl?.stop?.();
+  }
+
+  if (navEl) {
+    navEl.collapsible = pres.uiMode === 'mobile';
+    navEl.activePath = route.startsWith('/items/') ? '/player' : route;
+  }
   if (heroEl) heroEl.item = activeItems[0];
   if (animeEl) animeEl.items = activeItems.filter((i) => i.category === 'anime');
   if (combatEl) combatEl.items = activeItems.filter((i) => i.category === 'combat');
@@ -238,8 +239,8 @@ bindWorkbenchEvents({
   playItem, renderState, browseFilters: browseFiltersEl, comicPicker: comicPickerEl,
   onSelectCategory: (cat) => { activeCategory = cat; renderState(); },
   onSelectComic: (id) => { activeComicId = id; renderState(); },
-  onKeyDown: (e) => handleWorkbenchKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools }),
-  onPageHide: unmountPlayer,
+  onKeyDown: (e) => handleWorkbenchKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools, navEl }),
+  onPageHide: () => { unmountPlayer(); sourceLauncherEl?.stop?.(); },
 });
 
 void applyBackendFlavor(urlParams.get('backend') || 'jellyfin');

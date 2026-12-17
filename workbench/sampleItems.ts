@@ -28,6 +28,8 @@ export const WORKBENCH_DEMO_STREAM = OPEN_REFERENCE_STREAM_CATALOG.sintel.url;
 export const WORKBENCH_ROUTES: ReadonlyArray<RouteDefinition> = Object.freeze([
   { path: '/', name: 'home' },
   { path: '/browse', name: 'browse' },
+  { path: '/live-tv', name: 'live-tv' },
+  { path: '/source', name: 'source' },
   { path: '/books', name: 'books' },
   { path: '/player', name: 'player' },
   { path: '/search', name: 'search' },
@@ -40,6 +42,8 @@ export const WORKBENCH_ROUTES: ReadonlyArray<RouteDefinition> = Object.freeze([
 export const WORKBENCH_NAV_ITEMS = Object.freeze([
   { path: '/', label: 'Home' },
   { path: '/browse', label: 'Browse Catalog' },
+  { path: '/live-tv', label: 'Live TV (IPTV)' },
+  { path: '/source', label: 'Open Media' },
   { path: '/books', label: 'Comics & Manga' },
   { path: '/player', label: 'Video Player' },
   { path: '/search', label: 'Search' },

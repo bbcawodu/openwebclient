@@ -6,7 +6,6 @@ export interface PlayerElements {
   title: HTMLElement;
   pill: HTMLElement;
   video: HTMLVideoElement;
-  embedFrame: HTMLIFrameElement | null;
   networkUrlForm: HTMLFormElement | null;
   networkUrlInput: HTMLInputElement | null;
   ratingOverlay: HTMLElement | null;
@@ -52,12 +51,11 @@ export function renderPlayerMarkup(): string {
         <span id="status-pill" class="pill">IDLE</span>
       </div>
       <form id="network-url-form" class="url-bar">
-        <input id="network-url-input" type="text" placeholder="Paste YouTube, HLS/DASH, MP4, or VLC stream URL (rtsp/rtmp/srt/smb)..." aria-label="Network stream URL" />
+        <input id="network-url-input" type="text" placeholder="Paste HLS (.m3u8), DASH (.mpd), MP4/WebM, Jellyfin, or gateway stream URL..." aria-label="Network stream URL" />
         <button id="btn-load-url" type="submit">Open URL</button>
       </form>
       <div class="viewport">
         <video id="video" playsinline></video>
-        <iframe id="embed-frame" class="embed-frame" title="Embedded media player" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>
         <div id="rating-overlay" class="rating-bug" role="status"></div>
         <div id="caption" class="caption-overlay"></div>
         <div id="scrub-preview" class="scrub-preview">
@@ -111,7 +109,6 @@ export function queryPlayerElements(root: ShadowRoot): PlayerElements {
     title: root.querySelector('#title') as HTMLElement,
     pill: root.querySelector('#status-pill') as HTMLElement,
     video: root.querySelector('#video') as HTMLVideoElement,
-    embedFrame: root.querySelector('#embed-frame') as HTMLIFrameElement | null,
     networkUrlForm: root.querySelector('#network-url-form') as HTMLFormElement | null,
     networkUrlInput: root.querySelector('#network-url-input') as HTMLInputElement | null,
     ratingOverlay: root.querySelector('#rating-overlay') as HTMLElement | null,

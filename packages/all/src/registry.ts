@@ -51,6 +51,7 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-end-slate': Flows.SbcEndSlate,
   'sbc-error-screen': Flows.SbcErrorScreen,
   'sbc-video-player': Player.SbcVideoPlayer,
+  'sbc-source-launcher': Player.SbcSourceLauncher,
   'sbc-content-rating-bug': Player.SbcContentRatingBug,
   'sbc-live-badge': Player.SbcLiveBadge,
   'sbc-skip-button': Player.SbcSkipButton,

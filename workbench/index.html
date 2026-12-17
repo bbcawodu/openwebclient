@@ -53,6 +53,7 @@
       }
       html[data-ui-mode="tv"] :focus-visible { outline: 3px solid var(--sbc-border-accent, #ffd447); outline-offset: 3px; }
       html[data-ui-mode="mobile"] .shell {
+        position: relative;
         grid-template-columns: 1fr; max-width: 430px; margin: 1rem auto;
         min-height: calc(100vh - 2rem); border: 2px solid var(--sbc-border-accent, #ffd447);
         border-radius: 28px; overflow: hidden; box-shadow: var(--sbc-hero-shadow, 0 24px 60px rgba(8, 2, 24, 0.8));
@@ -135,6 +136,22 @@
             <button type="button" class="filter-pill" data-category="live" data-focusable="true">Live 24/7</button>
           </div>
           <sbc-carousel id="browse-carousel" title="Filtered Catalog"></sbc-carousel>
+        </section>
+
+        <section class="panel" data-panel="live-tv">
+          <div class="panel-header">
+            <h1>Live TV &amp; Public IPTV Broadcasts</h1>
+            <p>Tune verified 24/7 live HLS IPTV channels (NHK World, ANTENNA Anime, ADN TV+, Red Bull TV, DW English, Al Jazeera) or import any public <code>.m3u</code> playlist.</p>
+          </div>
+          <sbc-live-tv-guide id="live-tv-guide"></sbc-live-tv-guide>
+        </section>
+
+        <section class="panel" data-panel="source">
+          <div class="panel-header">
+            <h1>Open Media (VLC-in-Browser)</h1>
+            <p>Play local video/audio &amp; subtitle files directly from your machine, or open HLS/DASH/MP4/gateway streams natively with full OpenClient player controls — zero iframes.</p>
+          </div>
+          <sbc-source-launcher id="source-launcher"></sbc-source-launcher>
         </section>
 
         <section class="panel" data-panel="books">

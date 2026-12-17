@@ -6,6 +6,7 @@ import type { StreamAdapterLike } from '../types.ts';
 export type VlcNetworkProtocol =
   | 'http'
   | 'https'
+  | 'blob'
   | 'rtsp'
   | 'rtsps'
   | 'rtmp'
@@ -32,7 +33,6 @@ export type VlcNetworkProtocol =
 export type NetworkPlaybackStrategy =
   | 'shaka-adaptive'
   | 'native-html5'
-  | 'youtube-embed'
   | 'remux-gateway';
 
 /**

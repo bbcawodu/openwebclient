@@ -15,6 +15,7 @@ import {
   SbcProgressBar,
   SbcQosHud,
   SbcQrCode,
+  SbcSideNav,
   SbcSkipButton,
   SbcSpinner,
   computeProgressPercent,
@@ -96,6 +97,28 @@ describe('Modular Atomic UI & Composable Player/Profile Sub-Components', () => {
     bgPicker.root.querySelectorAll('button[data-backdrop]')[1].click();
     assert.equal(bgPicker.dispatched[0].type, 'sbc-backdrop-select');
 
-    assert.ok(Object.keys(COMPONENT_REGISTRY).length >= 47);
+    assert.ok(Object.keys(COMPONENT_REGISTRY).length >= 61);
+  });
+
+  it('supports collapsible mobile drawer open/close and auto-close on navigation in SbcSideNav', () => {
+    const { el, root, dispatched } = mountComponent(SbcSideNav);
+    el.collapsible = true;
+    assert.equal(el.collapsible, true);
+    assert.equal(el.menuOpen, false);
+
+    root.querySelector('[data-nav-toggle]').click();
+    assert.equal(el.menuOpen, true);
+    assert.equal(dispatched.at(-1).type, 'sbc-nav-toggle');
+    assert.deepEqual(dispatched.at(-1).detail, { open: true });
+
+    root.querySelector('button[data-path="/source"]').click();
+    assert.equal(el.menuOpen, false);
+    assert.equal(dispatched.at(-1).type, 'sbc-navigate');
+    assert.deepEqual(dispatched.at(-1).detail, { path: '/source' });
+
+    el.openMenu();
+    assert.equal(el.menuOpen, true);
+    root.querySelector('[data-nav-close]').click();
+    assert.equal(el.menuOpen, false);
   });
 });
