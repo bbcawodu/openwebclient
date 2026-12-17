@@ -22,6 +22,7 @@ Follow **RFC-001 v2.5**, **RFC-002 v1.5**, and **RFC-003 v1.5** across every edi
   - Log non-critical background enrichment failures (`watch-history`, `skip-cues`, `presence`) via `console.warn` and expected `BEX-*` gates via `info` — never `console.error`.
   - Use RTL-safe CSS logical properties (`inset-inline-start`/`end`, `border-inline-start`), viewport-clamped overlays, universal `BaseElement` disconnect teardown, and `createViewportReclaimer` focus-pinned reclamation.
 - **Package Inspectability, Filesystem Bijection & Toolchain (`MUST` / `SHOULD`):** Every granular `@openwebclient/*` package lives directly under `packages/<pkg>/` (`packages/ui-catalog/src/account/SbcAuthGate.ts` → `@openwebclient/ui-catalog`) using bare `@openwebclient/*` cross-package imports; keep `.nvmrc` aligned with `package.json` `"engines"`, preserve `"src"` + `.d.ts.map` + `"@openclient/source"` in every workspace `package.json`, and wire new components in `packages/all/src/registry.ts`.
+- **Cold-Start UX & Verified Onboarding Walkthroughs (`MUST` / `SHOULD`):** Never guess or fabricate manual cloud/web UI wizard buttons in docs — verify current official docs and spell out every screen/field/cue explicitly; use reusable `@openwebclient/ui-kit` cold-start primitives (`<sbc-cold-start-banner>`, `<sbc-before-after-card>`, `<sbc-audit-trace-panel>`) and **Where to Go Next** footers.
 
 ## Required Verification Before Completing Changes
 
