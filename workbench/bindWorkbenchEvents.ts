@@ -19,11 +19,13 @@ export interface BindWorkbenchEventsOptions {
   setSearchQuery: (q: string) => void;
   playItem: (item: WorkbenchSampleItem) => Promise<void>;
   onSelectCategory: (category: string) => void;
+  onSelectScale?: (scale: number) => void;
   onSelectComic: (comicId: string) => void;
   onKeyDown: (e: KeyboardEvent) => void;
   onPageHide: () => void;
   renderState: () => void;
   browseFilters: HTMLElement | null;
+  browseScale?: HTMLElement | null;
   comicPicker: HTMLElement | null;
 }
 
@@ -107,6 +109,12 @@ export function bindWorkbenchEvents(opts: BindWorkbenchEventsOptions): void {
   opts.browseFilters?.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('button[data-category]');
     if (btn?.dataset['category']) opts.onSelectCategory(btn.dataset['category']);
+  });
+
+  opts.browseScale?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('button[data-scale]');
+    const n = Number(btn?.dataset['scale']);
+    if (Number.isFinite(n) && n > 0) opts.onSelectScale?.(n);
   });
 
   opts.comicPicker?.addEventListener('click', (e) => {

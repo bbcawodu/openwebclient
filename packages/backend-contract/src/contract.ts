@@ -121,5 +121,6 @@ export function normalizeMediaItem(raw: RawMediaItemInput = {}): MediaItem {
     ...(raw.posterUrl ? { posterUrl: raw.posterUrl } : {}),
     ...(raw.backdropUrl ? { backdropUrl: raw.backdropUrl } : {}),
     ...(raw.previewUrl ? { previewUrl: raw.previewUrl } : {}),
+    ...(raw.artSlug ? { artSlug: raw.artSlug } : {}),
   };
 }

@@ -39,24 +39,47 @@ export function createInMemoryCatalogAndPlayback(store: InMemoryStore) {
             {
               id: 'rail-anime',
               title: isJellyfin ? 'Open Anime & Classic Animation' : 'Anime & Action Simulcasts',
-              items: hydrated.filter((i) => i.genres.includes('Anime')),
+              items: hydrated.filter((i) => i.genres.includes('Anime')).slice(0, 16),
             },
             {
               id: 'rail-combat',
               title: 'Classic Boxing & Combat Sports',
-              items: hydrated.filter((i) => i.genres.includes('Boxing') || i.genres.includes('Combat') || i.genres.includes('MMA')),
+              items: hydrated.filter((i) => i.genres.includes('Boxing') || i.genres.includes('Combat') || i.genres.includes('MMA')).slice(0, 16),
             },
             {
-              id: 'rail-scifi',
-              title: 'Sci-Fi, Documentaries & Science',
-              items: hydrated.filter(
-                (i) => i.genres.includes('Sci-Fi') || i.genres.includes('Science') || i.genres.includes('Engineering'),
-              ),
+              id: 'rail-cyber',
+              title: 'Sci-Fi & Cyberpunk Cinema',
+              items: hydrated.filter((i) => i.genres.includes('Sci-Fi') || i.genres.includes('Cyberpunk')).slice(0, 16),
+            },
+            {
+              id: 'rail-noir',
+              title: 'Classic Cinema & Film Noir',
+              items: hydrated.filter((i) => i.genres.includes('Noir') || i.genres.includes('Thriller')).slice(0, 16),
+            },
+            {
+              id: 'rail-cosmos',
+              title: 'Space, Science & Engineering Docs',
+              items: hydrated.filter((i) => i.genres.includes('Space') || i.genres.includes('Science') || i.genres.includes('Engineering')).slice(0, 16),
+            },
+            {
+              id: 'rail-nature',
+              title: 'Nature & World Expeditions',
+              items: hydrated.filter((i) => i.genres.includes('Nature')).slice(0, 16),
+            },
+            {
+              id: 'rail-music',
+              title: 'Music, Concerts & Synthwave',
+              items: hydrated.filter((i) => i.genres.includes('Music') || i.genres.includes('Concert') || i.genres.includes('Ambient')).slice(0, 16),
+            },
+            {
+              id: 'rail-arena',
+              title: 'Sports Arena & Live Broadcasts',
+              items: hydrated.filter((i) => i.genres.includes('Arena') || i.genres.includes('Sports')).slice(0, 16),
             },
             {
               id: 'rail-featured',
-              title: isJellyfin ? 'Complete Media Library' : 'Full Catalog Showcase',
-              items: hydrated,
+              title: isJellyfin ? `Complete Media Library (${hydrated.length})` : `Full Catalog Showcase (${hydrated.length})`,
+              items: hydrated.slice(0, 24),
             },
           ].filter((r) => r.items.length > 0),
         };

@@ -1,6 +1,7 @@
 export { SbcAdminDashboard } from './SbcAdminDashboard.ts';
 export { SbcAudioMiniPlayer } from './SbcAudioMiniPlayer.ts';
-export { SbcBookReader, type BookReaderState } from './SbcBookReader.ts';
+export { SbcBookReader, type BookReaderPage, type BookReaderState } from './SbcBookReader.ts';
+export { computeReaderStep, renderReaderPagesHtml, resolveStageKeyCommand, type ReaderStageCommand } from './bookReaderHelpers.ts';
 export { SbcCastPicker, type CastPickerState } from './SbcCastPicker.ts';
 export { SbcCommunityPanel, type CommunityComment } from './SbcCommunityPanel.ts';
 export { SbcDownloadsPanel } from './SbcDownloadsPanel.ts';
