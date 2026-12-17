@@ -135,7 +135,7 @@ All network adapters share `createJsonHttpClient` (`src/backend/httpClient.ts` +
 
 ## Smart TV Performance & Zero-Leak Benchmarks (`npm run bench:tv`)
 
-Measured directly from compiled `dist-lib/` ES modules via `zlib.gzipSync` (level 9, unminified) and enforced in CI by `scripts/benchmark-tv-budgets.ts` + `src/media/__tests__/tvBenchmarksAndJassub.test.mjs`:
+Measured directly from compiled `dist-lib/` ES modules via `zlib.gzipSync` (level 9, unminified) and enforced in CI by `scripts/benchmark-tv-budgets.ts` + `src/media/__tests__/tvBenchmarksAndJassub.test.ts`:
 
 | Domain / Gate | Measured (`dist-lib/`) | CI Budget / Cap | Status |
 | :--- | :--- | :--- | :--- |
@@ -169,7 +169,7 @@ Only browser runtime packages (`@build-once-spa/runtime-base-path`, `shaka-playe
 | :--- | :--- | :--- | :--- |
 | Runtime base-path, subpath stripping, asset URLs & packaged `file://` TV fallback | `@build-once-spa/runtime-base-path` | `dependencies` *(runtime)* | `src/core/router/createClientRouter.ts`, `src/platform/deviceContext.ts`, `src/components/primitives/SbcAppVersion.ts` |
 | Synchronous `<head>` bootstrap & `<base href>` injection | `@build-once-spa/vite` | `devDependencies` *(build)* | `scripts/build-workbench.mjs` |
-| `version.json` stamping, split-cache deploy plans, live HTTP + Chromium smoke checks, PR quality gate | `@build-once-spa/deploy-cli` | `devDependencies` *(CI/test)* | `scripts/build-workbench.mjs`, `package.json`, `tests/components.test.mjs` |
+| `version.json` stamping, split-cache deploy plans, live HTTP + Chromium smoke checks, PR quality gate | `@build-once-spa/deploy-cli` | `devDependencies` *(CI/test)* | `scripts/build-workbench.mjs`, `package.json`, `tests/components.test.ts` |
 | Topological npm package publishing, `.npmrc` rendering & injectable registry checks | `@build-once-spa/npm-publisher` | `devDependencies` *(publish)* | `scripts/prepare-component-packages.ts`, `package.json`, `.github/workflows/publish-packages.yml` |
 | Ephemeral per-PR HTTPS previews, immutable releases & component package publishing | `build-once-spa/Build-Once-SPA-Platform/.github/workflows/{spa-preview-release,npm-publish}.yml@main` | `CI workflow_call` | `.github/workflows/preview-release.yml`, `.github/workflows/publish-packages.yml` |
 

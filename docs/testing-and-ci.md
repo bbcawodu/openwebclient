@@ -36,18 +36,18 @@
 
 ## Test Pyramid
 
-### 1. Domain Unit Suites (`src/**/__tests__/*.test.mjs`)
+### 1. Domain Unit Suites (`src/**/__tests__/*.test.ts`)
 - **Core (`src/core/__tests__/`):** EventBus, reactive signals/store, selectors, 7-locale i18n + RTL, QR SVG generator, error manager, plugin registry.
 - **Platform (`src/platform/__tests__/`):** All 10 `DeviceContext` capability profiles, TV remote/gamepad `InputManager`, DOM spatial navigation, modal focus traps.
 - **Backend (`src/backend/__tests__/`):** Contract conformance across `streamingOtt`, `jellyfin`, and `inMemory` adapters.
 - **Media & P0 Production Suites (`src/media/__tests__/`):**
   - Shaka DASH/HLS/DRM configuration, MSE gap recovery, EME/HDCP errors, binary BIF parsing, WebVTT/SRT/ASS XSS sanitization, audio/SyncPlay/download/cast controllers.
-  - `p0ProductionGaps.test.mjs`: single-flight 401 refresh + retry/backoff + `Retry-After`, online/offline `NetworkMonitor`, batched QoE beacon flushing + `sendBeacon` unload, VAST XML parser, SSAI bidirectional timeline + mid-roll seek-lock, PAL nonce DI, concurrent-stream lease keep-alive + `409` eviction, BIF JPEG `ObjectURL` scrubbing + leak revocation, `SbcEndSlate`, and `SbcLiveCountdown`.
-  - `tvBenchmarksAndJassub.test.mjs`: Smart TV gzipped bundle-size budgets (`core` 20.54 KB, `platform` 14.07 KB, 60 components 42.45 KB, full library 123.83 KB), 10,000-item virtual window `<= 14` DOM cap, 50-cycle `0` leaked BIF ObjectURLs, and lazy `createLazyJassubBridge` + `SbcVideoPlayer` disconnect teardown.
-  - `bookDecodersAndShadowA11y.test.mjs`: Binary `.cbz` / `.epub` / `.pdf` decoding (`parseZipArchive`, ZIP-slip rejection, natural numeric page sort, OPF spine parsing, `%PDF-` text extraction, DI `epubjsAdapter`/`pdfjsAdapter`, `SbcBookReader.loadArchive()` ObjectURL teardown) and recursive Shadow-DOM `runA11yAudit()`.
+  - `p0ProductionGaps.test.ts`: single-flight 401 refresh + retry/backoff + `Retry-After`, online/offline `NetworkMonitor`, batched QoE beacon flushing + `sendBeacon` unload, VAST XML parser, SSAI bidirectional timeline + mid-roll seek-lock, PAL nonce DI, concurrent-stream lease keep-alive + `409` eviction, BIF JPEG `ObjectURL` scrubbing + leak revocation, `SbcEndSlate`, and `SbcLiveCountdown`.
+  - `tvBenchmarksAndJassub.test.ts`: Smart TV gzipped bundle-size budgets (`core` 20.54 KB, `platform` 14.07 KB, 60 components 42.45 KB, full library 123.83 KB), 10,000-item virtual window `<= 14` DOM cap, 50-cycle `0` leaked BIF ObjectURLs, and lazy `createLazyJassubBridge` + `SbcVideoPlayer` disconnect teardown.
+  - `bookDecodersAndShadowA11y.test.ts`: Binary `.cbz` / `.epub` / `.pdf` decoding (`parseZipArchive`, ZIP-slip rejection, natural numeric page sort, OPF spine parsing, `%PDF-` text extraction, DI `epubjsAdapter`/`pdfjsAdapter`, `SbcBookReader.loadArchive()` ObjectURL teardown) and recursive Shadow-DOM `runA11yAudit()`.
 - **Components (`src/components/__tests__/`):** Custom Element registries, rendering, events, and virtualized recycler bounds.
 
-### 2. Integration & Live Browser Smoke Suite (`tests/*.test.mjs`)
+### 2. Integration & Live Browser Smoke Suite (`tests/*.test.ts`)
 - Enforces zero-React / zero-Vue invariants, 60 registered Web Components, 14 publishable `@openwebclient/*` packages, 14 device targets, and `build-once-spa-platform` delegation.
 - Spins up the local CloudFront + S3 edge simulator, serves the built Workbench under a gated subpath preview (`/previews/pr-142/`), and verifies HTTP headers, deep-link fallback, `version.json`, and headless Chromium DOM rendering.
 

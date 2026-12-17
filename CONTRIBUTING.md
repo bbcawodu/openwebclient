@@ -153,5 +153,5 @@ npm run publish:plan
 - **Executable RFC Compliance Gate (`RFC-001 §10.5`):** PRs automatically run `.github/workflows/rfc-compliance.yml` against pinned `v2.6` (overrideable via `vars.RFC_REPO` / `--rfc-source`), enforcing deterministic Tier 1 `MUST` checks (`FM-1` pinned tag, `FM-2` non-blocking `--ai-advisory`, `FM-3` diff scoping, `FM-4` offline fallback).
 
 - Complete every required section in `.github/PULL_REQUEST_TEMPLATE.md`.
-- Add unit tests under `packages/<pkg>/src/__tests__/*.test.mjs` and integration tests under `tests/`.
+- Add unit tests under `packages/<pkg>/src/__tests__/*.test.ts` and integration tests under `tests/`.
 - Coverage floors (`80%` lines / `75%` branches / `80%` functions) must pass cleanly.
