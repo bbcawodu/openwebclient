@@ -1,5 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { renderDesignTokenCssBlock } from '@openwebclient/ui-kit/tokens';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Poster and trailer media URLs bound to a hover/focus `SbcTrailerPreview` card. */
 export interface TrailerPreviewInput {
@@ -9,12 +9,13 @@ export interface TrailerPreviewInput {
   trailerUrl?: string;
 }
 
-const PREVIEW_CSS = `${renderDesignTokenCssBlock()}
+const PREVIEW_CSS = `${SBC_INTERACTIVE_CSS}
 :host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
-.box{position:relative;border-radius:12px;overflow:hidden;background:var(--sbc-surface);border:1px solid var(--sbc-border);aspect-ratio:16/9}
+.box{position:relative;border-radius:10px;overflow:hidden;background:var(--sbc-surface);border:1px solid var(--sbc-border);aspect-ratio:16/9}
 img,video{width:100%;height:100%;object-fit:cover;display:block}
-.hud{position:absolute;inset:auto 10px 10px 10px;display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.65);padding:6px 10px;border-radius:8px}
-button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border);border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11px;font-weight:700}
+.hud{position:absolute;inset:auto 10px 10px 10px;display:flex;justify-content:space-between;align-items:center;background:rgba(8,9,13,.76);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);padding:6px 10px;border-radius:8px}
+button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11px;font-weight:700}
+button:hover{background:var(--sbc-surface-elevated)}
 `;
 
 /** Hover/LRUD-focus muted trailer preview card with clean disconnect teardown. */

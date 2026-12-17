@@ -1,5 +1,6 @@
 import type { SyncPlayGroup } from '@openwebclient/media-core/syncPlayController';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** SyncPlay support flag, active room, and joinable watch-party list for `SbcSyncPlayPanel`. */
 export interface SyncPlayPanelState {
@@ -44,16 +45,13 @@ export class SbcSyncPlayPanel extends BaseElement {
               .join('')}
           </div>`;
 
-    root.innerHTML = `
-      <style>
-        .box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 1rem; color: #f8fafc; font-family: system-ui, sans-serif; display: grid; gap: 0.7rem; }
-        .row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-        button { padding: 0.45rem 0.75rem; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; cursor: pointer; font-weight: 600; }
-        button.primary { background: #2563eb; border-color: #3b82f6; }
-        .muted { color: #94a3b8; font-size: 0.85rem; }
-      </style>
-      <div class="box"><strong>SyncPlay Watch Party</strong>${body}</div>
-    `;
+    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
+.box{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.7rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+button{padding:.45rem .75rem;border-radius:8px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);cursor:pointer;font-weight:700}
+button.primary{background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);border-color:transparent}
+.muted{color:var(--sbc-text-muted);font-size:.85rem}
+</style><div class="box"><strong>SyncPlay Watch Party</strong>${body}</div>`;
 
     root.querySelectorAll('button[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => {

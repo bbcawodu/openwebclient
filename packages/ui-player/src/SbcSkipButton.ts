@@ -1,17 +1,10 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 export class SbcSkipButton extends BaseElement {
-  static get observedAttributes(): string[] {
-    return ['label', 'segment-type', 'visible'];
-  }
-
-  connectedCallback(): void {
-    this.render();
-  }
-
-  attributeChangedCallback(): void {
-    this.render();
-  }
+  static get observedAttributes(): string[] { return ['label', 'segment-type', 'visible']; }
+  connectedCallback(): void { this.render(); }
+  attributeChangedCallback(): void { this.render(); }
 
   render(): void {
     const root = ensureShadowRoot(this);
@@ -21,15 +14,10 @@ export class SbcSkipButton extends BaseElement {
     const label = this.getAttribute('label') || `Skip ${segmentType}`;
 
     root.innerHTML = visible
-      ? `<style>
-          button {
-            padding: 0.45rem 0.9rem; border-radius: 6px; border: 1px solid #f8fafc;
-            background: rgba(15,23,42,0.92); color: #f8fafc; font: 700 0.84rem/1.2 system-ui, sans-serif;
-            cursor: pointer;
-          }
-          button:hover, button:focus-visible { background: #2563eb; border-color: #38bdf8; outline: none; }
-        </style>
-        <button type="button" data-action="skip">${escapeHtml(label)}</button>`
+      ? `<style>${SBC_INTERACTIVE_CSS}
+button{padding:.48rem .95rem;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(11,12,16,.78);backdrop-filter:blur(12px);color:#f5f7fa;font:700 .84rem/1.2 var(--sbc-font-sans,system-ui,sans-serif);cursor:pointer}
+button:hover{background:#fff;color:#0b0c10;border-color:transparent}
+</style><button type="button" data-action="skip">${escapeHtml(label)}</button>`
       : '';
 
     root.querySelector('button[data-action="skip"]')?.addEventListener('click', () => {

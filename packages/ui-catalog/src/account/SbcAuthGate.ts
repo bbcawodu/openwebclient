@@ -5,6 +5,7 @@ import {
   ensureShadowRoot,
   escapeHtml,
 } from '@openwebclient/ui-kit/dom-utils';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 const HEADINGS: Readonly<Record<string, string>> = {
   email: 'Sign In',
@@ -87,23 +88,17 @@ export class SbcAuthGate extends BaseElement {
     const activationBase = this.getAttribute('activation-url') || 'https://activate.example.com/';
     const heading = HEADINGS[mode] || 'Pair This Device';
 
-    root.innerHTML = `
-      <style>
-        .box { background:#0f172a; border:1px solid #334155; border-radius:10px; padding:1.25rem; max-width:420px; color:#f8fafc; font-family:system-ui,sans-serif; }
-        h3 { margin:0 0 0.65rem; }
-        .code { font:700 1.4rem/1.2 ui-monospace,monospace; letter-spacing:0.14em; background:#1e293b; padding:0.65rem; border-radius:6px; text-align:center; margin:0.6rem 0 1rem; color:#7dd3fc; }
-        input[type="email"], input[type="password"], input[type="text"] { width:100%; box-sizing:border-box; padding:0.55rem; margin-bottom:0.65rem; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; }
-        .tos { display:flex; gap:0.45rem; align-items:center; font-size:0.82rem; color:#cbd5e1; margin-bottom:0.75rem; }
-        .row { display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; }
-        button { padding:0.55rem 1rem; border-radius:6px; border:none; background:#2563eb; color:#fff; font-weight:600; cursor:pointer; }
-        button.link { background:transparent; color:#7dd3fc; padding:0.35rem 0.5rem; font-size:0.84rem; }
-      </style>
-      <div class="box">
-        <h3>${escapeHtml(heading)}</h3>
-        ${this._statusMessage ? `<div class="status" role="status" style="margin-bottom:0.65rem;color:#7dd3fc;font-size:0.85rem;">${escapeHtml(this._statusMessage)}</div>` : ''}
-        ${this.renderBody(mode, code, activationBase)}
-      </div>
-    `;
+    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
+.box{background:var(--sbc-surface,#14161d);border:1px solid var(--sbc-border-strong);border-radius:12px;padding:1.25rem;max-width:420px;color:var(--sbc-text);font-family:var(--sbc-font-sans)}
+h3{margin:0 0 .65rem}
+.code{font:700 1.4rem/1.2 var(--sbc-font-mono,monospace);font-variant-numeric:tabular-nums;letter-spacing:.14em;background:var(--sbc-surface-deep);padding:.65rem;border-radius:8px;text-align:center;margin:.6rem 0 1rem;color:var(--sbc-highlight)}
+input[type="email"],input[type="password"],input[type="text"]{width:100%;padding:.55rem;margin-bottom:.65rem;border-radius:8px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-deep);color:var(--sbc-text)}
+.tos{display:flex;gap:.45rem;align-items:center;font-size:.82rem;color:var(--sbc-text-secondary);margin-bottom:.75rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+button{padding:.55rem 1rem;border-radius:8px;border:none;background:var(--sbc-primary,#e50914);color:var(--sbc-on-primary,#fff);font-weight:700;cursor:pointer}
+button.link{background:transparent;color:var(--sbc-text-secondary);padding:.35rem .5rem;font-size:.84rem}
+.status{margin-bottom:.65rem;color:var(--sbc-highlight);font-size:.85rem}
+</style><div class="box"><h3>${escapeHtml(heading)}</h3>${this._statusMessage ? `<div class="status" role="status">${escapeHtml(this._statusMessage)}</div>` : ''}${this.renderBody(mode, code, activationBase)}</div>`;
 
     root.querySelector('form')?.addEventListener('submit', (e) => {
       e.preventDefault();

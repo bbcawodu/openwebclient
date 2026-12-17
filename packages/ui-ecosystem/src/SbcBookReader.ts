@@ -1,6 +1,6 @@
 import { decodeBookArchive, type DecodeBookArchiveOptions } from '@openwebclient/media-books';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_DESIGN_TOKENS } from '@openwebclient/ui-kit/tokens';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 import {
   computeReaderStep,
   renderReaderPagesHtml,
@@ -131,79 +131,41 @@ export class SbcBookReader extends BaseElement {
       `<option value="${idx}"${idx === pageIdx ? ' selected' : ''}>Page ${idx + 1} / ${total}</option>`,
     ).join('');
 
-    root.innerHTML = `
-      <style>
-        .reader { background:${SBC_DESIGN_TOKENS.surface}; border:1px solid ${SBC_DESIGN_TOKENS.border}; border-radius:${SBC_DESIGN_TOKENS.radiusMd}; padding:1rem; color:${SBC_DESIGN_TOKENS.text}; font-family:${SBC_DESIGN_TOKENS.fontSans}; display:grid; gap:0.75rem; }
-        .bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; }
-        .page { background:${SBC_DESIGN_TOKENS.surfaceDeep}; border:1px solid ${SBC_DESIGN_TOKENS.border}; border-radius:${SBC_DESIGN_TOKENS.radiusSm}; padding:1rem; min-height:220px; font-size:${zoom}%; line-height:1.55; outline:none; display:grid; gap:0.85rem; grid-template-columns:${mode === 'spread' ? 'repeat(auto-fit, minmax(280px, 1fr))' : '1fr'}; }
-        .page:focus-visible { border-color:${SBC_DESIGN_TOKENS.borderAccent}; box-shadow:${SBC_DESIGN_TOKENS.focusGlow}; }
-        .sheet { display:grid; gap:0.45rem; justify-items:center; }
-        .chapter { margin:0; font-size:0.9rem; color:${SBC_DESIGN_TOKENS.textMuted}; justify-self:start; }
-        .sheet-img { max-width:100%; width:min(100%, ${Math.round(7.6 * zoom)}px); border-radius:6px; display:block; }
-        .meta { color:${SBC_DESIGN_TOKENS.textMuted}; font-size:0.8rem; }
-        .hint { color:${SBC_DESIGN_TOKENS.textMuted}; font-size:0.76rem; }
-        button, select { padding:0.4rem 0.72rem; border-radius:${SBC_DESIGN_TOKENS.radiusSm}; border:1px solid ${SBC_DESIGN_TOKENS.borderStrong}; background:${SBC_DESIGN_TOKENS.surfaceAlt}; color:${SBC_DESIGN_TOKENS.text}; cursor:pointer; font-weight:600; font-size:0.82rem; }
-        button:focus-visible, select:focus-visible { outline:2px solid ${SBC_DESIGN_TOKENS.borderAccent}; outline-offset:2px; }
-        button:disabled { opacity:0.42; cursor:not-allowed; }
-      </style>
-      <section class="reader" aria-label="${escapeHtml(tComponent('reader.title', 'Book & Comic Reader'))}">
-        <div class="bar">
-          <div>
-            <strong>${escapeHtml(st.title)}</strong>
-            <span class="meta"> · ${escapeHtml((st.format || 'epub').toUpperCase())} · ${dir.toUpperCase()} · Page ${pageIdx + 1}/${total} · ${zoom}%</span>
-          </div>
-          <div class="bar">
-            <button type="button" data-action="prev" data-focusable="true" ${pageIdx === 0 ? 'disabled' : ''}>Prev</button>
-            <button type="button" data-action="next" data-focusable="true" ${pageIdx >= total - 1 ? 'disabled' : ''}>Next</button>
-            <select data-action="jump" data-focusable="true" aria-label="Jump to page">${pageOptions}</select>
-            <button type="button" data-action="mode" data-focusable="true">${mode === 'spread' ? 'Single' : 'Spread'}</button>
-            <button type="button" data-action="dir" data-focusable="true">${dir.toUpperCase()}</button>
-            <button type="button" data-action="zoom-out" data-focusable="true">-</button>
-            <button type="button" data-action="zoom-in" data-focusable="true">+</button>
-            <button type="button" data-action="close" data-focusable="true">Close</button>
-          </div>
-        </div>
-        <article class="page" tabindex="0" data-focusable="true" data-reader-stage="true" role="region" aria-label="Comic reading stage: Left and Right arrows turn pages, Up returns to toolbar">
-          ${renderReaderPagesHtml(st.pages, pageIdx, mode, dir)}
-        </article>
-        <div class="hint">LRUD Controls: Focus page stage → ${dir === 'rtl' ? '← Next / → Prev (RTL Manga)' : '→ Next / ← Prev (LTR)'} · Enter Next · ↑ Toolbar</div>
-      </section>
-    `;
+    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
+.reader{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:10px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem}
+.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.page{background:var(--sbc-surface-deep);border:1px solid var(--sbc-border);border-radius:6px;padding:1rem;min-height:220px;font-size:${zoom}%;line-height:1.55;outline:none;display:grid;gap:.85rem;grid-template-columns:${mode === 'spread' ? 'repeat(auto-fit,minmax(280px,1fr))' : '1fr'}}
+.page:focus-visible{border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow)}
+.sheet{display:grid;gap:.45rem;justify-items:center}
+.chapter{margin:0;font-size:.9rem;color:var(--sbc-text-muted);justify-self:start}
+.sheet-img{max-width:100%;width:min(100%,${Math.round(7.6 * zoom)}px);border-radius:6px;display:block}
+.meta,.hint{color:var(--sbc-text-muted);font-size:.78rem;font-variant-numeric:tabular-nums}
+button,select{padding:.4rem .72rem;border-radius:6px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);cursor:pointer;font:600 .82rem/1.2 inherit}
+button:hover:not(:disabled),select:hover{background:var(--sbc-surface-elevated)}
+button:disabled{opacity:.42;cursor:not-allowed}
+</style><section class="reader" aria-label="${escapeHtml(tComponent('reader.title', 'Book & Comic Reader'))}"><div class="bar"><div><strong>${escapeHtml(st.title)}</strong><span class="meta"> · ${escapeHtml((st.format || 'epub').toUpperCase())} · ${dir.toUpperCase()} · Page ${pageIdx + 1}/${total} · ${zoom}%</span></div><div class="bar"><button type="button" data-action="prev" data-focusable="true" ${pageIdx === 0 ? 'disabled' : ''}>Prev</button><button type="button" data-action="next" data-focusable="true" ${pageIdx >= total - 1 ? 'disabled' : ''}>Next</button><select data-action="jump" data-focusable="true" aria-label="Jump to page">${pageOptions}</select><button type="button" data-action="mode" data-focusable="true">${mode === 'spread' ? 'Single' : 'Spread'}</button><button type="button" data-action="dir" data-focusable="true">${dir.toUpperCase()}</button><button type="button" data-action="zoom-out" data-focusable="true">-</button><button type="button" data-action="zoom-in" data-focusable="true">+</button><button type="button" data-action="close" data-focusable="true">Close</button></div></div><article class="page" tabindex="0" data-focusable="true" data-reader-stage="true" role="region" aria-label="Comic reading stage: Left and Right arrows turn pages, Up returns to toolbar">${renderReaderPagesHtml(st.pages, pageIdx, mode, dir)}</article><div class="hint">LRUD Controls: Focus page stage → ${dir === 'rtl' ? '← Next / → Prev (RTL Manga)' : '→ Next / ← Prev (LTR)'} · Enter Next · ↑ Toolbar</div></section>`;
 
-    root.querySelector('button[data-action="prev"]')?.addEventListener('click', () => {
-      this._navigate(computeReaderStep(pageIdx, total, -1, mode), 'button[data-action="prev"]');
-    });
-    root.querySelector('button[data-action="next"]')?.addEventListener('click', () => {
-      this._navigate(computeReaderStep(pageIdx, total, 1, mode), 'button[data-action="next"]');
-    });
     root.querySelector<HTMLSelectElement>('select[data-action="jump"]')?.addEventListener('change', (ev) => {
       const val = Number((ev.target as HTMLSelectElement).value);
       if (Number.isFinite(val)) this._navigate(val, 'select[data-action="jump"]');
     });
 
-    root.querySelector('button[data-action="mode"]')?.addEventListener('click', () => {
-      this._pendingFocusSelector = 'button[data-action="mode"]';
-      this._state = { ...st, readingMode: mode === 'spread' ? 'single' : 'spread' };
-      this.render();
-    });
-    root.querySelector('button[data-action="dir"]')?.addEventListener('click', () => {
-      this._pendingFocusSelector = 'button[data-action="dir"]';
-      this._state = { ...st, readingDirection: dir === 'rtl' ? 'ltr' : 'rtl' };
-      this.render();
-    });
+    root.querySelectorAll('button[data-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const act = btn.getAttribute('data-action');
+        if (act === 'prev' || act === 'next') {
+          this._navigate(computeReaderStep(pageIdx, total, act === 'prev' ? -1 : 1, mode), `button[data-action="${act}"]`);
+          return;
+        }
+        if (act === 'close') { emitComponentEvent(this, 'sbc-reader-close', { page: pageIdx }); return; }
 
-    root.querySelector('button[data-action="zoom-in"]')?.addEventListener('click', () => {
-      this._pendingFocusSelector = 'button[data-action="zoom-in"]';
-      this._state = { ...st, zoomPct: Math.min(250, zoom + 15) };
-      this.render();
-    });
-    root.querySelector('button[data-action="zoom-out"]')?.addEventListener('click', () => {
-      this._pendingFocusSelector = 'button[data-action="zoom-out"]';
-      this._state = { ...st, zoomPct: Math.max(50, zoom - 15) };
-      this.render();
-    });
-    root.querySelector('button[data-action="close"]')?.addEventListener('click', () => {
-      emitComponentEvent(this, 'sbc-reader-close', { page: pageIdx });
+        this._pendingFocusSelector = `button[data-action="${act}"]`;
+        if (act === 'mode') this._state = { ...st, readingMode: mode === 'spread' ? 'single' : 'spread' };
+        else if (act === 'dir') this._state = { ...st, readingDirection: dir === 'rtl' ? 'ltr' : 'rtl' };
+        else if (act === 'zoom-in') this._state = { ...st, zoomPct: Math.min(250, zoom + 15) };
+        else if (act === 'zoom-out') this._state = { ...st, zoomPct: Math.max(50, zoom - 15) };
+        this.render();
+      });
     });
 
     this._restoreFocus(root);

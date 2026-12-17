@@ -32,8 +32,13 @@ describe('Primitives Web Components (DOM & CustomEvents)', () => {
 
     el.setAttribute('open', '');
     assert.match(root.innerHTML, /Delete\?/);
+    assert.match(root.innerHTML, /backdrop-filter:\s*blur/);
     root.querySelector('button[data-action="confirm"]')?.click();
     assert.deepEqual(dispatched[0], { type: 'sbc-modal-action', detail: { action: 'confirm' } });
+
+    const backdrop = root.querySelector('.backdrop');
+    backdrop?.dispatchEvent({ type: 'click', target: backdrop });
+    assert.deepEqual(dispatched[1], { type: 'sbc-modal-action', detail: { action: 'cancel' } });
   });
 
   it('SbcSideNav renders monochrome SVG icons, supports top-bar/rail/drawer layouts, and emits sbc-navigate', () => {

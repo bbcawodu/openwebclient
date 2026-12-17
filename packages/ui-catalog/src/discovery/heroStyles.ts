@@ -19,11 +19,13 @@ button.play{background:#fff;color:#0b0c10;box-shadow:0 8px 24px rgba(0,0,0,.42)}
 button.play:hover{background:#e5e7eb;transform:translateY(-1px)}
 button.secondary{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.16);backdrop-filter:blur(12px)}
 button.secondary:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.32);transform:translateY(-1px)}
+button.cta:active,.icon-btn:active{transform:scale(.975)}
 .preview-controls{position:absolute;z-index:3;inset-inline-end:clamp(1rem,3vw,2rem);bottom:clamp(1rem,3vw,2rem);display:flex;align-items:center;gap:.5rem}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;height:36px;padding:0 .75rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(11,12,16,.64);backdrop-filter:blur(12px);color:#f5f7fa;font-family:inherit;font-size:.76rem;font-weight:600;cursor:pointer;transition:background 140ms ease,border-color 140ms ease}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;height:36px;padding:0 .75rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(11,12,16,.64);backdrop-filter:blur(12px);color:#f5f7fa;font-family:inherit;font-size:.76rem;font-weight:600;cursor:pointer;transition:background 140ms ease,border-color 140ms ease,transform 140ms ease}
 .icon-btn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45)}
 button:focus-visible{outline:none;border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px rgba(255,255,255,.92))}
 @media (max-width:560px){.preview-controls{top:.9rem;bottom:auto}.hero{min-height:340px}}
+@media (prefers-reduced-motion:reduce){button.cta,.icon-btn{transition:none}button.play:hover,button.secondary:hover,button.cta:active,.icon-btn:active{transform:none}}
 `;
 
 const ico = (b: string, s = 16, fill = 'none'): string =>

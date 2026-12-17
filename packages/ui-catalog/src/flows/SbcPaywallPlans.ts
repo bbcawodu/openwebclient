@@ -1,6 +1,7 @@
 import { renderQrSvg } from '@openwebclient/core/qrSvg';
 import type { BillingProviderKind } from '@openwebclient/platform/billing/index';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Subscription tier offer detailing price label, stream concurrency, offline entitlement, and trial days. */
 export interface SubscriptionPlan {
@@ -49,45 +50,22 @@ export class SbcPaywallPlans extends BaseElement {
     const isNativeStore = this._billingProvider !== 'web-qr';
     const qrSvg = renderQrSvg('https://account.example.com/upgrade', { sizePx: 112 });
 
-    root.innerHTML = `
-      <style>
-        .wrap { display: grid; gap: 1rem; font-family: system-ui, sans-serif; color: #f8fafc; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem; }
-        .card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 1rem; display: grid; gap: 0.45rem; }
-        .trial { color: #38bdf8; font-size: 0.78rem; font-weight: 700; }
-        .price { font-size: 1.25rem; font-weight: 700; }
-        button { margin-top: 0.35rem; padding: 0.5rem 0.85rem; border-radius: 6px; border: none; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
-        .restore { background: #1e293b; border: 1px solid #475569; width: fit-content; }
-        .qr-row { display: flex; gap: 1rem; align-items: center; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 0.85rem; }
-      </style>
-      <div class="wrap">
-        <div class="grid">
-          ${plans
-            .map((p) => {
-              const trialCopy =
-                p.trialDays <= 0
-                  ? 'Always free'
-                  : this._trialEligible
-                    ? `${p.trialDays}-day free trial`
-                    : 'Trial already used · billed immediately';
-              return `<div class="card">
-                <strong>${escapeHtml(p.name)}</strong>
-                <div class="price">${escapeHtml(p.price)}</div>
-                <div class="trial">${escapeHtml(trialCopy)}</div>
-                <div style="font-size:0.84rem;color:#cbd5e1;">Up to ${p.streams} concurrent stream(s) · Offline: ${p.offline ? 'Yes' : 'No'}</div>
-                <button type="button" data-plan="${escapeHtml(p.id)}" data-trial="${p.trialDays}">
-                  ${isNativeStore && p.id !== 'free' ? `Checkout via ${escapeHtml(this._billingProvider)}` : 'Select Plan'}
-                </button>
-              </div>`;
-            })
-            .join('')}
-        </div>
-        ${isNativeStore ? `<button type="button" class="restore" data-action="restore">Restore Store Purchases</button>` : ''}
-        <div class="qr-row">
-          <div>${qrSvg}</div>
-          <div>
-            <strong>Upgrade from Mobile or Desktop Browser</strong>
-            <div style="color:#94a3b8;font-size:0.84rem;margin-top:0.25rem;">
+    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
+.wrap{display:grid;gap:1rem;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.75rem}
+.card,.qr-row{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem}
+.card{display:grid;gap:.45rem}
+.trial{color:var(--sbc-primary);font-size:.78rem;font-weight:700}
+.price{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sub{font-size:.84rem;color:var(--sbc-text-secondary)}
+.muted{color:var(--sbc-text-muted);font-size:.84rem;margin-top:.25rem}
+button{margin-top:.35rem;padding:.5rem .85rem;border-radius:8px;border:none;background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);font-weight:700;cursor:pointer}
+.restore{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);width:fit-content}
+.qr-row{display:flex;gap:1rem;align-items:center}
+</style><div class="wrap"><div class="grid">${plans.map((p) => {
+      const trialCopy = p.trialDays <= 0 ? 'Always free' : this._trialEligible ? `${p.trialDays}-day free trial` : 'Trial already used · billed immediately';
+      return `<div class="card"><strong>${escapeHtml(p.name)}</strong><div class="price">${escapeHtml(p.price)}</div><div class="trial">${escapeHtml(trialCopy)}</div><div class="sub">Up to ${p.streams} concurrent stream(s) · Offline: ${p.offline ? 'Yes' : 'No'}</div><button type="button" data-plan="${escapeHtml(p.id)}" data-trial="${p.trialDays}">${isNativeStore && p.id !== 'free' ? `Checkout via ${escapeHtml(this._billingProvider)}` : 'Select Plan'}</button></div>`;
+    }).join('')}</div>${isNativeStore ? '<button type="button" class="restore" data-action="restore">Restore Store Purchases</button>' : ''}<div class="qr-row"><div>${qrSvg}</div><div><strong>Upgrade from Mobile or Desktop Browser</strong><div class="muted">
               Scan this QR code on TV or console devices to complete checkout without entering payment details via remote control.
             </div>
           </div>

@@ -21,6 +21,7 @@ nav button[data-path] .ico{display:inline-flex;align-items:center;justify-conten
 nav button[data-path].active{background:rgba(255,255,255,.1);color:var(--sbc-text,#f5f7fa);font-weight:700;border-color:rgba(255,255,255,.14)}
 nav button[data-path].active .ico{opacity:1;color:var(--sbc-primary,#e50914)}
 nav button[data-path]:hover,.more-toggle:hover{background:rgba(255,255,255,.06);color:var(--sbc-text,#f5f7fa)}
+nav button[data-path]:active,.more-toggle:active,.menu-btn:active,.close-btn:active{transform:scale(.975)}
 nav button[data-path]:focus-visible,.more-toggle:focus-visible{outline:none;border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px rgba(255,255,255,.85))}
 .more-wrap{position:relative;display:none}
 .more-panel{display:none;position:absolute;top:calc(100% + 8px);inset-inline-start:0;min-width:210px;padding:.42rem;border-radius:12px;background:rgba(16,18,25,.96);border:1px solid rgba(255,255,255,.12);box-shadow:0 22px 48px rgba(0,0,0,.72);backdrop-filter:blur(18px);flex-direction:column;gap:.18rem;z-index:60}
@@ -48,4 +49,5 @@ nav button[data-path]:focus-visible,.more-toggle:focus-visible{outline:none;bord
 :host([collapsible][menu-open]) nav,:host([layout="drawer"][menu-open]) nav{display:flex;position:absolute;inset-block:0;inset-inline-start:0;z-index:9991;width:min(285px,84%);max-width:100%;overflow-y:auto;background:var(--sbc-surface-deep,#08090d);box-shadow:18px 0 48px rgba(0,0,0,.82)}
 :host([collapsible][menu-open]) .close-btn,:host([layout="drawer"][menu-open]) .close-btn{display:inline-flex}
 @media (max-width:780px){:host([layout="top-bar"]) .mobile-bar,.mobile-bar{display:flex}:host([layout="top-bar"]) nav,nav{display:none}:host([menu-open]) .drawer-backdrop{display:block;position:fixed;inset:0}:host([menu-open]) nav{display:flex;flex-direction:column;align-items:stretch;height:100%;position:fixed;inset-block:0;inset-inline-start:0;z-index:9991;width:min(290px,84vw);max-width:100%;overflow-y:auto;padding:1.1rem .75rem;background:var(--sbc-surface-deep,#08090d);box-shadow:18px 0 48px rgba(0,0,0,.82)}:host([menu-open]) .nav-links{flex-direction:column;align-items:stretch}:host([menu-open]) .nav-links>button[data-path] .ico{display:inline-flex}:host([menu-open]) .close-btn{display:inline-flex}}
+@media (prefers-reduced-motion:reduce){nav,nav button[data-path],.more-toggle,.menu-btn,.close-btn{transition:none}nav button[data-path]:active,.more-toggle:active{transform:none}}
 `;

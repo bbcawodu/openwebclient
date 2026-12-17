@@ -1,5 +1,6 @@
 import type { AudioQueueState } from '@openwebclient/media-core/audioQueue';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 export class SbcAudioMiniPlayer extends BaseElement {
   private _state: Partial<AudioQueueState> = {
@@ -27,27 +28,12 @@ export class SbcAudioMiniPlayer extends BaseElement {
       return;
     }
 
-    root.innerHTML = `
-      <style>
-        .bar { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 0.65rem 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; font-family: system-ui, sans-serif; color: #f8fafc; }
-        .sub { color: #94a3b8; font-size: 0.78rem; }
-        .controls { display: flex; gap: 0.4rem; }
-        button { padding: 0.35rem 0.6rem; border-radius: 5px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; cursor: pointer; font-size: 0.8rem; }
-      </style>
-      <div class="bar">
-        <div>
-          <strong>${escapeHtml(st.currentTrack.title)}</strong>
-          <div class="sub">${escapeHtml(st.currentTrack.artist || 'Audio Queue')}</div>
-        </div>
-        <div class="controls">
-          <button type="button" data-cmd="prev">Prev</button>
-          <button type="button" data-cmd="toggle-play">${st.playing ? 'Pause' : 'Play'}</button>
-          <button type="button" data-cmd="next">Next</button>
-          <button type="button" data-cmd="shuffle">Shuffle: ${st.shuffle ? 'On' : 'Off'}</button>
-          <button type="button" data-cmd="repeat">Repeat: ${escapeHtml(st.repeat || 'off')}</button>
-        </div>
-      </div>
-    `;
+    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
+.bar{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:10px;padding:.65rem .9rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
+.sub{color:var(--sbc-text-muted);font-size:.78rem}
+.controls{display:flex;gap:.4rem}
+button{padding:.35rem .6rem;border-radius:6px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);cursor:pointer;font-size:.8rem;font-weight:600}
+</style><div class="bar"><div><strong>${escapeHtml(st.currentTrack.title)}</strong><div class="sub">${escapeHtml(st.currentTrack.artist || 'Audio Queue')}</div></div><div class="controls"><button type="button" data-cmd="prev">Prev</button><button type="button" data-cmd="toggle-play">${st.playing ? 'Pause' : 'Play'}</button><button type="button" data-cmd="next">Next</button><button type="button" data-cmd="shuffle">Shuffle: ${st.shuffle ? 'On' : 'Off'}</button><button type="button" data-cmd="repeat">Repeat: ${escapeHtml(st.repeat || 'off')}</button></div></div>`;
 
     root.querySelectorAll('button[data-cmd]').forEach((btn) => {
       btn.addEventListener('click', () => {

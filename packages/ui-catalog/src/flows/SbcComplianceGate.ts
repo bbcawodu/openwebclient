@@ -1,4 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 import type { ComplianceGateKind } from '@openwebclient/core/complianceGate';
 
 /** Configuration controlling compliance gate mode (`tos`, `force-update`, or `session-expired`). */
@@ -61,34 +62,15 @@ export class SbcComplianceGate extends BaseElement {
           ? `Policy Version: ${cfg.tosVersion}`
           : '';
 
-    root.innerHTML = `
-      <style>
-        .gate {
-          background: #0f172a; border: 1px solid #334155; border-radius: 12px;
-          padding: 1.5rem; max-width: 520px; color: #f8fafc; font-family: system-ui, sans-serif;
-          display: grid; gap: 0.75rem;
-        }
-        h2 { margin: 0; font-size: 1.25rem; }
-        p { margin: 0; color: #cbd5e1; line-height: 1.45; }
-        .meta { font-size: 0.8rem; color: #94a3b8; font-family: ui-monospace, monospace; }
-        .actions { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 0.25rem; }
-        button {
-          padding: 0.55rem 1rem; border-radius: 6px; border: none;
-          font-weight: 600; cursor: pointer;
-        }
-        .primary { background: #2563eb; color: #fff; }
-        .secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
-      </style>
-      <section class="gate" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
-        <h2>${escapeHtml(title)}</h2>
-        <p>${escapeHtml(body)}</p>
-        ${meta ? `<div class="meta">${escapeHtml(meta)}</div>` : ''}
-        <div class="actions">
-          <button type="button" class="primary" data-action="primary">${escapeHtml(defaults.primary)}</button>
-          <button type="button" class="secondary" data-action="secondary">${escapeHtml(defaults.secondary)}</button>
-        </div>
-      </section>
-    `;
+    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
+.gate{background:var(--sbc-surface);border:1px solid var(--sbc-border-strong);border-radius:12px;padding:1.5rem;max-width:520px;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem}
+h2{margin:0;font-size:1.25rem}p{margin:0;color:var(--sbc-text-secondary);line-height:1.45}
+.meta{font-size:.8rem;color:var(--sbc-text-muted);font-family:var(--sbc-font-mono,monospace)}
+.actions{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:.25rem}
+button{padding:.55rem 1rem;border-radius:8px;border:none;font-weight:700;cursor:pointer}
+.primary{background:var(--sbc-primary);color:var(--sbc-on-primary,#fff)}
+.secondary{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong)}
+</style><section class="gate" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p>${meta ? `<div class="meta">${escapeHtml(meta)}</div>` : ''}<div class="actions"><button type="button" class="primary" data-action="primary">${escapeHtml(defaults.primary)}</button><button type="button" class="secondary" data-action="secondary">${escapeHtml(defaults.secondary)}</button></div></section>`;
 
     root.querySelector('button[data-action="primary"]')?.addEventListener('click', () => {
       emitComponentEvent(this, 'sbc-compliance-action', {

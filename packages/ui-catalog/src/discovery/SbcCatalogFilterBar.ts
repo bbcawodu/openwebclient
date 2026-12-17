@@ -1,5 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
-import { renderDesignTokenCssBlock } from '@openwebclient/ui-kit/tokens';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Active faceted catalog filter selection emitted on `sbc-catalog-filter`. */
 export interface CatalogFilterState {
@@ -18,12 +18,13 @@ const DEFAULT_FILTER: CatalogFilterState = {
   genre: 'all',
 };
 
-const FILTER_CSS = `${renderDesignTokenCssBlock()}
-:host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px}
+const FILTER_CSS = `${SBC_INTERACTIVE_CSS}
+:host{display:block;font-family:var(--sbc-font-sans,system-ui,sans-serif);color:var(--sbc-text,#f5f7fa)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:10px}
 label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sbc-text-muted)}
-select,button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border);border-radius:8px;padding:6px 9px;font-size:12px}
+select,button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:6px;padding:6px 9px;font-size:12px}
 button{cursor:pointer;font-weight:700}
+select:hover,button:hover{border-color:rgba(255,255,255,.28);background:var(--sbc-surface-elevated)}
 `;
 
 /** Faceted catalog filter bar supporting Sub/Dub audio, media type, season, genre & sort. */
