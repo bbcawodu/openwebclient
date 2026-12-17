@@ -34,7 +34,9 @@ export interface PlayerElements {
 }
 
 export function formatTimecode(seconds: number): string {
-  const safe = Math.max(0, Math.floor(Number(seconds) || 0));
+  const num = Number(seconds);
+  const safe = Number.isFinite(num) ? Math.max(0, Math.floor(num)) : 0;
+
   const hrs = Math.floor(safe / 3600);
   const mins = Math.floor((safe % 3600) / 60);
   const secs = safe % 60;

@@ -110,7 +110,7 @@ export function renderThemeStyleSheet(theme: ThemeDefinition = activeTheme): str
     .map(([key, value]) => `  ${key}: ${value};`)
     .join('\n');
 
-  return `:root {\n${declarations}\n}
+  return `:root {\n  color-scheme: dark;\n${declarations}\n}
 @keyframes sbc-fade-up {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }

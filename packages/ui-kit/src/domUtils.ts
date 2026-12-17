@@ -141,7 +141,16 @@ export function escapeHtml(value: unknown): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Validates and strips CSS breakout characters from artwork URLs before `url('...')` interpolation. */
+export function sanitizeCssUrl(value: unknown): string {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  if (!/^(?:https?:\/\/|\/|\.\.?\/|data:image\/(?:png|jpeg|jpg|webp|avif|gif|svg\+xml);)/i.test(raw)) return '';
+  return raw.replace(/['"()\\\s]/g, '');
 }
 
 export function ensureShadowRoot(host: HTMLElement | null | undefined): ShadowRoot | null {

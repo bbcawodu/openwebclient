@@ -4,6 +4,7 @@ import {
   emitComponentEvent,
   ensureShadowRoot,
   escapeHtml,
+  sanitizeCssUrl,
 } from '@openwebclient/ui-kit/dom-utils';
 import { CONTENT_DETAILS_STYLES } from './contentDetailsStyles.ts';
 
@@ -59,8 +60,9 @@ export class SbcContentDetails extends BaseElement {
 
     const seasons = Array.isArray(item.seasons) ? item.seasons : [];
     const episodes = Array.isArray(item.episodes) ? item.episodes : [];
-    const backdropStyle = item.backdropUrl
-      ? `background-image: linear-gradient(120deg, rgba(11, 6, 23, 0.92), rgba(23, 13, 48, 0.84)), url('${escapeHtml(item.backdropUrl)}');`
+    const safeBackdrop = sanitizeCssUrl(item.backdropUrl);
+    const backdropStyle = safeBackdrop
+      ? `background-image: linear-gradient(120deg, rgba(11, 12, 16, 0.92), rgba(14, 16, 23, 0.82)), url('${safeBackdrop}');`
       : '';
 
     root.innerHTML = `
@@ -85,7 +87,7 @@ export class SbcContentDetails extends BaseElement {
               ? `<div class="seasons" role="tablist" aria-label="Seasons">${seasons
                   .map(
                     (s) =>
-                      `<button type="button" class="${s.id === item.activeSeasonId ? 'season-active' : ''}" data-season="${escapeHtml(s.id)}">${escapeHtml(s.title)}</button>`,
+                      `<button type="button" role="tab" aria-selected="${s.id === item.activeSeasonId ? 'true' : 'false'}" class="${s.id === item.activeSeasonId ? 'season-active' : ''}" data-season="${escapeHtml(s.id)}">${escapeHtml(s.title)}</button>`,
                   )
                   .join('')}</div>`
               : ''

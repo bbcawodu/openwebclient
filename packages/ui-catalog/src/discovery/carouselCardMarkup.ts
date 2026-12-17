@@ -1,4 +1,4 @@
-import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { escapeHtml, sanitizeCssUrl } from '@openwebclient/ui-kit/dom-utils';
 import { getActiveTheme } from '@openwebclient/ui-kit/theme';
 
 /** Focusable catalog rail card item rendered inside `SbcCarousel`. */
@@ -34,9 +34,9 @@ function pickArtworkGradient(seed: string): string {
 export function renderCarouselCardHtml(item: CarouselCardItem): string {
   const durText = item.durationLabel || '45m';
   const isLive = durText.toUpperCase() === 'LIVE' || item.kind?.toUpperCase() === 'LIVE';
-  const artUrl = item.posterUrl || (typeof item.backdropUrl === 'string' ? item.backdropUrl : '');
+  const artUrl = sanitizeCssUrl(item.posterUrl || (typeof item.backdropUrl === 'string' ? item.backdropUrl : ''));
   const thumbBg = artUrl
-    ? `background-image: url('${escapeHtml(artUrl)}'); background-size: cover; background-position: center;`
+    ? `background-image: url('${artUrl}'); background-size: cover; background-position: center;`
     : `background: ${pickArtworkGradient(`${item.id}-${item.title}`)};`;
 
   const progressPct =

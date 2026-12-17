@@ -21,7 +21,7 @@ export function applyVirtualKeyToQuery(currentQuery: string | undefined, key: st
   return `${base}${key || ''}`;
 }
 
-const SEARCH_ICO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
+const SEARCH_ICO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
 
 const SEARCH_CSS = `${SBC_INTERACTIVE_CSS}
 .wrap{font-family:var(--sbc-font-sans,system-ui,sans-serif);color:var(--sbc-text,#f5f7fa);display:grid;gap:.85rem}
