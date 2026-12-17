@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-catalog",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Catalog discovery rails, virtualized recycler, account/auth/server pickers & compliance/paywall flows.",
   "type": "module",
   "sideEffects": false,
