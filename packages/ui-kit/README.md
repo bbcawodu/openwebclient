@@ -2,16 +2,18 @@
 
 # @openwebclient/ui-kit
 
-**BaseElement/Shadow DOM utilities, granular theme/brand engine, design tokens, 8 atomic & 8 primitive <sbc-*> Web Components.**
+**BaseElement/Shadow DOM utilities, granular theme/brand engine, design tokens, 8 atomic & 11 primitive `<sbc-*>` Web Components.**
 
-![Version](https://img.shields.io/badge/version-0.1.2-0ea5e9.svg)
+![Version](https://img.shields.io/badge/version-0.1.10-0ea5e9.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
-**Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md) &nbsp;·&nbsp; [**🎬 Live Demo →**](../../DEMO.md)
+**Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**📋 Configuration & Data Contracts →**](#configuration--data-contracts) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md) &nbsp;·&nbsp; [**🎬 Live Demo →**](../../DEMO.md)
 
 </div>
 
 ---
+
+**Problem Solved:** Building multi-platform UI libraries without React or Vue requires SSR-safe `BaseElement` teardown (so `<video>`, `<img>`, timers, and observers never leak on low-RAM TVs), Shadow-DOM-piercing CSS custom properties, and responsive navigation chrome across Desktop Web, 10-foot Smart TV, and Mobile. `@openwebclient/ui-kit` supplies the foundational DOM layer, theme engine, and 19 reusable `<sbc-*>` components.
 
 - **Package Directory:** `packages/ui-kit/`
 - **Dependencies:** `@openwebclient/backend-contract`, `@openwebclient/core`, `@build-once-spa/runtime-base-path`
@@ -27,3 +29,60 @@ npm install @openwebclient/ui-kit
 - `@openwebclient/ui-kit/tokens`
 - `@openwebclient/ui-kit/theme`
 - `@openwebclient/ui-kit/dom-utils`
+
+---
+
+## Configuration & Data Contracts
+
+> **Plain-Language Key Terms:** **Shadow DOM** = encapsulated component DOM tree that still inherits `:root` CSS custom properties (`--sbc-*`) · **SSR-Safe `BaseElement`** = falls back to an empty base class in Node when `HTMLElement` is undefined · **Viewport Reclamation** = unloading off-screen image textures via `@openwebclient/core` `ViewportReclaimer` while keeping layout dimensions locked (`0.00` CLS).
+
+### Theme Engine & Device Presentation Options (`@openwebclient/ui-kit/theme`)
+
+| Function / Interface | Field | Type | Default | Valid Values / Semantics |
+| :--- | :--- | :--- | :--- | :--- |
+| `applyTheme` / `resolveTheme` | `themeOrId` | `ThemePresetId \| ThemeDefinition \| string` | `'midnight-cinema'` (`DEFAULT_THEME_ID`) | Built-in presets (`THEME_PRESETS`): `'midnight-cinema'`, `'solar-anime'`, `'golden-wind'`, `'obsidian-sky'`. Unknown string IDs fall back to `'midnight-cinema'`. |
+| `ThemeOverrides` | `palette` / `typography` / `shape` / `motion` / `brand` | Partial slice objects | `{}` | Deep-merged per slice via `composeTheme()` without mutating base preset; projects onto `--sbc-*` CSS custom properties and `<style id="sbc-active-theme-sheet">`. |
+| `ThemeBrand` | `accentMotif` | `'baroque-gold' \| 'cinema-glow' \| 'minimal'` | Preset default | Written to `data-sbc-motif` on `targetRoot` alongside `data-sbc-theme`. |
+| `applyTheme` | `targetRoot` | `ThemeTargetElementLike \| null` | `document.documentElement` (when `document` exists) | Pass `null` in Node/SSR to update in-memory active theme without DOM writes. |
+| `applyDeviceTargetPresentation` | `device` | `DevicePresentationContextLike` | **Required** | Sets `data-ui-mode` (`'desktop' \| 'mobile' \| 'tv'`), `data-device-target`, `data-client-class`, and `--sbc-safe-area-inset` (`max(0, safeAreaInsetPx)`). |
+| `setComponentTranslator` | `translator` | `ComponentTranslator \| null` | `null` | Global DI i18n lookup `(key, params?) => string`; `tComponent()` returns `fallback` when unset or untranslated. |
+
+### Primary Custom Element Contracts (`<sbc-*>`)
+
+| Tag | Key Properties / Attributes | Dispatched CustomEvents | Default / Notes |
+| :--- | :--- | :--- | :--- |
+| `<sbc-badge>` | Attrs: `label`, `tone` | — | `tone`: `'info'` (default), `'live'`, `'warn'`, `'danger'`, `'muted'`. |
+| `<sbc-button>` | Attrs: `label`, `variant`, `disabled` | `sbc-activate` (`{ label, variant }`) | `label: 'Action'`, `variant: 'primary' \| 'secondary'` (default `'primary'`). |
+| `<sbc-confirm-dialog>` | Attrs: `prompt`, `confirm-label`, `cancel-label`, `tone` | `sbc-confirm`, `sbc-cancel` | Accessible confirmation prompt for destructive/account actions. |
+| `<sbc-empty-state>` | Attrs: `title`, `message`, `action-label` | `sbc-empty-action` | Renders CTA button only when `action-label` is non-empty. |
+| `<sbc-media-card>` | Prop: `item` (`MediaCardData \| null`) | `sbc-card-select`, `sbc-select-item` | Escapes all text and sanitizes artwork URLs via `sanitizeCssUrl()`. |
+| `<sbc-pagination-bar>` | Attrs: `page`, `total-pages` | `sbc-page-change` | Emits requested page index on previous/next navigation. |
+| `<sbc-progress-bar>` | Attrs: `value`, `max`, `label` | — | Computes clamped `0..100` percentage via `computeProgressPercent()`. |
+| `<sbc-qr-code>` | Attrs: `value`, `size`, `caption` | — | Renders deterministic vector SVG QR matrix (`@openwebclient/core` `renderQrSvg`). |
+| `<sbc-spinner>` | Attrs: `label`, `size` | — | Accessible loading indicator with ARIA status label. |
+| `<sbc-side-nav>` | Props: `items`, `activePath`, `layout`, `collapsible`, `menuOpen`; Methods: `openMenu()`, `closeMenu()`, `toggleMenu()` | `sbc-navigate`, `sbc-nav-toggle` | `layout`: `'sidebar'` (default), `'top-bar'` (5 primary items + overflow), `'rail'` (TV 64px), `'drawer'` (mobile); `activePath: '/'`. |
+| `<sbc-modal>` | Attrs: `open`, `heading`, `body`, `confirm-label`, `cancel-label` | `sbc-modal-action` | Dialog surface toggling visibility from `open` attribute. |
+| `<sbc-responsive-image>` | Attrs: `src`, `alt`, `sizes`, `aspect-ratio`, `reclaim-offscreen`; Prop: `source` (`ResponsiveImageSource`) | — | Builds `srcset` via `buildSrcSet()` and optionally reclaims off-screen textures via `ViewportReclaimer`. |
+| `<sbc-cold-start-banner>` | Attrs: `heading`, `summary`, `cta-label`; Props: `steps`, `glossary`, `collapsed` | `sbc-cold-start-run`, `sbc-cold-start-step`, `sbc-cold-start-toggle` | Reusable `< 30s` onboarding & plain-language glossary banner primitive. |
+| `<sbc-before-after-card>` | Prop: `contrast` (`BeforeAfterContrast`) | — | Side-by-side status-quo vs. target delta card primitive. |
+| `<sbc-audit-trace-panel>` | Attrs: `heading`, `empty-message`; Prop: `entries` (`AuditTraceEntry[]`) | `sbc-audit-clear` | Live `ALLOW`/`DENY` policy and telemetry trace inspector. |
+| `<sbc-devtools-overlay>` | Props: `snapshot`, `open`, `compact` | `sbc-devtools-toggle`, `sbc-devtools-flag-toggle` | Progressive-disclosure telemetry & feature-flag drawer. |
+| `<sbc-notification-center>` | Prop: `notifications` (`NotificationItem[]`) | `sbc-dismiss-notification` | Renders dismissible toast stack. |
+| `<sbc-virtual-keyboard>` | — | `sbc-key-press` | 10-foot on-screen keyboard for Smart TVs & game consoles. |
+| `<sbc-app-version>` | Method: `loadManifest()` | — | Displays build version/SHA from `version.json` resolved via `@build-once-spa/runtime-base-path`. |
+
+### Resolution Precedence & Failure Modes
+
+- **Theme Slice Precedence (`composeTheme`):** Explicit `overrides.<slice>` fields > selected `THEME_PRESETS[themeOrId]` > `MIDNIGHT_CINEMA_THEME` (`'midnight-cinema'`). Under `@media (prefers-reduced-motion: reduce)`, `--sbc-duration-*` collapses to `1ms`, `--sbc-hover-lift` to `0px`, and `--sbc-hover-scale` to `1`.
+- **UI Mode Resolution (`resolveDeviceUiMode`):** `clientClass` in `['smart-tv', 'console']` → `'tv'` > `supportsTouch && !supportsPointer` or `targetId === 'mobile-web'` → `'mobile'` > `'desktop'`.
+- **Universal Teardown (`BaseElement.disconnectedCallback`):** Automatically runs registered cleanups, disconnects observers, clears timers, aborts `getCleanupSignal()`, pauses and clears `<video>`/`<audio>` `src` + calls `load()`, clears `<img>` textures, and decrements `getComponentMemoryStats().mountedCount`.
+- **XSS & URL Safety:** All string interpolations pass through `escapeHtml()`, and CSS background URLs pass through `sanitizeCssUrl()`.
+
+---
+
+## Where to Go Next
+
+You now have the complete configuration and data contract reference for `@openwebclient/ui-kit`.
+
+- **Higher-Level UI Packages:** [`@openwebclient/ui-player` →](../ui-player/README.md) · [`@openwebclient/ui-catalog` →](../ui-catalog/README.md) · [`@openwebclient/ui-ecosystem` →](../ui-ecosystem/README.md)
+- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/architecture.md) · [Visual Demo →](../../DEMO.md)
