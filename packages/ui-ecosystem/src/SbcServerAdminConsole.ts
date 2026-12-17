@@ -79,22 +79,8 @@ export class SbcServerAdminConsole extends BaseElement {
     const root = ensureShadowRoot(this);
     if (!root) return;
 
-    root.innerHTML = `
-      <style>
-        .console { background:${SBC_DESIGN_TOKENS.surface}; border:1px solid ${SBC_DESIGN_TOKENS.border}; border-radius:${SBC_DESIGN_TOKENS.radiusMd}; padding:1rem; color:${SBC_DESIGN_TOKENS.text}; font-family:${SBC_DESIGN_TOKENS.fontSans}; display:grid; gap:0.75rem; }
-        .tabs, .row { display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center; justify-content:space-between; }
-        .tabs { justify-content:flex-start; }
-        .muted { color:${SBC_DESIGN_TOKENS.textMuted}; font-size:0.82rem; }
-        .logs { background:${SBC_DESIGN_TOKENS.surfaceDeep}; padding:0.75rem; border-radius:${SBC_DESIGN_TOKENS.radiusSm}; font-family:${SBC_DESIGN_TOKENS.fontMono}; font-size:0.74rem; max-height:200px; overflow:auto; margin:0; }
-        button { padding:0.38rem 0.72rem; border-radius:${SBC_DESIGN_TOKENS.radiusSm}; border:1px solid ${SBC_DESIGN_TOKENS.borderStrong}; background:${SBC_DESIGN_TOKENS.surfaceAlt}; color:${SBC_DESIGN_TOKENS.text}; cursor:pointer; font-weight:600; font-size:0.8rem; }
-        button.active { background:${SBC_DESIGN_TOKENS.primary}; border-color:${SBC_DESIGN_TOKENS.accent}; }
-        button.danger { background:${SBC_DESIGN_TOKENS.danger}; border-color:${SBC_DESIGN_TOKENS.danger}; }
-      </style>
-      <section class="console" aria-label="${escapeHtml(tComponent('admin.console', 'Server Administration Dashboard'))}">
-        <div class="tabs">${TABS.map((t) => `<button type="button" class="${t === this._tab ? 'active' : ''}" data-tab="${t}">${t.toUpperCase()}</button>`).join('')}</div>
-        <div style="display:grid;gap:0.5rem;">${this.renderTabBody(this._state)}</div>
-      </section>
-    `;
+    const t = SBC_DESIGN_TOKENS;
+    root.innerHTML = `<style>.console{background:${t.surface};border:1px solid ${t.border};border-radius:${t.radiusMd};padding:1rem;color:${t.text};font-family:${t.fontSans};display:grid;gap:.75rem}.tabs,.row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;justify-content:space-between}.tabs{justify-content:flex-start}.muted{color:${t.textMuted};font-size:.82rem}.logs{background:${t.surfaceDeep};padding:.75rem;border-radius:${t.radiusSm};font-family:${t.fontMono};font-size:.74rem;max-height:200px;overflow:auto;margin:0}button{padding:.38rem .72rem;border-radius:${t.radiusSm};border:1px solid ${t.borderStrong};background:${t.surfaceAlt};color:${t.text};cursor:pointer;font-weight:600;font-size:.8rem}button.active{background:${t.primary};border-color:${t.accent}}button.danger{background:${t.danger};border-color:${t.danger}}</style><section class="console" aria-label="${escapeHtml(tComponent('admin.console', 'Server Administration Dashboard'))}"><div class="tabs">${TABS.map((tab) => `<button type="button" class="${tab === this._tab ? 'active' : ''}" data-tab="${tab}">${tab.toUpperCase()}</button>`).join('')}</div><div style="display:grid;gap:.5rem">${this.renderTabBody(this._state)}</div></section>`;
 
     root.querySelectorAll('button[data-tab]').forEach((b) =>
       b.addEventListener('click', () => {

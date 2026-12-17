@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -129,6 +130,113 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
     assert.equal(report.ok, true, JSON.stringify(report.checks, null, 2));
     if (!useBrowser) {
       t.diagnostic('Chrome binary unavailable; HTTP smoke checks verified.');
+    } else {
+      const chromeBin = findSystemChromeExecutable()!;
+      const chrome = spawn(
+        chromeBin,
+        ['--headless=new', '--no-sandbox', '--disable-gpu', '--window-size=1440,900', '--remote-debugging-port=0', 'about:blank'],
+        { stdio: ['ignore', 'ignore', 'pipe'] },
+      );
+      try {
+        const wsUrl = await new Promise<string>((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error('Timed out waiting for Chrome DevTools URL')), 8000);
+          let stderr = '';
+          chrome.stderr.on('data', (chunk: Buffer) => {
+            stderr += chunk.toString();
+            const m = /DevTools listening on (ws:\/\/\S+)/.exec(stderr);
+            if (m?.[1]) {
+              clearTimeout(timer);
+              resolve(m[1]);
+            }
+          });
+          chrome.once('exit', (code) => {
+            clearTimeout(timer);
+            reject(new Error(`Chrome exited early (${code}): ${stderr}`));
+          });
+        });
+
+        const listRes = await fetch(wsUrl.replace(/^ws:/, 'http:').replace(/\/devtools\/browser\/.*$/, '/json/list'));
+        const targets = (await listRes.json()) as Array<{ type?: string; webSocketDebuggerUrl?: string }>;
+        const pageWsUrl = targets.find((x) => x.type === 'page')?.webSocketDebuggerUrl;
+        assert.ok(pageWsUrl, 'Expected a debuggable headless Chromium page target');
+
+        const ws = new WebSocket(pageWsUrl);
+        await new Promise<void>((resolve, reject) => {
+          ws.addEventListener('open', () => resolve(), { once: true });
+          ws.addEventListener('error', (e) => reject(e), { once: true });
+        });
+
+        let seq = 0;
+        const sendCdp = (method: string, params: Record<string, unknown> = {}) =>
+          new Promise<Record<string, unknown>>((resolve, reject) => {
+            const id = ++seq;
+            const onMsg = (ev: MessageEvent) => {
+              const msg = JSON.parse(String(ev.data)) as { id?: number; result?: Record<string, unknown>; error?: { message?: string } };
+              if (msg.id !== id) return;
+              ws.removeEventListener('message', onMsg);
+              if (msg.error) reject(new Error(msg.error.message || 'CDP error'));
+              else resolve(msg.result ?? {});
+            };
+            ws.addEventListener('message', onMsg);
+            ws.send(JSON.stringify({ id, method, params }));
+          });
+
+        const evalJs = async (expression: string) => {
+          const res = await sendCdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+          return (res.result as { value?: unknown } | undefined)?.value;
+        };
+
+        await sendCdp('Page.enable');
+        await sendCdp('Page.navigate', { url: `${baseUrl}/previews/pr-142/?preview_token=workbench-qa` });
+        await new Promise((r) => setTimeout(r, 1100));
+
+        const ux = (await evalJs(`(async () => {
+          const dt = document.getElementById('devtools-overlay');
+          const trigger = dt?.shadowRoot?.querySelector('button[data-action="toggle"]');
+          trigger?.click();
+          await new Promise((r) => setTimeout(r, 120));
+          const drawer = dt?.shadowRoot?.querySelector('.drawer');
+          const drawerHeight = drawer ? Math.round(drawer.getBoundingClientRect().height) : 0;
+          const gwBtn = dt?.shadowRoot?.querySelector('button[data-theme="golden-wind"]');
+          gwBtn?.click();
+          await new Promise((r) => setTimeout(r, 120));
+          const appliedTheme = document.documentElement.getAttribute('data-sbc-theme');
+          dt?.shadowRoot?.querySelector('button.close-btn')?.click();
+          await new Promise((r) => setTimeout(r, 80));
+
+          const nav = document.getElementById('nav');
+          const liveBtn = nav?.shadowRoot?.querySelector('button[data-path="/live-tv"]');
+          liveBtn?.click();
+          await new Promise((r) => setTimeout(r, 150));
+          const guide = document.getElementById('live-tv-guide');
+          const tuneBtn = guide?.shadowRoot?.querySelector('button[data-action="tune"]');
+          tuneBtn?.click();
+          await new Promise((r) => setTimeout(r, 200));
+
+          const player = document.getElementById('player');
+          const selSub = player?.shadowRoot?.querySelector('#sel-sub');
+          if (selSub) {
+            selSub.value = 'en-US';
+            selSub.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          await new Promise((r) => setTimeout(r, 120));
+          const caption = player?.shadowRoot?.querySelector('#caption');
+          return {
+            drawerHeight,
+            appliedTheme,
+            captionDisplay: caption ? getComputedStyle(caption).display : 'none',
+            captionText: caption?.textContent?.trim() || '',
+          };
+        })()`)) as { drawerHeight: number; appliedTheme: string; captionDisplay: string; captionText: string };
+
+        ws.close();
+        assert.ok(ux.drawerHeight >= 400, `DevTools drawer must not be clipped by nav backdrop-filter (got ${ux.drawerHeight}px)`);
+        assert.equal(ux.appliedTheme, 'golden-wind', 'Clicking Golden Wind in DevTools must apply golden-wind theme');
+        assert.equal(ux.captionDisplay, 'block', 'Enabling CC on Live TV must display visible caption overlay');
+        assert.ok(ux.captionText.length > 0, 'Live TV caption overlay must contain non-empty text');
+      } finally {
+        chrome.kill('SIGKILL');
+      }
     }
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));

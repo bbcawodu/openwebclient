@@ -14,9 +14,29 @@ export interface PlayerDriverLike {
   loadStream(opts: Record<string, unknown>): Promise<{
     activeEngine: string;
     streamUrl: string;
-    adapter: { getAudioLanguages?(): string[] } | null;
+    adapter: {
+      getAudioLanguages?(): string[];
+      getTextTracks?(): ReadonlyArray<{ language?: string; label?: string | null; originalTextId?: string | null }>;
+    } | null;
   }>;
   destroy(): void;
+}
+
+export function extractTextTrackLabels(
+  adapterTracks?: ReadonlyArray<{ language?: string; label?: string | null; originalTextId?: string | null }> | null,
+  video?: { textTracks?: ArrayLike<{ kind?: string; language?: string; label?: string }> } | null,
+): string[] {
+  const out = new Set<string>();
+  for (const t of adapterTracks ?? []) {
+    const v = (t.language && t.language !== 'und' ? t.language : t.originalTextId || t.label || 'cc').trim();
+    if (v) out.add(v);
+  }
+  for (const t of Array.from(video?.textTracks ?? [])) {
+    if (t.kind && t.kind !== 'subtitles' && t.kind !== 'captions') continue;
+    const v = (t.language || t.label || '').trim();
+    if (v) out.add(v);
+  }
+  return Array.from(out);
 }
 
 export function syncSelectOptions(
@@ -58,14 +78,46 @@ export function syncCaption(
   state: PlayerViewState,
   manualCaption: string,
   cues: ReadonlyArray<SubtitleCue>,
+  liveCtx?: { liveStartPosSec?: number | null; streamTextTracks?: ReadonlyArray<string> },
 ): void {
   const el = els.caption;
   let text = manualCaption;
 
-  if (!text && state.subtitleTrack && state.subtitleTrack !== 'off' && cues.length > 0) {
-    text = getActiveCues(cues, state.positionSec || 0)
-      .map((c) => c.text)
-      .join('\n');
+  if (!text && state.subtitleTrack && state.subtitleTrack !== 'off') {
+    const pos = state.positionSec || 0;
+    if (cues.length > 0) {
+      let active = getActiveCues(cues, pos);
+      const startOffset = liveCtx?.liveStartPosSec ?? null;
+      if (active.length === 0 && state.isLive && startOffset !== null && startOffset > 0) {
+        active = getActiveCues(cues, Math.max(0, pos - startOffset));
+      }
+      text = active.map((c) => c.text).join('\n');
+    }
+
+    const nativeTracks = els.video?.textTracks;
+    let hasShowingNative = false;
+
+    if (nativeTracks && nativeTracks.length > 0) {
+      for (const track of Array.from(nativeTracks)) {
+        if (track.mode === 'showing') hasShowingNative = true;
+        if (!text && track.mode === 'hidden' && track.activeCues && track.activeCues.length > 0) {
+          text = Array.from(track.activeCues)
+            .map((c) => ('text' in c && typeof c.text === 'string' ? c.text : ''))
+            .filter(Boolean)
+            .join('\n');
+        }
+      }
+    }
+
+    if (
+      !text &&
+      state.isLive &&
+      cues.length === 0 &&
+      !hasShowingNative &&
+      (liveCtx?.streamTextTracks?.length ?? 0) === 0
+    ) {
+      text = `CC (${state.subtitleTrack}) · Broadcast provides no embedded caption track`;
+    }
   }
 
   if (!text) {

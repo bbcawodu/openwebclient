@@ -16,6 +16,9 @@ export interface VideoPlayerHostLike extends EventTarget {
   _streamGatewayUrl?: string | null;
   _state: PlayerViewState;
   _cues: SubtitleCue[];
+  _liveStartPosSec?: number | null;
+  _streamTextTracks?: string[];
+  _unbindTracks?: (() => void) | null;
   _skipSegments?: SkipSegment[];
   _autoSkipIntros?: boolean;
   _assBridge?: LibassSubtitleBridge | null;

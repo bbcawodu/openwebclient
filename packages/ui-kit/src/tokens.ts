@@ -1,10 +1,6 @@
 import { GOLDEN_WIND_THEME, themeToCssVariables } from './theme/index.ts';
 
-/**
- * Canonical CSS custom-property design tokens for all `sbc-*` Web Components.
- * Consuming applications can override any `--sbc-*` custom property on `:root`
- * or call `applyTheme(...)` to re-theme colors, motion, shape, and brand surfaces live.
- */
+/** Canonical CSS custom-property design tokens (`--sbc-*`) for all `sbc-*` Web Components. */
 export const SBC_DESIGN_TOKENS = Object.freeze({
   canvas: 'var(--sbc-canvas, #0b0617)',
   canvasGradient: `var(--sbc-canvas-gradient, ${GOLDEN_WIND_THEME.palette.canvasGradient})`,

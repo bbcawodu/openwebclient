@@ -1,6 +1,16 @@
 import type { VideoCapabilityProfile } from '@openwebclient/platform/types';
 import type { DrmConfigInput } from '@openwebclient/media-core/types';
 
+/** Minimal Shaka text track descriptor exposed for live and VOD caption selection. */
+export interface ShakaTextTrackLike {
+  id?: number;
+  language?: string;
+  label?: string | null;
+  originalTextId?: string | null;
+  mimeType?: string | null;
+  active?: boolean;
+}
+
 /** Structural contract for a Shaka Player instance controlling ABR, audio, and text tracks. */
 export interface ShakaPlayerInstanceLike {
   attach?(video: unknown): Promise<void>;
@@ -11,9 +21,10 @@ export interface ShakaPlayerInstanceLike {
   getVariantTracks?(): Array<{ active?: boolean; height?: number; bandwidth?: number; videoCodec?: string }>;
   getAudioLanguages?(): string[];
   selectAudioLanguage?(lang: string): void;
-  getTextTracks?(): unknown[];
+  getTextTracks?(): ShakaTextTrackLike[];
   setTextTrackVisibility?(visible: boolean): void;
   selectTextLanguage?(lang: string): void;
+  selectTextTrack?(track: ShakaTextTrackLike): void;
   getStats?(): unknown;
   destroy?(): Promise<void> | void;
 }

@@ -1,4 +1,20 @@
-import type { PlaybackEngine } from '../src/index.ts';
+import type { PlaybackEngine, PlaybackState } from '../src/index.ts';
+
+/** Merges updated engine state without stomping live playhead position or adaptive stream tracks. */
+export function mergeWorkbenchPlayerState(
+  next: PlaybackState,
+  current: { positionSec: number; durationSec: number; audioTracks: string[]; subtitleTracks: string[] },
+  streamLoaded: boolean,
+): PlaybackState {
+  if (!streamLoaded) return next;
+  return {
+    ...next,
+    positionSec: current.positionSec,
+    durationSec: current.durationSec || next.durationSec,
+    audioTracks: current.audioTracks.length > 1 ? current.audioTracks : next.audioTracks,
+    subtitleTracks: current.subtitleTracks.length > 2 ? current.subtitleTracks : next.subtitleTracks,
+  };
+}
 
 /** Command payload emitted by `sbc-video-player` transport controls in the workbench. */
 export interface WorkbenchPlayerActionDetail {

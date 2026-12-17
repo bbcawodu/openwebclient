@@ -16,7 +16,8 @@ import { createVideoElementDriver } from '@openwebclient/media-shaka/driver/inde
 import type { ShakaModuleLike } from '@openwebclient/media-shaka/shaka/index';
 import type { DeviceContext } from '@openwebclient/platform/types';
 import type { VideoPlayerHostLike } from './bindControlEvents.ts';
-import type { PlayerDriverLike } from './playerViewSync.ts';
+import { extractTextTrackLabels, type PlayerDriverLike } from './playerViewSync.ts';
+import { readStoredGatewayUrl } from './sourceLauncherHelpers.ts';
 
 /** Stream URL, format, DRM, subtitle, ASS/JASSUB, MediaSegments, and `.bif` options passed to `loadMedia()`. */
 export interface LoadPlayerMediaOptions {
@@ -36,17 +37,6 @@ export interface LoadPlayerMediaOptions {
   bifBuffer?: Uint8Array | ArrayBuffer | ArrayBufferView | null;
   autoplay?: boolean;
   streamGatewayUrl?: string | null;
-}
-
-const STREAM_GATEWAY_STORAGE_KEY = 'openclient.streamGatewayUrl';
-
-function readStoredGatewayUrl(): string | null {
-  try {
-    if (typeof localStorage === 'undefined') return null;
-    return localStorage.getItem(STREAM_GATEWAY_STORAGE_KEY)?.trim() || null;
-  } catch {
-    return null;
-  }
 }
 
 function resolveOptionalNetworkSource(
@@ -106,9 +96,14 @@ export async function loadPlayerMedia(
   if (!host._els?.video || !streamUrl) return null;
 
   host._errorMessage = '';
+  host._liveStartPosSec = null;
+  host._streamTextTracks = [];
+  host._unbindTracks?.();
+  host._unbindTracks = null;
+
   host._skipSegments = [...skipSegments];
   if (typeof autoSkipIntros === 'boolean') host._autoSkipIntros = autoSkipIntros;
-  const effectiveGateway = streamGatewayUrl ?? host._streamGatewayUrl ?? readStoredGatewayUrl();
+  const effectiveGateway = streamGatewayUrl ?? host._streamGatewayUrl ?? (readStoredGatewayUrl() || null);
 
   let resolved: ParsedNetworkStream | null = null;
   try {
@@ -168,10 +163,32 @@ export async function loadPlayerMedia(
     });
 
     host._qos = host._driver.getQos();
-    const shakaLangs = result.adapter?.getAudioLanguages?.();
-    if (Array.isArray(shakaLangs) && shakaLangs.length > 0) {
-      host._state = { ...host._state, audioTracks: shakaLangs };
-    }
+    const syncDiscoveredTracks = (): void => {
+      const shakaLangs = result.adapter?.getAudioLanguages?.();
+      const textLabels = extractTextTrackLabels(result.adapter?.getTextTracks?.(), host._els?.video);
+      host._streamTextTracks = textLabels;
+
+      const nextAudio = Array.isArray(shakaLangs) && shakaLangs.length > 0 ? shakaLangs : host._state.audioTracks;
+      const mergedSubs = Array.from(
+        new Set([
+          'off',
+          ...textLabels,
+          ...(host._cues.length > 0 ? ['en-US'] : []),
+          ...(textLabels.length === 0 ? host._state.subtitleTracks : []),
+        ]),
+      );
+
+      host._state = { ...host._state, audioTracks: nextAudio, subtitleTracks: mergedSubs };
+      if (host._state.subtitleTrack && host._state.subtitleTrack !== 'off') {
+        host._driver?.selectTextTrack(host._state.subtitleTrack);
+      }
+    };
+
+    syncDiscoveredTracks();
+    host._unbindTracks = eventBus?.on('player:tracks-changed', () => {
+      syncDiscoveredTracks();
+      host.updateView();
+    }) ?? null;
 
     host.updateView();
 
