@@ -27,20 +27,23 @@ describe('Granular Styling & Brand Theme Layer', () => {
     resetThemeManager();
   });
 
-  it('should default to the vibrant Golden Wind preset and expose all 4 built-in presets', () => {
-    assert.equal(DEFAULT_THEME_ID, 'golden-wind');
-    assert.equal(getActiveTheme().id, 'golden-wind');
+  it('should default to the neutral Midnight Cinema preset and expose all 4 built-in presets', () => {
+    assert.equal(DEFAULT_THEME_ID, 'midnight-cinema');
+    assert.equal(getActiveTheme().id, 'midnight-cinema');
+    assert.equal(MIDNIGHT_CINEMA_THEME.palette.canvas, '#0b0c10');
+    assert.equal(MIDNIGHT_CINEMA_THEME.palette.primary, '#e50914');
     assert.equal(GOLDEN_WIND_THEME.palette.primary, '#ffd447');
     assert.equal(GOLDEN_WIND_THEME.palette.accent, '#ff2a85');
     assert.equal(GOLDEN_WIND_THEME.palette.highlight, '#00e5ff');
     assert.equal(GOLDEN_WIND_THEME.brand.badgeText, 'VENTO AUREO');
 
     const ids = listThemePresets().map((p) => p.id);
-    assert.deepEqual(ids, ['golden-wind', 'solar-anime', 'midnight-cinema', 'obsidian-sky']);
+    assert.deepEqual(ids, ['midnight-cinema', 'solar-anime', 'golden-wind', 'obsidian-sky']);
     assert.equal(resolveTheme('solar-anime'), SOLAR_ANIME_THEME);
     assert.equal(resolveTheme('midnight-cinema'), MIDNIGHT_CINEMA_THEME);
+    assert.equal(resolveTheme('golden-wind'), GOLDEN_WIND_THEME);
     assert.equal(resolveTheme('obsidian-sky'), OBSIDIAN_SKY_THEME);
-    assert.equal(resolveTheme('unknown-preset-id'), GOLDEN_WIND_THEME);
+    assert.equal(resolveTheme('unknown-preset-id'), MIDNIGHT_CINEMA_THEME);
   });
 
   it('should support granular single-slice overrides without mutating the base preset', () => {

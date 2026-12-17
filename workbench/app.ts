@@ -111,6 +111,7 @@ function renderState(): void {
   }
 
   if (navEl) {
+    navEl.layout = pres.uiMode === 'desktop' ? 'top-bar' : pres.uiMode === 'tv' ? 'rail' : 'drawer';
     navEl.collapsible = pres.uiMode === 'mobile';
     navEl.activePath = route.startsWith('/items/') ? '/player' : route;
   }

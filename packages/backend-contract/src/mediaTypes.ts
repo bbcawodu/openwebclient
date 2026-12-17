@@ -49,6 +49,10 @@ export interface MediaItem {
   number?: string;
   streamUrl?: string;
   streamFormat?: string;
+  posterUrl?: string;
+  backdropUrl?: string;
+  previewUrl?: string;
+  progressPct?: number;
   [key: string]: unknown;
 }
 
@@ -91,4 +95,8 @@ export interface RawMediaItemInput {
   number?: string;
   streamUrl?: string;
   streamFormat?: string;
+  posterUrl?: string;
+  backdropUrl?: string;
+  previewUrl?: string;
+  progressPct?: number;
 }

@@ -1,4 +1,4 @@
-import { DEFAULT_THEME_ID, GOLDEN_WIND_THEME, THEME_PRESETS } from './presets.ts';
+import { DEFAULT_THEME_ID, MIDNIGHT_CINEMA_THEME, THEME_PRESETS } from './presets.ts';
 import type {
   ThemeChangeListener,
   ThemeDefinition,
@@ -9,7 +9,7 @@ import type {
 
 const THEME_STYLE_ELEMENT_ID = 'sbc-active-theme-sheet';
 const listeners = new Set<ThemeChangeListener>();
-let activeTheme: ThemeDefinition = GOLDEN_WIND_THEME;
+let activeTheme: ThemeDefinition = MIDNIGHT_CINEMA_THEME;
 
 function isPresetId(value: string): value is ThemePresetId {
   return Object.prototype.hasOwnProperty.call(THEME_PRESETS, value);
@@ -39,7 +39,7 @@ export function resolveTheme(
 ): ThemeDefinition {
   const base =
     typeof themeOrId === 'string'
-      ? (isPresetId(themeOrId) ? THEME_PRESETS[themeOrId] : GOLDEN_WIND_THEME)
+      ? (isPresetId(themeOrId) ? THEME_PRESETS[themeOrId] : MIDNIGHT_CINEMA_THEME)
       : themeOrId;
 
   return overrides ? composeTheme(base, overrides) : base;
@@ -209,5 +209,5 @@ export function subscribeTheme(listener: ThemeChangeListener): () => void {
 /** Resets active theme state and subscribers for deterministic unit tests. */
 export function resetThemeManager(): void {
   listeners.clear();
-  activeTheme = GOLDEN_WIND_THEME;
+  activeTheme = MIDNIGHT_CINEMA_THEME;
 }

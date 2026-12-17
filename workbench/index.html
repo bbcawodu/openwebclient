@@ -15,51 +15,43 @@
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        background: var(--sbc-canvas, #0b0617);
-        background-image: var(--sbc-canvas-gradient, linear-gradient(155deg, #090414 0%, #140a2b 52%, #1d0d3a 100%));
+        background: var(--sbc-canvas, #0b0c10);
+        background-image: var(--sbc-canvas-gradient, linear-gradient(180deg, #0b0c10 0%, #0e1017 100%));
         background-attachment: fixed;
-        color: var(--sbc-text, #fff9ec);
+        color: var(--sbc-text, #f5f7fa);
         font-family: var(--sbc-font-sans, system-ui, -apple-system, sans-serif);
       }
-      .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
-      @media (max-width: 780px) { .shell { grid-template-columns: 1fr; } }
-      main { padding: 1.35rem 2.15rem 2.75rem; display: flex; flex-direction: column; gap: 1.35rem; min-width: 0; }
-      .topbar {
-        display: flex; justify-content: space-between; align-items: center;
-        flex-wrap: wrap; gap: 0.9rem; padding-bottom: 0.95rem;
-        border-bottom: 1px solid var(--sbc-border, rgba(255, 212, 71, 0.24));
-      }
-      .topbar-title { display: flex; flex-direction: column; gap: 0.2rem; }
-      .topbar-title strong {
-        font-family: var(--sbc-font-display, system-ui, sans-serif);
-        font-size: 1.12rem; font-weight: 900; letter-spacing: -0.02em;
-        color: var(--sbc-text, #fff9ec);
-      }
-      .topbar-hint { font-size: 0.84rem; color: var(--sbc-text-muted, #c5a8e6); }
-      .controls { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+      .shell { display: flex; flex-direction: column; min-height: 100vh; }
+      main { padding: 1.5rem 2.25rem 3rem; display: flex; flex-direction: column; gap: 1.35rem; min-width: 0; flex: 1; }
+      .workbench-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+      .nav-actions { display: inline-flex; align-items: center; gap: 0.5rem; }
       .capability-strip {
-        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-        gap: 0.6rem; padding: 0.62rem 1rem; border-radius: var(--sbc-radius-md, 14px);
-        background: linear-gradient(95deg, rgba(255, 212, 71, 0.12), rgba(255, 42, 133, 0.14), rgba(0, 229, 255, 0.1));
-        border: 1px solid var(--sbc-border, rgba(255, 212, 71, 0.26));
-        font-size: 0.82rem; font-weight: 700; color: var(--sbc-text, #fff9ec);
+        display: none; align-items: center; justify-content: space-between; flex-wrap: wrap;
+        gap: 0.6rem; padding: 0.55rem 0.9rem; border-radius: var(--sbc-radius-md, 10px);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--sbc-border, rgba(255, 255, 255, 0.08));
+        font-size: 0.78rem; font-weight: 600; color: var(--sbc-text-muted, #8b93a4);
       }
-      .capability-pill { color: var(--sbc-primary, #ffd447); }
-      .source-pill { color: var(--sbc-highlight, #00e5ff); }
-      html[data-ui-mode="tv"] body { font-size: 1.14rem; }
+      html[data-ui-mode="tv"] body { font-size: 1.12rem; }
       html[data-ui-mode="tv"] .shell {
-        padding: var(--sbc-safe-area-inset, 32px); grid-template-columns: 245px 1fr;
-        border: 2px dashed rgba(255, 212, 71, 0.35);
+        display: flex; flex-direction: row;
+        padding: var(--sbc-safe-area-inset, 32px);
       }
-      html[data-ui-mode="tv"] :focus-visible { outline: 3px solid var(--sbc-border-accent, #ffd447); outline-offset: 3px; }
+      html[data-ui-mode="tv"] :focus-visible { outline: 2px solid var(--sbc-border-accent, #ffffff); outline-offset: 3px; }
       html[data-ui-mode="mobile"] .shell {
-        position: relative;
-        grid-template-columns: 1fr; max-width: 430px; margin: 1rem auto;
-        min-height: calc(100vh - 2rem); border: 2px solid var(--sbc-border-accent, #ffd447);
-        border-radius: 28px; overflow: hidden; box-shadow: var(--sbc-hero-shadow, 0 24px 60px rgba(8, 2, 24, 0.8));
+        position: relative; width: 100%;
+        max-width: 430px; margin: 1rem auto;
+        min-height: calc(100vh - 2rem); border: 1px solid var(--sbc-border-strong, rgba(255, 255, 255, 0.16));
+        border-radius: 28px; overflow-x: hidden; box-shadow: var(--sbc-hero-shadow, 0 24px 64px rgba(0, 0, 0, 0.72));
       }
-      html[data-ui-mode="mobile"] main { padding: 1rem 1.05rem 2rem; }
-      .panel { display: none; flex-direction: column; gap: 1.25rem; }
+      @media (max-width: 520px) {
+        html[data-ui-mode="mobile"] .shell {
+          max-width: 100%; margin: 0; min-height: 100vh; border: none; border-radius: 0;
+        }
+      }
+      html[data-ui-mode="mobile"] main { padding: 1rem 1rem 2rem; width: 100%; max-width: 100%; }
+      .panel { display: none; flex-direction: column; gap: 1.25rem; min-width: 0; max-width: 100%; }
+      sbc-hero, sbc-carousel { display: block; min-width: 0; max-width: 100%; }
       .panel.active {
         display: flex;
         animation: sbc-fade-up var(--sbc-duration-base, 240ms) var(--sbc-ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
@@ -95,22 +87,16 @@
   </head>
   <body>
     <div class="shell">
-      <sbc-side-nav id="nav"></sbc-side-nav>
+      <sbc-side-nav id="nav" layout="top-bar">
+        <div slot="actions" class="nav-actions">
+          <sbc-devtools-overlay id="devtools-overlay" compact></sbc-devtools-overlay>
+        </div>
+      </sbc-side-nav>
       <main>
-        <header class="topbar">
-          <div class="topbar-title">
-            <strong>OpenClient Component Workbench</strong>
-            <span class="topbar-hint" id="panel-hint">Open-source Anime, Classic Boxing, Combat Sports, Sci-Fi &amp; Comics/Manga — use LRUD arrows or click any title.</span>
-          </div>
-          <div class="controls">
-            <sbc-app-version></sbc-app-version>
-            <sbc-devtools-overlay id="devtools-overlay"></sbc-devtools-overlay>
-          </div>
-        </header>
-
+        <span class="workbench-sr">OpenClient Component Workbench</span>
         <div class="capability-strip" id="capability-strip">
-          <span class="capability-pill" id="device-capability-summary">Desktop Browser · Widescreen</span>
-          <span class="source-pill" id="backend-capability-summary">Jellyfin Server DI</span>
+          <span id="device-capability-summary">Desktop Browser · Widescreen</span>
+          <span id="backend-capability-summary">Jellyfin Server DI</span>
         </div>
 
         <sbc-notification-center id="notifications"></sbc-notification-center>

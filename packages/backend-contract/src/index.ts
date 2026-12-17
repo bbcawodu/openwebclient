@@ -6,6 +6,7 @@ export * from './httpErrors.ts';
 export * from './httpRetry.ts';
 export * from './inMemory/index.ts';
 export * from './mediaTypes.ts';
+export * from './seedArtwork.ts';
 export * from './seedData.ts';
 export * from './serverRegistry.ts';
 export * from './types.ts';

@@ -1,11 +1,12 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
-import { DEVTOOLS_OVERLAY_STYLES } from './devToolsStyles.ts';
+import {
+  DEVTOOLS_OVERLAY_STYLES,
+  DEVTOOLS_SLIDERS_SVG,
+  renderDevToolsPillGroup,
+  type DevToolsOptionItem,
+} from './devToolsStyles.ts';
 
-/** Selectable option rendered as an LRUD-safe pill button inside `<sbc-devtools-overlay>`. */
-export interface DevToolsOptionItem {
-  readonly id: string;
-  readonly label: string;
-}
+export type { DevToolsOptionItem } from './devToolsStyles.ts';
 
 /** Diagnostic snapshot of theme, target, backend source, feature flags, QoS metrics, and recent events. */
 export interface DevToolsSnapshot {
@@ -24,27 +25,10 @@ export interface DevToolsSnapshot {
   recentEvents?: ReadonlyArray<{ eventName: string; timestamp?: number }>;
 }
 
-function renderPillGroup(
-  kind: 'theme' | 'target' | 'source',
-  label: string,
-  activeId: string | undefined,
-  options: ReadonlyArray<DevToolsOptionItem> | undefined,
-): string {
-  if (!options || options.length === 0) return '';
-
-  const buttons = options
-    .map((opt) => {
-      const active = opt.id === activeId;
-      return `<button type="button" class="pill" role="radio" aria-checked="${active ? 'true' : 'false'}" data-focusable="true" data-${kind}="${escapeHtml(opt.id)}">${escapeHtml(opt.label)}</button>`;
-    })
-    .join('');
-
-  return `<div class="sec"><span class="sec-label">${escapeHtml(label)}</span><div class="pill-grid" role="radiogroup" aria-label="${escapeHtml(label)}">${buttons}</div></div>`;
-}
-
 export class SbcDevToolsOverlay extends BaseElement {
   private _snapshot: DevToolsSnapshot = {};
   private _open = false;
+  private _compact = false;
 
   set snapshot(val: DevToolsSnapshot | null | undefined) {
     this._snapshot = val ?? {};
@@ -60,7 +44,20 @@ export class SbcDevToolsOverlay extends BaseElement {
     return this._open;
   }
 
+  set compact(val: boolean) {
+    const next = Boolean(val);
+    if (this._compact === next) return;
+    this._compact = next;
+    this.toggleAttribute?.('compact', next);
+    this.render();
+  }
+
+  get compact(): boolean {
+    return this._compact;
+  }
+
   connectedCallback(): void {
+    if (this.hasAttribute?.('compact')) this._compact = true;
     this.render();
   }
 
@@ -77,16 +74,18 @@ export class SbcDevToolsOverlay extends BaseElement {
     const s = this._snapshot;
     const flags = Object.entries(s.flags || {});
     const events = (s.recentEvents || []).slice(-10);
-    const themeGroup = renderPillGroup('theme', 'Theme Preset', s.themeId, s.themeOptions);
-    const targetGroup = renderPillGroup('target', 'Device Target', s.targetId, s.targetOptions);
-    const sourceGroup = renderPillGroup('source', 'Backend Source', s.backendFlavor, s.backendOptions);
+    const themeGroup = renderDevToolsPillGroup('theme', 'Theme Preset', s.themeId, s.themeOptions);
+    const targetGroup = renderDevToolsPillGroup('target', 'Device Target', s.targetId, s.targetOptions);
+    const sourceGroup = renderDevToolsPillGroup('source', 'Backend Source', s.backendFlavor, s.backendOptions);
+
+    const triggerInner = this._compact
+      ? DEVTOOLS_SLIDERS_SVG
+      : `<span class="trigger-dot" aria-hidden="true"></span><span>${this._open ? 'Close Lab' : 'DevTools'}</span><span class="kbd">Shift+D</span>`;
 
     root.innerHTML = `
       <style>${DEVTOOLS_OVERLAY_STYLES}</style>
-      <button type="button" class="trigger" data-action="toggle" data-focusable="true" aria-expanded="${this._open ? 'true' : 'false'}" aria-label="Open Developer Tools">
-        <span class="trigger-dot" aria-hidden="true"></span>
-        <span>${this._open ? 'Close Lab' : 'DevTools'}</span>
-        <span class="kbd">Shift+D</span>
+      <button type="button" class="trigger ${this._compact ? 'compact' : ''}" data-action="toggle" data-focusable="true" aria-expanded="${this._open ? 'true' : 'false'}" aria-label="Open Developer Tools (Shift+D)" title="Developer Tools (Shift+D)">
+        ${triggerInner}
       </button>
       ${
         this._open

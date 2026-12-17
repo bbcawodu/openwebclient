@@ -5,48 +5,30 @@ import {
   escapeHtml,
 } from '../domUtils.ts';
 import { getActiveTheme, subscribeTheme } from '../theme/index.ts';
+import {
+  CHEVRON_DOWN_SVG,
+  CLOSE_ICON_SVG,
+  DEFAULT_NAV_ITEMS,
+  MENU_ICON_SVG,
+  renderNavButtonHtml,
+  type SideNavItem,
+} from './sideNavIcons.ts';
 import { SIDE_NAV_STYLES } from './sideNavStyles.ts';
 
-/** Route path and label entry rendered as a navigation destination in `SbcSideNav`. */
-export interface SideNavItem {
-  path: string;
-  label: string;
-}
+export type { SideNavItem } from './sideNavIcons.ts';
 
-const DEFAULT_NAV_ITEMS: ReadonlyArray<SideNavItem> = Object.freeze([
-  { path: '/', label: 'Home' },
-  { path: '/browse', label: 'Browse' },
-  { path: '/source', label: 'Open Media' },
-  { path: '/search', label: 'Search' },
-  { path: '/watchlist', label: 'Watchlist' },
-  { path: '/settings', label: 'Settings' },
-]);
+/** Adaptive navigation layout mode for desktop web, 10-foot TV, mobile, and classic sidebar shells. */
+export type SideNavLayout = 'top-bar' | 'rail' | 'drawer' | 'sidebar';
 
-const ROUTE_ICONS: Readonly<Record<string, string>> = Object.freeze({
-  '/': '🏠',
-  '/browse': '🎬',
-  '/source': '📂',
-  '/books': '📚',
-  '/player': '▶',
-  '/search': '🔍',
-  '/watchlist': '🔖',
-  '/history': '🕘',
-  '/live-tv': '📡',
-  '/libraries': '🗂',
-  '/profiles': '👤',
-  '/downloads': '⬇',
-  '/syncplay': '👥',
-  '/cast': '📺',
-  '/plans': '⭐',
-  '/settings': '⚙',
-  '/admin': '🛠',
-});
+const TOP_BAR_PRIMARY_LIMIT = 5;
 
 export class SbcSideNav extends BaseElement {
   private _items: ReadonlyArray<SideNavItem> | null = null;
   private _activePath = '/';
   private _collapsible = false;
   private _menuOpen = false;
+  private _layout: SideNavLayout = 'sidebar';
+  private _moreOpen = false;
 
   set items(list: ReadonlyArray<SideNavItem> | null | undefined) {
     this._items = Array.isArray(list) ? list : [];
@@ -55,6 +37,27 @@ export class SbcSideNav extends BaseElement {
 
   set activePath(path: string | null | undefined) {
     this._activePath = path || '/';
+    this.render();
+  }
+
+  get layout(): SideNavLayout {
+    return this._layout;
+  }
+
+  set layout(value: SideNavLayout) {
+    const next: SideNavLayout =
+      value === 'top-bar' || value === 'rail' || value === 'drawer' ? value : 'sidebar';
+    if (this._layout === next) return;
+
+    this._layout = next;
+    this._moreOpen = false;
+    this.setAttribute?.('layout', next);
+
+    if (next !== 'drawer' && !this._collapsible && this._menuOpen) {
+      this._menuOpen = false;
+      this.toggleAttribute?.('menu-open', false);
+    }
+
     this.render();
   }
 
@@ -107,6 +110,10 @@ export class SbcSideNav extends BaseElement {
   }
 
   connectedCallback(): void {
+    const attrLayout = this.getAttribute?.('layout');
+    if (attrLayout === 'top-bar' || attrLayout === 'rail' || attrLayout === 'drawer') {
+      this._layout = attrLayout;
+    }
     this.registerCleanup(subscribeTheme(() => this.render()));
     this.render();
   }
@@ -120,6 +127,11 @@ export class SbcSideNav extends BaseElement {
     const activeItem = items.find((item) => item.path === active) ?? items[0];
     const { brand } = getActiveTheme();
 
+    const useTopBarOverflow = this._layout === 'top-bar' && items.length > TOP_BAR_PRIMARY_LIMIT;
+    const primaryItems = useTopBarOverflow ? items.slice(0, TOP_BAR_PRIMARY_LIMIT) : items;
+    const overflowItems = useTopBarOverflow ? items.slice(TOP_BAR_PRIMARY_LIMIT) : [];
+    const overflowHasActive = overflowItems.some((item) => item.path === active);
+
     root.innerHTML = `
       <style>${SIDE_NAV_STYLES}</style>
       <div class="mobile-bar">
@@ -131,7 +143,7 @@ export class SbcSideNav extends BaseElement {
             aria-expanded="${this._menuOpen ? 'true' : 'false'}"
             aria-controls="sbc-primary-nav"
             aria-label="${this._menuOpen ? 'Close navigation menu' : 'Open navigation menu'}"
-          >☰ Menu</button>
+          >${MENU_ICON_SVG}<span>Menu</span></button>
           <span class="emblem" aria-hidden="true">${escapeHtml(brand.logoMark)}</span>
           <span class="brand-name">${escapeHtml(brand.appName)}</span>
         </div>
@@ -145,25 +157,42 @@ export class SbcSideNav extends BaseElement {
             <span class="brand-name">${escapeHtml(brand.appName)}</span>
             <span class="brand-sub">${escapeHtml(brand.tagline)}</span>
           </span>
-          <button type="button" class="close-btn" data-nav-close="true" aria-label="Close navigation menu">✕</button>
+          <button type="button" class="close-btn" data-nav-close="true" aria-label="Close navigation menu">${CLOSE_ICON_SVG}</button>
         </div>
-        ${items
-          .map((item) => {
-            const ico = ROUTE_ICONS[item.path] ?? '•';
-            const isActive = item.path === active;
-            return `<button type="button" class="${isActive ? 'active' : ''}" aria-current="${isActive ? 'page' : 'false'}" data-path="${escapeHtml(item.path)}"><span class="ico" aria-hidden="true">${ico}</span><span>${escapeHtml(item.label)}</span></button>`;
-          })
-          .join('')}
+        <div class="nav-links">
+          ${primaryItems.map((item) => renderNavButtonHtml(item, active)).join('')}
+          ${
+            overflowItems.length > 0
+              ? `<div class="more-wrap" data-open="${this._moreOpen ? 'true' : 'false'}">
+                  <button type="button" class="more-toggle ${overflowHasActive ? 'active' : ''}" data-more-toggle="true" aria-expanded="${this._moreOpen ? 'true' : 'false'}">
+                    <span>More</span>${CHEVRON_DOWN_SVG}
+                  </button>
+                  <div class="more-panel" role="menu">
+                    ${overflowItems.map((item) => renderNavButtonHtml(item, active)).join('')}
+                  </div>
+                </div>`
+              : ''
+          }
+        </div>
+        <div class="actions-slot"><slot name="actions"></slot></div>
       </nav>
     `;
 
     root.querySelector('[data-nav-toggle]')?.addEventListener('click', () => this.toggleMenu());
     root.querySelector('[data-nav-close]')?.addEventListener('click', () => this.closeMenu());
     root.querySelector('[data-nav-backdrop]')?.addEventListener('click', () => this.closeMenu());
+    root.querySelector('[data-more-toggle]')?.addEventListener('click', () => {
+      this._moreOpen = !this._moreOpen;
+      this.render();
+    });
 
     root.querySelectorAll('button[data-path]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (this._menuOpen) this.setUserMenuOpen(false);
+        if (this._moreOpen) {
+          this._moreOpen = false;
+          this.render();
+        }
         emitComponentEvent(this, 'sbc-navigate', { path: btn.getAttribute('data-path') });
       });
     });

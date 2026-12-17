@@ -18,6 +18,10 @@ export interface WorkbenchSampleItem {
   isLive?: boolean;
   streamUrl: string;
   streamFormat: 'dash' | 'hls' | 'direct';
+  posterUrl?: string;
+  backdropUrl?: string;
+  previewUrl?: string;
+  progressPct?: number;
   synopsis: string;
   skipSegments?: SkipSegment[];
   [key: string]: unknown;
@@ -74,6 +78,13 @@ export const SAMPLE_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze(
     isLive: Boolean(raw.isLive),
     streamUrl: String(raw['streamUrl'] ?? WORKBENCH_DEMO_STREAM),
     streamFormat: (String(raw['streamFormat'] ?? 'dash') as 'dash' | 'hls' | 'direct'),
+    posterUrl: typeof raw.posterUrl === 'string' ? raw.posterUrl : undefined,
+    backdropUrl: typeof raw.backdropUrl === 'string' ? raw.backdropUrl : undefined,
+    previewUrl: typeof raw.previewUrl === 'string' ? raw.previewUrl : undefined,
+    progressPct:
+      typeof raw.durationSec === 'number' && raw.durationSec > 0 && typeof raw.resumeSec === 'number' && raw.resumeSec > 0
+        ? Math.min(100, Math.round((raw.resumeSec / raw.durationSec) * 100))
+        : undefined,
     synopsis: String(raw.synopsis ?? ''),
     skipSegments: raw.skipSegments ? [...raw.skipSegments] : undefined,
   })),

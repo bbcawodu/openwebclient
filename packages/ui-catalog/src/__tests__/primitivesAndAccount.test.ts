@@ -36,18 +36,32 @@ describe('Primitives Web Components (DOM & CustomEvents)', () => {
     assert.deepEqual(dispatched[0], { type: 'sbc-modal-action', detail: { action: 'confirm' } });
   });
 
-  it('SbcSideNav renders nav items and emits sbc-navigate', () => {
-    const { root, dispatched } = mountComponent(SbcSideNav, {
+  it('SbcSideNav renders monochrome SVG icons, supports top-bar/rail/drawer layouts, and emits sbc-navigate', () => {
+    const { el, root, dispatched } = mountComponent(SbcSideNav, {
       props: {
+        layout: 'top-bar',
         items: [
           { path: '/', label: 'Home' },
+          { path: '/browse', label: 'Browse' },
+          { path: '/source', label: 'Open Media' },
+          { path: '/search', label: 'Search' },
+          { path: '/watchlist', label: 'Watchlist' },
           { path: '/history', label: 'History' },
         ],
         activePath: '/',
       },
     });
+    assert.equal(el.layout, 'top-bar');
+    assert.match(root.innerHTML, /<svg /);
+    assert.equal(root.innerHTML.includes('🏠'), false);
+    assert.match(root.innerHTML, /data-more-toggle="true"/);
     root.querySelector('button[data-path="/history"]')?.click();
     assert.deepEqual(dispatched[0], { type: 'sbc-navigate', detail: { path: '/history' } });
+
+    el.layout = 'rail';
+    assert.equal(el.layout, 'rail');
+    el.layout = 'drawer';
+    assert.equal(el.layout, 'drawer');
   });
 
   it('SbcVirtualKeyboard emits sbc-key-press for characters and control keys', () => {
