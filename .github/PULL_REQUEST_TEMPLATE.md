@@ -42,3 +42,4 @@
 - [ ] `npm run build` and `npm test` pass with zero failures.
 - [ ] Live preview verified over HTTPS (`version.json` SHA matches PR head; zero browser console errors).
 - [ ] Verified across Pointer (desktop/mobile), Spatial LRUD (Smart TV), and Gamepad (console) input flows.
+- [ ] **AI-Assisted Review & Verification (`RFC-004`):** Any AI-assisted code was reviewed line-by-line by the PR author, verified post-edit, and contains zero leaked secrets, fabricated claims, or placeholder stubs.
