@@ -167,7 +167,7 @@ export function renderSourceLauncherMarkup(gatewayUrl: string): string {
     <style>${SOURCE_LAUNCHER_STYLES}</style>
     <div class="launcher-grid">
       <section class="card" aria-label="Local Machine Media">
-        <h2>Play Local Files (VLC Mode)</h2>
+        <h2>Play Local Files (Universal Media Mode)</h2>
         <p>Drop or select local video, audio, and <code>.vtt</code>/<code>.srt</code> subtitle files directly from your machine. Nothing is uploaded — playback stays 100% local in your browser.</p>
         <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose or drop local video, audio, or subtitle files">
           <span class="drop-title">📂 Drop video / audio / subtitle files here</span>

@@ -185,3 +185,10 @@ Only browser runtime packages (`@build-once-spa/runtime-base-path`, `shaka-playe
 - [Contributing Guidelines](CONTRIBUTING.md) — TypeScript strictness, RFC-001 modularity rules, and PR requirements
 - [Security Policy](SECURITY.md) — vulnerability reporting, PoC standards, and security boundaries
 - [Code of Conduct](CODE_OF_CONDUCT.md) — community participation standards
+
+---
+
+## Where to Go Next
+
+- **Status:** You have the library overview, component taxonomy, and package architecture.
+- **Next Logical Steps:** [**🎬 Visual Walkthrough & Boundary Proof (`DEMO.md`) →**](./DEMO.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🤝 Contributing Guide →**](./CONTRIBUTING.md)

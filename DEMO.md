@@ -140,3 +140,10 @@ npm run dev:edge
 ```
 
 </details>
+
+---
+
+## Where to Go Next
+
+- **Status:** **End of Component Library Walkthrough** — you now have all 64 `sbc-*` Web Components, dual-backend DI proofs, and Smart TV benchmark gates.
+- **Next Logical Steps:** [**🏠 Back to Library README →**](./README.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🤝 Contributing Guide →**](./CONTRIBUTING.md)
