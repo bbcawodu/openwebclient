@@ -50,7 +50,7 @@ export function renderComicsPanel(
   if (comicPickerEl) {
     comicPickerEl.innerHTML = OPEN_COMICS_AND_MANGA_LIBRARY.map(
       (v) =>
-        `<button type="button" class="filter-pill${v.id === activeVol?.id ? ' active' : ''}" data-comic="${v.id}" data-focusable="true">${v.kind} · ${v.title.split('—')[0]?.trim()}</button>`,
+        `<button type="button" class="filter-pill${v.id === activeVol?.id ? ' active' : ''}" data-comic="${v.id}" data-focusable="true">${v.kind} · ${v.title.split('—')[0]?.trim()} (${v.pages.length}p)</button>`,
     ).join('');
   }
 
@@ -58,6 +58,7 @@ export function renderComicsPanel(
     bookReaderEl.bookState = {
       title: activeVol.title,
       format: activeVol.format,
+      readingDirection: activeVol.readingDirection,
       pages: activeVol.pages,
       currentPage: 0,
     };
@@ -75,8 +76,10 @@ export function handleWorkbenchKeyDown(
     navEl?: { menuOpen: boolean; closeMenu(): void } | null;
   },
 ): void {
+  if (e.defaultPrevented) return;
+
   const tag = (e.target as HTMLElement | null)?.tagName;
-  const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+  const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
   if ((e.key === 'F2' || (e.shiftKey && e.key.toLowerCase() === 'd')) && !isTyping) {
     e.preventDefault();

@@ -1,3 +1,9 @@
+import {
+  DEMO_COMIC_VOLUME_SPECS,
+  type ComicBeatTuple,
+  type ComicVolumeSpec,
+} from './__fixtures__/demoComicsData.ts';
+
 /** Single illustrated or text comic/manga page compatible with `<sbc-book-reader>`. */
 export interface OpenComicPage {
   readonly index: number;
@@ -17,130 +23,72 @@ export interface OpenComicVolume {
   readonly pages: ReadonlyArray<OpenComicPage>;
 }
 
-function buildPanelDataUri(
-  accent: string,
-  secondary: string,
-  badge: string,
-  heading: string,
-  caption: string,
-  pageNum: string,
+const PANEL_LAYOUTS: ReadonlyArray<string> = [
+  '<rect x="26" y="74" width="588" height="202" rx="8" fill="#0d1018" stroke="A" stroke-opacity=".55"/>',
+  '<rect x="26" y="74" width="286" height="202" rx="8" fill="#0d1018" stroke="A" stroke-opacity=".45"/><rect x="326" y="74" width="288" height="96" rx="8" fill="#131622" stroke="#fff" stroke-opacity=".22"/><rect x="326" y="180" width="288" height="96" rx="8" fill="#131622" stroke="#fff" stroke-opacity=".22"/>',
+  '<polygon points="26,74 370,74 316,276 26,276" fill="#0d1018" stroke="A" stroke-width="2"/><polygon points="384,74 614,74 614,276 330,276" fill="#161824" stroke="#fff" stroke-opacity=".28"/>',
+  '<rect x="26" y="74" width="188" height="202" rx="6" fill="#0d1018" stroke="#fff" stroke-opacity=".22"/><rect x="226" y="74" width="188" height="202" rx="6" fill="#141826" stroke="A" stroke-opacity=".55"/><rect x="426" y="74" width="188" height="202" rx="6" fill="#0d1018" stroke="#fff" stroke-opacity=".22"/>',
+  '<rect x="26" y="74" width="588" height="92" rx="6" fill="#111521" stroke="#fff" stroke-opacity=".2"/><rect x="26" y="176" width="286" height="100" rx="6" fill="#0d1018" stroke="A" stroke-opacity=".45"/><rect x="326" y="176" width="288" height="100" rx="6" fill="#141724" stroke="#fff" stroke-opacity=".24"/>',
+];
+
+function buildComicPageSvg(
+  spec: ComicVolumeSpec,
+  beat: ComicBeatTuple,
+  pageIdx: number,
+  total: number,
 ): string {
-  const svg = [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">',
-    `<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#120926"/><stop offset="60%" stop-color="${secondary}"/><stop offset="100%" stop-color="#090414"/></linearGradient></defs>`,
-    '<rect width="640" height="420" rx="18" fill="url(#bg)"/>',
-    `<rect x="18" y="18" width="604" height="384" rx="12" fill="none" stroke="${accent}" stroke-width="3"/>`,
-    '<line x1="320" y1="18" x2="320" y2="250" stroke="#ffd447" stroke-opacity="0.35" stroke-width="2"/>',
-    '<line x1="18" y1="250" x2="622" y2="250" stroke="#ffd447" stroke-opacity="0.35" stroke-width="2"/>',
-    `<rect x="34" y="34" width="175" height="30" rx="8" fill="${accent}"/>`,
-    `<text x="48" y="54" font-family="system-ui,sans-serif" font-size="14" font-weight="900" fill="#160926">${badge}</text>`,
-    `<text x="540" y="54" font-family="ui-monospace,monospace" font-size="14" font-weight="700" fill="#fff9ec">${pageNum}</text>`,
-    `<text x="40" y="148" font-family="system-ui,sans-serif" font-size="30" font-weight="900" fill="#fff9ec">${heading}</text>`,
-    '<text x="40" y="188" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#f3d9ff">OPEN-SOURCE ILLUSTRATED PANEL</text>',
-    `<rect x="36" y="276" width="568" height="104" rx="10" fill="#090414" fill-opacity="0.82" stroke="${accent}" stroke-opacity="0.5"/>`,
-    `<text x="54" y="318" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#ffd447">${caption}</text>`,
-    '<text x="54" y="352" font-family="system-ui,sans-serif" font-size="14" fill="#c5a8e6">Use Prev/Next or LRUD arrows to turn pages inside SbcBookReader.</text>',
-    '</svg>',
-  ].join('');
+  const [act, heading, dialogue, sfx] = beat;
+  const pageLabel = `${String(pageIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+  const panels = PANEL_LAYOUTS[pageIdx % PANEL_LAYOUTS.length]!.replaceAll('A', spec.accent);
+  const motif = pageIdx % 2 === 1
+    ? `<g stroke="${spec.accent}" stroke-opacity=".22" stroke-width="2"><line x1="40" y1="88" x2="290" y2="140"/><line x1="600" y1="92" x2="360" y2="155"/><line x1="600" y1="248" x2="410" y2="205"/></g>`
+    : `<circle cx="${160 + (pageIdx * 47) % 340}" cy="168" r="64" fill="${spec.accent}" fill-opacity=".14"/>`;
+
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">` +
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b0c10"/><stop offset="100%" stop-color="${spec.bg}"/></linearGradient></defs>` +
+    `<rect width="640" height="420" rx="14" fill="url(#g)"/>` +
+    `<rect x="14" y="14" width="612" height="392" rx="10" fill="none" stroke="${spec.accent}" stroke-opacity=".55" stroke-width="2"/>` +
+    `<rect x="26" y="28" width="220" height="28" rx="6" fill="${spec.accent}"/>` +
+    `<text x="38" y="47" font-family="system-ui,sans-serif" font-size="13" font-weight="900" fill="#0b0c10">${spec.badge} · ${act}</text>` +
+    `<text x="546" y="47" font-family="ui-monospace,monospace" font-size="14" font-weight="700" fill="#f5f7fa">${pageLabel}</text>` +
+    `${panels}${motif}` +
+    `<text x="44" y="148" font-family="system-ui,sans-serif" font-size="27" font-weight="900" fill="#f5f7fa">${heading}</text>` +
+    `<text x="44" y="182" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="${spec.accent}">${sfx}</text>` +
+    `<rect x="26" y="290" width="588" height="100" rx="10" fill="#0b0c10" fill-opacity=".9" stroke="${spec.accent}" stroke-opacity=".45"/>` +
+    `<text x="44" y="330" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#f5f7fa">${dialogue}</text>` +
+    `<text x="44" y="366" font-family="system-ui,sans-serif" font-size="13" fill="#9ca3af">${spec.readingDirection === 'rtl' ? 'RTL Manga: ← Next · → Prev · ↑ Toolbar' : 'LTR Comic: → Next · ← Prev · ↑ Toolbar'}</text>` +
+    `</svg>`;
+
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-/** Open-source illustrated Manga (RTL) and Golden Age Action Comic (LTR) demo library. */
-export const OPEN_COMICS_AND_MANGA_LIBRARY: ReadonlyArray<OpenComicVolume> = Object.freeze([
-  {
-    id: 'manga-iron-dojo',
-    title: 'Iron Fist Dojo — Ch. 1: Awakening of the Golden Spirit (Manga)',
-    kind: 'MANGA',
-    readingDirection: 'rtl',
+function buildVolume(spec: ComicVolumeSpec, targetPages: number): OpenComicVolume {
+  const pages: OpenComicPage[] = Array.from({ length: targetPages }, (_, idx) => {
+    const base = spec.beats[idx % spec.beats.length]!;
+    const part = idx >= spec.beats.length ? ` (Pt. ${Math.floor(idx / spec.beats.length) + 1})` : '';
+    const beat: ComicBeatTuple = [base[0], `${base[1]}${part}`, base[2], base[3]];
+
+    return Object.freeze({
+      index: idx,
+      chapterTitle: `${base[0]} · Page ${idx + 1} — ${beat[1]}`,
+      imageUrl: buildComicPageSvg(spec, beat, idx, targetPages),
+      text: `${beat[1]} — ${beat[2]}`,
+    });
+  });
+
+  return Object.freeze({
+    id: spec.id,
+    title: spec.title,
+    kind: spec.kind,
+    readingDirection: spec.readingDirection,
     format: 'cbz',
-    summary: 'Open-source shonen martial arts manga chapter formatted for right-to-left (RTL) reading.',
-    pages: [
-      {
-        index: 0,
-        chapterTitle: 'Ch. 1 · Cover (RTL Manga)',
-        imageUrl: buildPanelDataUri('#ffd447', '#351159', 'OPEN MANGA · RTL', 'IRON FIST DOJO #1', 'Act I: Before dawn, the mountain arena echoes with spirit energy.', '01 / 04'),
-        text: 'Chapter 1 Cover — Iron Fist Dojo (Open Shonen Manga, Right-to-Left edition).',
-      },
-      {
-        index: 1,
-        chapterTitle: 'Ch. 1 · The Tournament Bell',
-        imageUrl: buildPanelDataUri('#ff2a85', '#2a0f4d', 'SHONEN BATTLE', 'THE RING AWAKENS', '"Step forward! Only those who master focus survive the third round."', '02 / 04'),
-        text: 'Panel 2 — Two martial artists square off under floodlights as the gong rings.',
-      },
-      {
-        index: 2,
-        chapterTitle: 'Ch. 1 · Counter-Strike Technique',
-        imageUrl: buildPanelDataUri('#00e5ff', '#1b1145', 'COUNTER COMBO', 'SLIP & GOLDEN HOOK', 'A razor-thin bob under the jab opens the path for a rising golden counter!', '03 / 04'),
-        text: 'Panel 3 — Kinetic speed-lines frame a decisive counter-hook.',
-      },
-      {
-        index: 3,
-        chapterTitle: 'Ch. 1 · To Be Continued',
-        imageUrl: buildPanelDataUri('#ffd447', '#3d1053', 'NEXT CHAPTER', 'FINALS AWAIT', 'Next Issue: The Underground Grappling Champion enters the bracket.', '04 / 04'),
-        text: 'End of Chapter 1 — Switch volumes above to compare LTR Golden Age Comics.',
-      },
-    ],
-  },
-  {
-    id: 'comic-golden-guardian',
-    title: 'Golden Age Action Comics #1 — The Sky Sentinel (Public Domain Style)',
-    kind: 'COMIC',
-    readingDirection: 'ltr',
-    format: 'cbz',
-    summary: 'Classic Golden Age superhero & ringside adventure issue formatted for left-to-right (LTR) comic reading.',
-    pages: [
-      {
-        index: 0,
-        chapterTitle: 'Issue #1 · Cover (LTR Comic)',
-        imageUrl: buildPanelDataUri('#00e5ff', '#162454', 'GOLDEN AGE COMIC', 'THE SKY SENTINEL #1', 'Thrilling 1941-inspired superhero & detective adventure in vibrant color!', '01 / 04'),
-        text: 'Issue #1 Cover — Classic Left-to-Right comic layout.',
-      },
-      {
-        index: 1,
-        chapterTitle: 'Issue #1 · Midnight Docklands',
-        imageUrl: buildPanelDataUri('#ffd447', '#26184a', 'METRO CITY · 1941', 'SIGNAL IN THE FOG', 'Searchlights cut across the harbor as the mechanical dreadnought surfaces.', '02 / 04'),
-        text: 'Page 2 — The Sky Sentinel intercepts the rogue automaton above the pier.',
-      },
-      {
-        index: 2,
-        chapterTitle: 'Issue #1 · Clash Above the Skyline',
-        imageUrl: buildPanelDataUri('#ff2a85', '#3b1046', 'ACTION SPREAD', 'TITAN IMPACT!', 'With one thunderous uppercut, the turbine core shatters in mid-air!', '03 / 04'),
-        text: 'Page 3 — Classic halftone impact burst inspired by 1940s Fleischer animation.',
-      },
-      {
-        index: 3,
-        chapterTitle: 'Issue #1 · Dawn Over the Harbor',
-        imageUrl: buildPanelDataUri('#00e5ff', '#13284c', 'EPILOGUE', 'CITY SAVED', 'Public-domain inspired anthology issue — ready for CBZ/EPUB archive loading.', '04 / 04'),
-        text: 'Page 4 — End of Issue #1.',
-      },
-    ],
-  },
-  {
-    id: 'manga-ringside-legend',
-    title: 'Ringside Legend — Vol. 1: Heavyweight Footwork (Boxing Manga)',
-    kind: 'MANGA',
-    readingDirection: 'rtl',
-    format: 'cbz',
-    summary: 'Open-source boxing manga breaking down jab cadence, peek-a-boo head movement, and liver-shot setups.',
-    pages: [
-      {
-        index: 0,
-        chapterTitle: 'Vol. 1 · Bell to Bell',
-        imageUrl: buildPanelDataUri('#ff2a85', '#2a0d38', 'BOXING MANGA · RTL', 'RINGSIDE LEGEND', 'Round 1: Measure distance with the double jab and control the center ring.', '01 / 03'),
-        text: 'Volume 1 Cover — Ringside Legend Boxing Manga.',
-      },
-      {
-        index: 1,
-        chapterTitle: 'Vol. 1 · Inside the Pocket',
-        imageUrl: buildPanelDataUri('#ffd447', '#2d1444', 'BODY SHOT', 'PIVOT & HOOK', 'Step off the centerline, roll the right cross, and rip the left hook downstairs.', '02 / 03'),
-        text: 'Page 2 — Footwork diagram and inside pocket counter sequence.',
-      },
-      {
-        index: 2,
-        chapterTitle: 'Vol. 1 · Championship Round',
-        imageUrl: buildPanelDataUri('#00e5ff', '#181345', 'ROUND 12', 'FINAL BELL', 'Pair this manga with the Joe Louis Boxing Archive in Video Player!', '03 / 03'),
-        text: 'Page 3 — End of Volume 1.',
-      },
-    ],
-  },
-]);
+    summary: spec.summary,
+    pages: Object.freeze(pages),
+  });
+}
+
+/** Open-source illustrated Manga (RTL) and Action/Sci-Fi/Noir Comic (LTR) library (6 full volumes · 132 pages). */
+export const OPEN_COMICS_AND_MANGA_LIBRARY: ReadonlyArray<OpenComicVolume> = Object.freeze(
+  DEMO_COMIC_VOLUME_SPECS.map(([spec, pageCount]) => buildVolume(spec, pageCount)),
+);

@@ -52,6 +52,7 @@ export interface MediaItem {
   posterUrl?: string;
   backdropUrl?: string;
   previewUrl?: string;
+  artSlug?: string;
   progressPct?: number;
   [key: string]: unknown;
 }
@@ -98,5 +99,6 @@ export interface RawMediaItemInput {
   posterUrl?: string;
   backdropUrl?: string;
   previewUrl?: string;
+  artSlug?: string;
   progressPct?: number;
 }

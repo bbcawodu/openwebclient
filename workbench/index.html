@@ -69,18 +69,18 @@
       .filter-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
       .filter-pill {
         padding: 0.48rem 0.92rem; border-radius: var(--sbc-radius-pill, 999px);
-        border: 1px solid var(--sbc-border, rgba(255, 212, 71, 0.28));
-        background: var(--sbc-surface, #170d30); color: var(--sbc-text, #fff9ec);
-        font-size: 0.84rem; font-weight: 800; cursor: pointer;
+        border: 1px solid var(--sbc-border, rgba(255, 255, 255, 0.14));
+        background: var(--sbc-surface, #14161d); color: var(--sbc-text, #f5f7fa);
+        font-size: 0.84rem; font-weight: 700; cursor: pointer;
         transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
       }
       .filter-pill.active {
-        background: var(--sbc-primary-gradient, linear-gradient(135deg, #ffd447, #ff2a85));
-        color: #160926; border-color: transparent;
+        background: #ffffff;
+        color: #0b0c10; border-color: #ffffff;
       }
       .filter-pill:hover, .filter-pill:focus-visible {
-        border-color: var(--sbc-border-accent, #ffd447);
-        box-shadow: var(--sbc-focus-glow, 0 0 0 3px rgba(255, 212, 71, 0.45)); outline: none;
+        border-color: var(--sbc-border-accent, #ffffff);
+        box-shadow: var(--sbc-focus-glow, 0 0 0 2px rgba(255, 255, 255, 0.85)); outline: none;
       }
       .empty-card {
         background: var(--sbc-surface, #170d30);
@@ -105,26 +105,37 @@
         <section class="panel active" data-panel="home">
           <sbc-hero id="hero" full-bleed></sbc-hero>
           <div class="home-rails">
+            <sbc-carousel id="carousel-continue" title="Continue Watching"></sbc-carousel>
             <sbc-carousel id="carousel-anime" title="Open Anime &amp; Classic Animation"></sbc-carousel>
             <sbc-carousel id="carousel-combat" title="Classic Boxing &amp; Combat Sports"></sbc-carousel>
-            <sbc-carousel id="carousel-scifi" title="Sci-Fi Cinema, Documentaries &amp; Live"></sbc-carousel>
+            <sbc-carousel id="carousel-scifi" title="Sci-Fi &amp; Cyberpunk Cinema"></sbc-carousel>
+            <sbc-carousel id="carousel-noir" title="Classic Cinema &amp; Film Noir"></sbc-carousel>
+            <sbc-carousel id="carousel-docs" title="Space, Science &amp; Nature Documentaries"></sbc-carousel>
+            <sbc-carousel id="carousel-music" title="Music, Concerts &amp; Sports Arena"></sbc-carousel>
           </div>
         </section>
 
         <section class="panel" data-panel="browse">
           <div class="panel-header">
             <h1>Browse Full Open-Source Catalog</h1>
-            <p>Filter across Anime, Classic Boxing, Combat/Grappling, Sci-Fi, Documentaries, and Live channels — every card streams its own distinct video.</p>
+            <p>108 curated titles across 8 genres — plus instant 250 / 500-item virtualized <code>&lt;sbc-recycler-rail&gt;</code> load-test modes for benchmarking memory reclamation, search, and LRUD.</p>
           </div>
           <div class="filter-row" id="browse-filters" role="radiogroup" aria-label="Filter catalog by genre">
             <button type="button" class="filter-pill active" data-category="all" data-focusable="true">All Titles</button>
             <button type="button" class="filter-pill" data-category="anime" data-focusable="true">Anime &amp; Animation</button>
             <button type="button" class="filter-pill" data-category="combat" data-focusable="true">Boxing &amp; Combat</button>
-            <button type="button" class="filter-pill" data-category="scifi" data-focusable="true">Sci-Fi</button>
-            <button type="button" class="filter-pill" data-category="documentary" data-focusable="true">Documentaries</button>
-            <button type="button" class="filter-pill" data-category="live" data-focusable="true">Live 24/7</button>
+            <button type="button" class="filter-pill" data-category="scifi" data-focusable="true">Sci-Fi &amp; Cyber</button>
+            <button type="button" class="filter-pill" data-category="noir" data-focusable="true">Film Noir</button>
+            <button type="button" class="filter-pill" data-category="documentary" data-focusable="true">Space &amp; Nature</button>
+            <button type="button" class="filter-pill" data-category="music" data-focusable="true">Concerts &amp; Music</button>
+            <button type="button" class="filter-pill" data-category="sports" data-focusable="true">Sports Arena</button>
           </div>
-          <sbc-carousel id="browse-carousel" title="Filtered Catalog"></sbc-carousel>
+          <div class="filter-row" id="browse-scale" role="radiogroup" aria-label="Catalog load-test scale">
+            <button type="button" class="filter-pill active" data-scale="108" data-focusable="true">Demo · 108 Titles</button>
+            <button type="button" class="filter-pill" data-scale="250" data-focusable="true">Load Test · 250 Titles</button>
+            <button type="button" class="filter-pill" data-scale="500" data-focusable="true">Stress · 500 Titles</button>
+          </div>
+          <sbc-recycler-rail id="browse-carousel" title="Filtered Catalog"></sbc-recycler-rail>
         </section>
 
         <section class="panel" data-panel="live-tv">

@@ -5,14 +5,14 @@ import {
   getComponentMemoryStats, getDefaultViewportReclaimer, OPEN_COMICS_AND_MANGA_LIBRARY,
   registerAllComponents, type SbcBookReader, type SbcCarousel, type SbcDevToolsOverlay,
   type SbcHero, type SbcLiveTvGuide, type SbcNotificationCenter, type SbcProfileSwitcher,
-  type SbcSearchView, type SbcSettingsPanel, type SbcSideNav, type SbcSourceLauncher,
-  type SbcVideoPlayer,
+  type SbcRecyclerRail, type SbcSearchView, type SbcSettingsPanel, type SbcSideNav,
+  type SbcSourceLauncher, type SbcVideoPlayer,
 } from '../src/index.ts';
 import { loadWorkbenchBackendSnapshot, type WorkbenchBackendSnapshot } from './backendBridge.ts';
 import { bindWorkbenchEvents } from './bindWorkbenchEvents.ts';
 import { mountWorkbenchDevTools } from './catalogAndDevTools.ts';
 import { mergeWorkbenchPlayerState } from './playerCommands.ts';
-import { SAMPLE_ITEMS, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES, type WorkbenchSampleItem } from './sampleItems.ts';
+import { buildWorkbenchLoadItems, SAMPLE_ITEMS, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES, type WorkbenchSampleItem } from './sampleItems.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
 import { handleWorkbenchKeyDown, initWorkbenchLiveTv, renderComicsPanel, resolveActivePanel } from './workbenchHelpers.ts';
 
@@ -29,6 +29,7 @@ let activeItems: ReadonlyArray<WorkbenchSampleItem> = SAMPLE_ITEMS;
 let activeBackend: WorkbenchBackendSnapshot | null = null;
 let activePlayingItem: WorkbenchSampleItem | null = null;
 let activeCategory = 'all';
+let activeScale = 108;
 let activeComicId = OPEN_COMICS_AND_MANGA_LIBRARY[0]?.id ?? '';
 let playerEl: SbcVideoPlayer | null = null;
 let streamLoaded = false;
@@ -45,8 +46,10 @@ const opsSignals = createOpsSignalsClient({
 
 const byId = <T extends HTMLElement>(id: string): T | null => document.getElementById(id) as T | null;
 const navEl = byId<SbcSideNav>('nav'), heroEl = byId<SbcHero>('hero');
-const animeEl = byId<SbcCarousel>('carousel-anime'), combatEl = byId<SbcCarousel>('carousel-combat'), scifiEl = byId<SbcCarousel>('carousel-scifi');
-const browseEl = byId<SbcCarousel>('browse-carousel'), browseFiltersEl = byId<HTMLElement>('browse-filters');
+const continueEl = byId<SbcCarousel>('carousel-continue'), animeEl = byId<SbcCarousel>('carousel-anime');
+const combatEl = byId<SbcCarousel>('carousel-combat'), scifiEl = byId<SbcCarousel>('carousel-scifi');
+const noirEl = byId<SbcCarousel>('carousel-noir'), docsEl = byId<SbcCarousel>('carousel-docs'), musicEl = byId<SbcCarousel>('carousel-music');
+const browseEl = byId<SbcRecyclerRail>('browse-carousel'), browseFiltersEl = byId<HTMLElement>('browse-filters'), browseScaleEl = byId<HTMLElement>('browse-scale');
 const comicPickerEl = byId<HTMLElement>('comic-picker'), bookReaderEl = byId<SbcBookReader>('book-reader');
 const watchlistEl = byId<SbcCarousel>('watchlist-carousel'), watchlistEmptyEl = byId<HTMLElement>('watchlist-empty');
 const searchViewEl = byId<SbcSearchView>('search-view'), profilesEl = byId<SbcProfileSwitcher>('profiles');
@@ -117,16 +120,25 @@ function renderState(): void {
     navEl.activePath = route.startsWith('/items/') ? '/player' : route;
   }
   if (heroEl) heroEl.item = activeItems[0];
-  if (animeEl) animeEl.items = activeItems.filter((i) => i.category === 'anime');
-  if (combatEl) combatEl.items = activeItems.filter((i) => i.category === 'combat');
-  if (scifiEl) scifiEl.items = activeItems.filter((i) => i.category === 'scifi' || i.category === 'documentary' || i.category === 'live');
+  if (continueEl) continueEl.items = activeItems.filter((i) => (i.progressPct ?? 0) > 0);
+  if (animeEl) animeEl.items = activeItems.filter((i) => i.category === 'anime').slice(0, 16);
+  if (combatEl) combatEl.items = activeItems.filter((i) => i.category === 'combat').slice(0, 16);
+
+  if (scifiEl) scifiEl.items = activeItems.filter((i) => i.category === 'scifi').slice(0, 16);
+  if (noirEl) noirEl.items = activeItems.filter((i) => i.category === 'noir').slice(0, 16);
+  if (docsEl) docsEl.items = activeItems.filter((i) => i.category === 'documentary').slice(0, 16);
+  if (musicEl) musicEl.items = activeItems.filter((i) => i.category === 'music' || i.category === 'sports' || i.category === 'live').slice(0, 16);
 
   browseFiltersEl?.querySelectorAll<HTMLButtonElement>('button[data-category]').forEach((b) => {
     b.classList.toggle('active', b.dataset['category'] === activeCategory);
   });
+  browseScaleEl?.querySelectorAll<HTMLButtonElement>('button[data-scale]').forEach((b) => {
+    b.classList.toggle('active', Number(b.dataset['scale']) === activeScale);
+  });
 
   if (browseEl) {
-    const filtered = activeCategory === 'all' ? activeItems : activeItems.filter((i) => i.category === activeCategory);
+    const pool = activeScale > activeItems.length ? buildWorkbenchLoadItems(activeScale) : activeItems;
+    const filtered = activeCategory === 'all' ? pool : pool.filter((i) => i.category === activeCategory);
     browseEl.titleText = activeCategory === 'all' ? `All Open-Source Titles (${filtered.length})` : `${activeCategory.toUpperCase()} (${filtered.length})`;
     browseEl.items = filtered;
   }
@@ -240,8 +252,9 @@ router.subscribe(renderState);
 bindWorkbenchEvents({
   router, store, getPlayer: () => player, getActiveItems: () => activeItems,
   getStreamLoaded: () => streamLoaded, setSearchQuery: (q) => { searchQuery = q; },
-  playItem, renderState, browseFilters: browseFiltersEl, comicPicker: comicPickerEl,
+  playItem, renderState, browseFilters: browseFiltersEl, browseScale: browseScaleEl, comicPicker: comicPickerEl,
   onSelectCategory: (cat) => { activeCategory = cat; renderState(); },
+  onSelectScale: (scale) => { activeScale = scale; renderState(); },
   onSelectComic: (id) => { activeComicId = id; renderState(); },
   onKeyDown: (e) => handleWorkbenchKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools, navEl }),
   onPageHide: () => { unmountPlayer(); sourceLauncherEl?.stop?.(); },
