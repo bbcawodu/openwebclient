@@ -52,6 +52,16 @@ async function main() {
   await fs.mkdir(path.join(DIST, 'vendor', 'shaka-player'), { recursive: true });
   await fs.copyFile(shakaSrc, path.join(DIST, 'vendor', 'shaka-player', 'shaka-player.compiled.js'));
 
+  // Copy real 16:9 cinema artwork stills into dist/artwork/
+  const artworkSrcDir = path.join(ROOT, 'workbench', 'artwork');
+  const artworkDistDir = path.join(DIST, 'artwork');
+  await fs.mkdir(artworkDistDir, { recursive: true });
+  for (const file of await fs.readdir(artworkSrcDir)) {
+    if (file.endsWith('.jpg') || file.endsWith('.png') || file.endsWith('.webp')) {
+      await fs.copyFile(path.join(artworkSrcDir, file), path.join(artworkDistDir, file));
+    }
+  }
+
   // Stamp version.json via @build-once-spa/deploy-cli
   const commitSha = process.env.GITHUB_SHA || '1111aaaa2222bbbb';
   const ref = process.env.GITHUB_REF_NAME || 'main';

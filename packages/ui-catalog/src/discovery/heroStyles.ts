@@ -2,11 +2,11 @@
 export const HERO_STYLES = `
 :host{display:block;max-width:100%}
 .hero{box-sizing:border-box;position:relative;overflow:hidden;min-height:clamp(360px,50vh,520px);display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--sbc-border,rgba(255,255,255,.08));border-radius:var(--sbc-radius-lg,14px);padding:clamp(1.75rem,4vw,3rem);color:var(--sbc-text,#f5f7fa);font-family:var(--sbc-font-sans,system-ui,-apple-system,sans-serif);background:var(--sbc-surface-deep,#08090d);box-shadow:var(--sbc-hero-shadow,0 24px 64px rgba(0,0,0,.72))}
-:host([full-bleed]) .hero{border-radius:0;border-inline:none;border-top:none;min-height:clamp(420px,58vh,580px)}
+:host([full-bleed]) .hero{border-radius:0;border:none;box-shadow:none;min-height:clamp(460px,62vh,620px);padding:clamp(4.5rem,7vw,6rem) clamp(1.75rem,4vw,3rem) clamp(4.2rem,7vw,5.6rem)}
 .hero-media{position:absolute;inset:0;z-index:0;overflow:hidden;background:var(--sbc-hero-gradient,linear-gradient(125deg,#0b0c10 0%,#141722 55%,#1d151b 100%))}
-.hero-img,.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.hero-scrim-h{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,12,16,.94) 0%,rgba(11,12,16,.72) 40%,rgba(11,12,16,.18) 76%,rgba(11,12,16,.08) 100%);pointer-events:none}
-.hero-scrim-v{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,12,16,.25) 0%,rgba(11,12,16,.05) 38%,rgba(11,12,16,.65) 78%,rgba(11,12,16,.98) 100%);pointer-events:none}
+.hero-img,.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;display:block}
+.hero-scrim-h{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,12,16,.92) 0%,rgba(11,12,16,.68) 38%,rgba(11,12,16,.14) 72%,rgba(11,12,16,.05) 100%);pointer-events:none}
+.hero-scrim-v{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,12,16,.48) 0%,rgba(11,12,16,.06) 28%,rgba(11,12,16,.42) 72%,var(--sbc-canvas,#0b0c10) 100%);pointer-events:none}
 .hero-body{position:relative;z-index:2;max-width:640px}
 .eyebrow{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.7rem}
 .kind-pill{font-size:.7rem;font-weight:700;letter-spacing:var(--sbc-eyebrow-tracking,.12em);text-transform:uppercase;padding:.22rem .6rem;border-radius:4px;background:var(--sbc-primary,#e50914);color:var(--sbc-on-primary,#fff)}
