@@ -15,9 +15,25 @@ export function bindVideoEvents({
         ? video.duration
         : host._state.durationSec;
 
-    host._state = { ...host._state, positionSec: pos, durationSec: dur };
+    const segments = host._skipSegments ?? [];
+    const activeSeg = segments.find((s) => pos >= s.startSec && pos < s.endSec) ?? null;
+
+    if (activeSeg && host._autoSkipIntros && activeSeg.label.toLowerCase().includes('intro')) {
+      video.currentTime = activeSeg.endSec;
+      host._state = { ...host._state, positionSec: activeSeg.endSec, durationSec: dur, activeSkipSegment: null };
+      host.updateTimeline();
+      host.updateStatusAndButtons();
+      emitComponentEvent(host, 'sbc-auto-skip', { segment: activeSeg });
+      return;
+    }
+
+    const prevSeg = host._state.activeSkipSegment;
+    host._state = { ...host._state, positionSec: pos, durationSec: dur, activeSkipSegment: activeSeg };
     host.updateTimeline();
     host.updateCaption();
+    if (prevSeg?.label !== activeSeg?.label || prevSeg?.startSec !== activeSeg?.startSec) {
+      host.updateStatusAndButtons();
+    }
 
     emitComponentEvent(host, 'sbc-player-timeupdate', {
       positionSec: pos,

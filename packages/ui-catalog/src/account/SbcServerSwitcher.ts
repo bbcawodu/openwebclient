@@ -1,5 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_DESIGN_TOKENS } from '@openwebclient/ui-kit/tokens';
+import { SERVER_SWITCHER_STYLES } from './serverSwitcherStyles.ts';
 
 /** Persisted media server connection record displayed by `SbcServerSwitcher`. */
 export interface SavedServerRecord {
@@ -10,9 +10,18 @@ export interface SavedServerRecord {
   version?: string;
 }
 
+/** Active QuickConnect 6-digit pairing session displayed inside `SbcServerSwitcher`. */
+export interface QuickConnectUiState {
+  code: string;
+  secret: string;
+  authenticated?: boolean;
+}
+
 export class SbcServerSwitcher extends BaseElement {
   private _servers: ReadonlyArray<SavedServerRecord> = [];
   private _activeId: string | null = null;
+  private _quickConnect: QuickConnectUiState | null = null;
+  private _statusMessage = '';
 
   set servers(list: ReadonlyArray<SavedServerRecord> | null | undefined) {
     this._servers = Array.isArray(list) ? list : [];
@@ -24,6 +33,16 @@ export class SbcServerSwitcher extends BaseElement {
     this.render();
   }
 
+  set quickConnectState(state: QuickConnectUiState | null | undefined) {
+    this._quickConnect = state ?? null;
+    this.render();
+  }
+
+  set statusMessage(msg: string | null | undefined) {
+    this._statusMessage = msg ?? '';
+    this.render();
+  }
+
   connectedCallback(): void {
     this.render();
   }
@@ -32,50 +51,99 @@ export class SbcServerSwitcher extends BaseElement {
     const root = ensureShadowRoot(this);
     if (!root) return;
 
+    const activeServer = this._servers.find((s) => s.id === this._activeId) ?? this._servers[0] ?? null;
+
     root.innerHTML = `
-      <style>
-        .box { background:${SBC_DESIGN_TOKENS.surface}; border:1px solid ${SBC_DESIGN_TOKENS.border}; border-radius:${SBC_DESIGN_TOKENS.radiusMd}; padding:1rem; max-width:520px; color:${SBC_DESIGN_TOKENS.text}; font-family:${SBC_DESIGN_TOKENS.fontSans}; display:grid; gap:0.75rem; }
-        .row { display:flex; justify-content:space-between; align-items:center; gap:0.5rem; background:${SBC_DESIGN_TOKENS.surfaceAlt}; padding:0.55rem 0.75rem; border-radius:${SBC_DESIGN_TOKENS.radiusSm}; }
-        .muted { color:${SBC_DESIGN_TOKENS.textMuted}; font-size:0.78rem; }
-        form { display:flex; gap:0.5rem; flex-wrap:wrap; }
-        input { flex:1; min-width:180px; padding:0.45rem; border-radius:${SBC_DESIGN_TOKENS.radiusSm}; border:1px solid ${SBC_DESIGN_TOKENS.borderStrong}; background:${SBC_DESIGN_TOKENS.surfaceDeep}; color:${SBC_DESIGN_TOKENS.text}; }
-        button { padding:0.4rem 0.75rem; border-radius:${SBC_DESIGN_TOKENS.radiusSm}; border:none; background:${SBC_DESIGN_TOKENS.primary}; color:#fff; font-weight:600; cursor:pointer; }
-        button.danger { background:${SBC_DESIGN_TOKENS.danger}; }
-      </style>
-      <section class="box" aria-label="${escapeHtml(tComponent('servers.title', 'Saved Media Servers'))}">
-        <strong>Connected Servers (${this._servers.length})</strong>
-        ${this._servers
-          .map(
-            (s) => `<div class="row">
-              <div><strong>${escapeHtml(s.name)}</strong>${s.id === this._activeId ? ' (Active)' : ''}<div class="muted">${escapeHtml(s.url)}</div></div>
-              <div style="display:flex;gap:0.4rem;">
-                <button type="button" data-connect="${escapeHtml(s.id)}">Connect</button>
-                <button type="button" class="danger" data-remove="${escapeHtml(s.id)}">Remove</button>
-              </div>
-            </div>`,
-          )
-          .join('') || '<div class="muted">No saved servers yet.</div>'}
-        <form>
-          <input name="serverUrl" type="url" placeholder="https://jellyfin.home.arpa:8096" required />
-          <button type="submit">Add Server</button>
-        </form>
+      <style>${SERVER_SWITCHER_STYLES}</style>
+      <section class="box" aria-label="${escapeHtml(tComponent('servers.title', 'Connect Jellyfin Media Server'))}">
+        <div class="section">
+          <h3>Connected Jellyfin Servers (${this._servers.length})</h3>
+          ${this._servers
+            .map(
+              (s) => `<div class="row">
+                <div>
+                  <strong>${escapeHtml(s.name)}</strong>${s.id === this._activeId ? ' · Active' : ''}
+                  <div class="muted">${escapeHtml(s.url)}${s.version ? ` · v${escapeHtml(s.version)}` : ''}</div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="primary" data-connect="${escapeHtml(s.id)}">Connect</button>
+                  <button type="button" class="danger" data-remove="${escapeHtml(s.id)}">Remove</button>
+                </div>
+              </div>`,
+            )
+            .join('') || '<div class="muted">No saved Jellyfin servers yet. Add your personal anime server URL below.</div>'}
+          <form id="add-server-form">
+            <input name="serverUrl" type="url" placeholder="https://jellyfin.myhome.arpa:8096" required />
+            <button type="submit" class="primary">Add &amp; Ping Server</button>
+          </form>
+        </div>
+
+        <div class="section">
+          <h3>Sign In to ${escapeHtml(activeServer?.name ?? 'Jellyfin Server')}</h3>
+          <form id="password-auth-form">
+            <input name="username" type="text" placeholder="Username" required />
+            <input name="password" type="password" placeholder="Password (optional)" />
+            <button type="submit" class="primary">Sign In</button>
+          </form>
+          <div class="btn-row">
+            <button type="button" id="btn-qc-start">Start QuickConnect (6-Digit Code)</button>
+            ${this._quickConnect ? `<button type="button" class="primary" id="btn-qc-poll">Verify QuickConnect</button>` : ''}
+            <button type="button" id="btn-demo-mode">Use Built-In Open Catalog</button>
+          </div>
+          ${this._quickConnect ? `<div class="qc-code" aria-label="QuickConnect Code">${escapeHtml(this._quickConnect.code)}</div><div class="muted">Approve this code in Jellyfin Dashboard → Quick Connect, then click Verify QuickConnect.</div>` : ''}
+        </div>
+
+        ${this._statusMessage ? `<div class="status">${escapeHtml(this._statusMessage)}</div>` : ''}
       </section>
     `;
 
+    this.bindEvents(root, activeServer?.url ?? '');
+  }
+
+  private bindEvents(root: ShadowRoot, activeUrl: string): void {
     root.querySelectorAll('button[data-connect]').forEach((b) =>
       b.addEventListener('click', () => {
         emitComponentEvent(this, 'sbc-server-action', { action: 'connect', serverId: b.getAttribute('data-connect') });
       }),
     );
+
     root.querySelectorAll('button[data-remove]').forEach((b) =>
       b.addEventListener('click', () => {
         emitComponentEvent(this, 'sbc-server-action', { action: 'remove', serverId: b.getAttribute('data-remove') });
       }),
     );
-    root.querySelector('form')?.addEventListener('submit', (e) => {
+
+    root.querySelector('#add-server-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const url = (root.querySelector('input[name="serverUrl"]') as HTMLInputElement | null)?.value?.trim() || '';
       if (url) emitComponentEvent(this, 'sbc-server-action', { action: 'add', url });
+    });
+
+    root.querySelector('#password-auth-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = (root.querySelector('input[name="username"]') as HTMLInputElement | null)?.value?.trim() || '';
+      const password = (root.querySelector('input[name="password"]') as HTMLInputElement | null)?.value || '';
+      if (username) {
+        emitComponentEvent(this, 'sbc-server-auth', { mode: 'password', serverUrl: activeUrl, username, password });
+      }
+    });
+
+    root.querySelector('#btn-qc-start')?.addEventListener('click', () => {
+      emitComponentEvent(this, 'sbc-server-auth', { mode: 'quick-connect-start', serverUrl: activeUrl });
+    });
+
+    root.querySelector('#btn-qc-poll')?.addEventListener('click', () => {
+      if (this._quickConnect) {
+        emitComponentEvent(this, 'sbc-server-auth', {
+          mode: 'quick-connect-poll',
+          serverUrl: activeUrl,
+          secret: this._quickConnect.secret,
+        });
+      }
+    });
+
+    root.querySelector('#btn-demo-mode')?.addEventListener('click', () => {
+      emitComponentEvent(this, 'sbc-server-action', { action: 'demo-mode' });
     });
   }
 }

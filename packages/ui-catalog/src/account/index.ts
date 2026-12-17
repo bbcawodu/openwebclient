@@ -7,7 +7,11 @@ export {
   type ProfileCustomizationConfig,
 } from './SbcProfileCustomization.ts';
 export { SbcProfileSwitcher } from './SbcProfileSwitcher.ts';
-export { SbcServerSwitcher, type SavedServerRecord } from './SbcServerSwitcher.ts';
+export {
+  SbcServerSwitcher,
+  type QuickConnectUiState,
+  type SavedServerRecord,
+} from './SbcServerSwitcher.ts';
 export { SbcSettingsPanel } from './SbcSettingsPanel.ts';
 export {
   PROFILE_AVATARS,

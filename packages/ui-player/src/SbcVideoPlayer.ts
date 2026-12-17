@@ -1,3 +1,4 @@
+import type { SkipSegment } from '@openwebclient/backend-contract/types';
 import type { ParsedBif } from '@openwebclient/media-core/bifParser';
 import type { LibassSubtitleBridge } from '@openwebclient/media-core/jellyfin/assRendererBridge';
 import type { QosMetrics, SubtitleCue } from '@openwebclient/media-core/types';
@@ -30,6 +31,8 @@ export class SbcVideoPlayer extends BaseElement {
   _streamGatewayUrl: string | null = null;
   _state: PlayerViewState = { ...DEFAULT_PLAYER_STATE };
   _cues: SubtitleCue[] = [];
+  _skipSegments: SkipSegment[] = [];
+  _autoSkipIntros = false;
   _bif: ParsedBif | null = null;
   _bifPreview = createBifThumbPreview();
   _assBridge: LibassSubtitleBridge | null = null;
@@ -74,6 +77,14 @@ export class SbcVideoPlayer extends BaseElement {
     return this._streamGatewayUrl;
   }
 
+  set autoSkipIntros(enabled: boolean) {
+    this._autoSkipIntros = Boolean(enabled);
+  }
+
+  get autoSkipIntros(): boolean {
+    return this._autoSkipIntros;
+  }
+
   connectedCallback(): void {
     this.ensureDom();
     this.updateView();
@@ -84,6 +95,7 @@ export class SbcVideoPlayer extends BaseElement {
     this._assBridge?.destroy();
     this._assBridge = null;
     this._cues = [];
+    this._skipSegments = [];
 
     if (this._els?.video) {
       const video = this._els.video as HTMLVideoElement;

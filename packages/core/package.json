@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/core",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "EventBus, reactive signals/store, router, i18n, error manager, consent, telemetry, PWA SW generator, SSR & WCAG audit.",
   "type": "module",
   "sideEffects": false,

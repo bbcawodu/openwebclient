@@ -1,6 +1,7 @@
-import { normalizeMediaItem, type RawMediaItemInput } from '@openwebclient/backend-contract/contract';
+import { type RawMediaItemInput } from '@openwebclient/backend-contract/contract';
 import type { JsonHttpRequest, PlaybackInfoResult } from '@openwebclient/backend-contract/types';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
+import { enrichJellyfinItem } from './catalog.ts';
 import {
   extractDirectPlayDiagnostics,
   extractJellyfinSubtitleAssets,
@@ -25,13 +26,14 @@ export function createJellyfinUserDataAndPlayback({
   buildDeviceProfile: () => Record<string, unknown>;
 }) {
   const uid = () => encodeURIComponent(state.userId ?? '');
+  const mapItem = (raw: RawMediaItemInput) => enrichJellyfinItem(origin, raw);
 
   const userData = {
     async getWatchlist() {
       const data = await request<{ Items?: RawMediaItemInput[] }>('GET', `/Users/${uid()}/Items`, {
         query: { Filters: 'IsFavorite', Recursive: true },
       });
-      return (data.Items || []).map(normalizeMediaItem);
+      return (data.Items || []).map(mapItem);
     },
     async toggleWatchlist(itemId: string, add = true) {
       await request(
@@ -49,7 +51,7 @@ export function createJellyfinUserDataAndPlayback({
           Recursive: true,
         },
       });
-      return (data.Items || []).map(normalizeMediaItem);
+      return (data.Items || []).map(mapItem);
     },
     async clearWatchHistory() {
       return {
@@ -68,7 +70,7 @@ export function createJellyfinUserDataAndPlayback({
       const data = await request<{ Items?: RawMediaItemInput[] }>('GET', `/Users/${uid()}/Items`, {
         query: { IncludeItemTypes: 'Playlist', Recursive: true },
       });
-      return (data.Items || []).map(normalizeMediaItem);
+      return (data.Items || []).map(mapItem);
     },
     async createPlaylist({ name, itemIds = [] }: { name: string; itemIds?: string[] }) {
       return request('POST', '/Playlists', {
@@ -107,11 +109,13 @@ export function createJellyfinUserDataAndPlayback({
         streams,
         subtitleStreamIndex,
       );
+
       const skipSegments = await fetchJellyfinSkipSegments(request, itemId);
+      const apiKeyParam = state.accessToken ? `&api_key=${encodeURIComponent(state.accessToken)}` : '';
       const streamUrl =
         diagnostics.playMethod === 'Transcode' && source.TranscodingUrl
           ? `${origin}${source.TranscodingUrl}`
-          : `${origin}/Videos/${encodeURIComponent(itemId)}/stream?Static=true&MediaSourceId=${encodeURIComponent(mediaSourceId)}`;
+          : `${origin}/Videos/${encodeURIComponent(itemId)}/stream?Static=true&MediaSourceId=${encodeURIComponent(mediaSourceId)}${apiKeyParam}`;
 
       return {
         itemId,

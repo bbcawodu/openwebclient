@@ -10,6 +10,7 @@ import {
   buildJellyfinDeviceProfile,
 } from './capabilities.ts';
 import { createJellyfinCatalog } from './catalog.ts';
+export { enrichJellyfinItem } from './catalog.ts';
 import { createJellyfinEcosystem } from './ecosystem.ts';
 import {
   createJellyfinSocketClient,
@@ -88,7 +89,7 @@ export function createJellyfinBackendAdapter({
     buildAuthHeader: buildMediaBrowserAuthHeader,
     capabilities: JELLYFIN_CAPABILITIES,
     ...createJellyfinAuthAndProfiles({ request, state, origin }),
-    catalog: createJellyfinCatalog({ request, state }),
+    catalog: createJellyfinCatalog({ request, state, origin }),
     ...createJellyfinUserDataAndPlayback({
       request,
       state,

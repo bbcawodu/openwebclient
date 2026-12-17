@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-ecosystem",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Opt-in streaming ecosystem Web Components with per-vertical subpaths (Live TV, SyncPlay, Music, Books, Admin).",
   "type": "module",
   "sideEffects": false,
@@ -57,10 +57,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/media-books": "^0.1.5",
-    "@openwebclient/media-core": "^0.1.5",
-    "@openwebclient/ui-kit": "^0.1.5",
-    "@openwebclient/ui-player": "^0.1.5"
+    "@openwebclient/media-books": "^0.1.6",
+    "@openwebclient/media-core": "^0.1.6",
+    "@openwebclient/ui-kit": "^0.1.6",
+    "@openwebclient/ui-player": "^0.1.6"
   },
   "publishConfig": {
     "access": "public"

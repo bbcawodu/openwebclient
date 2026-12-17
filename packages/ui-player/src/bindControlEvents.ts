@@ -1,4 +1,6 @@
+import type { SkipSegment } from '@openwebclient/backend-contract/types';
 import type { ParsedBif } from '@openwebclient/media-core/bifParser';
+import type { LibassSubtitleBridge } from '@openwebclient/media-core/jellyfin/assRendererBridge';
 import type { QosMetrics, SubtitleCue } from '@openwebclient/media-core/types';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { BifThumbPreviewController } from './bifThumbPreview.ts';
@@ -14,6 +16,9 @@ export interface VideoPlayerHostLike extends EventTarget {
   _streamGatewayUrl?: string | null;
   _state: PlayerViewState;
   _cues: SubtitleCue[];
+  _skipSegments?: SkipSegment[];
+  _autoSkipIntros?: boolean;
+  _assBridge?: LibassSubtitleBridge | null;
   _bif: ParsedBif | null;
   _bifPreview: BifThumbPreviewController;
   _qos: QosMetrics | null;
@@ -51,6 +56,12 @@ export function bindControlEvents({
         const liveEdge = host._state.liveEdgeSec ?? (Number.isFinite(video.duration) ? video.duration : host._state.durationSec);
         video.currentTime = Math.max(0, liveEdge || 0);
         host._state = { ...host._state, positionSec: video.currentTime };
+        host.updateStatusAndButtons();
+        host.updateTimeline();
+      } else if (cmd === 'skip' && host._state.activeSkipSegment) {
+        const endSec = host._state.activeSkipSegment.endSec;
+        video.currentTime = endSec;
+        host._state = { ...host._state, positionSec: endSec, activeSkipSegment: null };
         host.updateStatusAndButtons();
         host.updateTimeline();
       }

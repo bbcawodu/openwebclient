@@ -1,6 +1,6 @@
 {
   "name": "shared-browser-client-components",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Framework-agnostic, strictly typed TypeScript event-based/reactive Web Components, spatial/pointer/gamepad input, DeviceContext contracts, and media playback primitives for Smart TVs, desktop/mobile browsers, and game consoles.",
   "type": "module",
   "workspaces": [
@@ -87,7 +87,7 @@
   },
   "dependencies": {
     "@build-once-spa/runtime-base-path": "^0.1.0",
-    "@openwebclient/all": "^0.1.5",
+    "@openwebclient/all": "^0.1.6",
     "shaka-player": "^5.3.8"
   },
   "devDependencies": {

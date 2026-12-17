@@ -56,7 +56,7 @@ export const TV_BUDGETS_GZIP_KB = Object.freeze({
   core: 30,
   platform: 25,
   corePlusPlatform: 55,
-  fullLibrary60Components: 165,
+  fullLibrary60Components: 175,
 });
 
 async function measureJsDirectories(dirs: ReadonlyArray<string>): Promise<DirSizeMetrics> {

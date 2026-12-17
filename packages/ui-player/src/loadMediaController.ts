@@ -1,6 +1,11 @@
 import { fetchTextWithTimeout } from '@openwebclient/backend-contract/httpErrors';
+import type { SkipSegment } from '@openwebclient/backend-contract/types';
 import type { EventBus } from '@openwebclient/core/types';
 import { parseBif } from '@openwebclient/media-core/bifParser';
+import {
+  createLazyJassubBridge,
+  type JassubConstructorLike,
+} from '@openwebclient/media-core/jellyfin/lazyJassubLoader';
 import {
   resolveNetworkStream,
   type ParsedNetworkStream,
@@ -13,7 +18,7 @@ import type { DeviceContext } from '@openwebclient/platform/types';
 import type { VideoPlayerHostLike } from './bindControlEvents.ts';
 import type { PlayerDriverLike } from './playerViewSync.ts';
 
-/** Stream URL, format, DRM, subtitle, gateway, and `.bif` trickplay options passed to `loadMedia()`. */
+/** Stream URL, format, DRM, subtitle, ASS/JASSUB, MediaSegments, and `.bif` options passed to `loadMedia()`. */
 export interface LoadPlayerMediaOptions {
   streamUrl?: string;
   format?: string;
@@ -23,6 +28,11 @@ export interface LoadPlayerMediaOptions {
   shakaModule?: ShakaModuleLike | null;
   subtitlesText?: string | null;
   subtitlesUrl?: string | null;
+  assSubtitleUrl?: string | null;
+  fontAttachmentUrls?: ReadonlyArray<string>;
+  jassubLoader?: () => Promise<JassubConstructorLike | null>;
+  skipSegments?: ReadonlyArray<SkipSegment>;
+  autoSkipIntros?: boolean;
   bifBuffer?: Uint8Array | ArrayBuffer | ArrayBufferView | null;
   autoplay?: boolean;
   streamGatewayUrl?: string | null;
@@ -51,6 +61,26 @@ function resolveOptionalNetworkSource(
   });
 }
 
+async function hydrateAssSubtitles(
+  host: VideoPlayerHostLike,
+  assSubtitleUrl: string,
+  fontAttachmentUrls: ReadonlyArray<string>,
+  jassubLoader?: () => Promise<JassubConstructorLike | null>,
+): Promise<void> {
+  const rawAss = await fetchTextWithTimeout(assSubtitleUrl, { timeoutMs: 8000 });
+  if (!rawAss) return;
+
+  host._cues = parseSubtitles(rawAss);
+  host._assBridge?.destroy();
+  const bridge = await createLazyJassubBridge({
+    video: host._els?.video ?? null,
+    fonts: fontAttachmentUrls,
+    loadConstructor: jassubLoader,
+  });
+  bridge.loadAssTrack(rawAss);
+  host._assBridge = bridge;
+}
+
 export async function loadPlayerMedia(
   host: VideoPlayerHostLike,
   {
@@ -62,6 +92,11 @@ export async function loadPlayerMedia(
     shakaModule = null,
     subtitlesText = null,
     subtitlesUrl = null,
+    assSubtitleUrl = null,
+    fontAttachmentUrls = [],
+    jassubLoader,
+    skipSegments = [],
+    autoSkipIntros,
     bifBuffer = null,
     autoplay = false,
     streamGatewayUrl = null,
@@ -71,6 +106,8 @@ export async function loadPlayerMedia(
   if (!host._els?.video || !streamUrl) return null;
 
   host._errorMessage = '';
+  host._skipSegments = [...skipSegments];
+  if (typeof autoSkipIntros === 'boolean') host._autoSkipIntros = autoSkipIntros;
   const effectiveGateway = streamGatewayUrl ?? host._streamGatewayUrl ?? readStoredGatewayUrl();
 
   let resolved: ParsedNetworkStream | null = null;
@@ -91,7 +128,9 @@ export async function loadPlayerMedia(
     return null;
   }
 
-  if (subtitlesText) {
+  if (assSubtitleUrl) {
+    await hydrateAssSubtitles(host, assSubtitleUrl, fontAttachmentUrls, jassubLoader);
+  } else if (subtitlesText) {
     host._cues = parseSubtitles(subtitlesText);
   } else if (subtitlesUrl) {
     const rawSubtitles = await fetchTextWithTimeout(subtitlesUrl, { timeoutMs: 8000 });
