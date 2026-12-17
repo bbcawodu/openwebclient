@@ -1,5 +1,12 @@
 export { SbcAppVersion } from './SbcAppVersion.ts';
+export { SbcAuditTracePanel, type AuditTraceEntry } from './SbcAuditTracePanel.ts';
+export { SbcBeforeAfterCard, type BeforeAfterContrast } from './SbcBeforeAfterCard.ts';
 export { SbcButton } from './SbcButton.ts';
+export {
+  SbcColdStartBanner,
+  type ColdStartStep,
+  type PlainGlossaryTerm,
+} from './SbcColdStartBanner.ts';
 export {
   SbcDevToolsOverlay,
   type DevToolsOptionItem,

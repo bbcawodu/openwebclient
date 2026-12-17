@@ -41,8 +41,11 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
   const quality = await checkRepoQualityContract(REPO_ROOT);
   assert.equal(quality.ok, true, JSON.stringify(quality));
 
-  // All 61 framework-agnostic Web Components registered in COMPONENT_REGISTRY
-  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 61);
+  // All 64 framework-agnostic Web Components registered in COMPONENT_REGISTRY
+  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 64);
+  assert.ok('sbc-cold-start-banner' in COMPONENT_REGISTRY);
+  assert.ok('sbc-before-after-card' in COMPONENT_REGISTRY);
+  assert.ok('sbc-audit-trace-panel' in COMPONENT_REGISTRY);
   assert.ok('sbc-source-launcher' in COMPONENT_REGISTRY);
   assert.ok('sbc-book-reader' in COMPONENT_REGISTRY);
   assert.ok('sbc-photo-viewer' in COMPONENT_REGISTRY);

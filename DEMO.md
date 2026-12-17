@@ -5,16 +5,27 @@
 **`shared-browser-client-components` — Zero-framework Web Components (60 `sbc-*`), dual-backend DI (OTT & Jellyfin), 14 granular `@openwebclient/*` packages & build-once subpath verification**
 
 [![Library README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](./README.md)
-[![Web Components: 60](https://img.shields.io/badge/Web%20Components-60%20sbc--*-22c55e.svg)](#demo-1--workbench-spa-on--vs-subpath-pr-preview)
-[![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openclient%2F*-6366f1.svg)](#demo-3--14-granular-openwebclient-packages--topological-publishing)
-[![Tests: 156 Passing](https://img.shields.io/badge/Tests-156%2F156%20Passing-22c55e.svg)](#optional-live-runbook)
+[![Web Components: 64](https://img.shields.io/badge/Web%20Components-64%20sbc--*-22c55e.svg)](#demo-1--workbench-spa-on--vs-subpath-pr-preview)
+[![Packages: 15](https://img.shields.io/badge/Packages-15%20%40openwebclient%2F*-6366f1.svg)](#demo-3--14-granular-openwebclient-packages--topological-publishing)
+[![Tests: 263 Passing](https://img.shields.io/badge/Tests-263%2F263%20Passing-22c55e.svg)](#optional-live-runbook)
 
-[<kbd>&nbsp;README&nbsp;</kbd>](./README.md) [<kbd>&nbsp;Coverage Matrix&nbsp;</kbd>](#coverage-matrix-happy-paths--sad-paths) [<kbd>&nbsp;Demo 1: Workbench&nbsp;</kbd>](#demo-1--workbench-spa-on--vs-subpath-pr-preview) [<kbd>&nbsp;Demo 2: Media & Backends&nbsp;</kbd>](#demo-2--dual-backend-di-media-pipeline--parity-capabilities) [<kbd>&nbsp;Demo 3: 14-Package Publishing&nbsp;</kbd>](#demo-3--14-granular-openwebclient-packages--topological-publishing) [<kbd>&nbsp;Live Runbook&nbsp;</kbd>](#optional-live-runbook)
+**Jump to:** &nbsp; [**🏠 README →**](./README.md) &nbsp;·&nbsp; [**☁️ Sky-High Boundary Matrix →**](#sky-high-control-plane-overview-boundary-proof-matrix) &nbsp;·&nbsp; [**✅ Coverage Matrix →**](#coverage-matrix-happy-paths--sad-paths) &nbsp;·&nbsp; [**🧩 Demo 1: Workbench →**](#demo-1--workbench-spa-on--vs-subpath-pr-preview) &nbsp;·&nbsp; [**🛠 Live Runbook →**](#optional-live-runbook)
 
 </div>
 
 > [!NOTE]
 > Every screenshot and JSON capture below was generated directly from this repository's compiled Workbench SPA (`dist/`), local CloudFront + S3 edge simulator (`build-once-spa-platform`), and `@build-once-spa/npm-publisher`—zero external services or React/Vue dependencies required.
+
+## Sky-High Control-Plane Overview (Boundary Proof Matrix)
+
+To make architectural boundaries immediately verifiable rather than abstract, inspect all **4 isolation planes** across the 61 `sbc-*` components from a system-wide view first, then isolate any individual boundary via the live Workbench (`https://openwebclient.github.io/openwebclient/`) or automated probes:
+
+| Boundary Plane | Stage 1: Sky-High Baseline (All Targets / Roles) | Stage 2: Isolated Scope Projection | Stage 3: Active Adversarial Probe (`ALLOW` vs. `DENY`) | Stage 4: Plain-Language Blast-Radius Contrast |
+| :--- | :--- | :--- | :--- | :--- |
+| **Zero-Platform-Awareness (`platform/` vs. `components/`)** | All 7 device profiles (`Desktop`, `Mobile`, `Tizen`, `webOS`, `VIDAA`, `PlayStation`, `Xbox`) declared in one capability matrix | Switch active `DeviceContext` in Dev Tools → UI adapts LRUD focus, layout, and codecs via capability flags only | AST lint rejects `navigator.userAgent` / vendor globals outside `platform/` (`0` violations) | Naive `if (isTizen)` scattered across UI breaks SSR, unit tests, and every new OEM port |
+| **Dual-Backend DI (`MediaBackendContract`)** | Both `Jellyfin REST + /socket` and `Commercial OTT / SVOD` + `InMemory` share identical UI components | Swap backend adapter via Dev Tools → navigation rail, paywall/plans, Admin Console, and playback dynamically project allowed capabilities | `assertMediaBackendContract()` fails fast on missing adapter methods; `409` stream-limit eviction blocks unauthorized concurrent playback | Hardcoded vendor API calls inside UI views lock teams into one backend forever |
+| **Shadow-DOM & Consent Security** | All 61 components share strict Shadow-DOM templates + TCF v2.2/OneTrust consent registry | Toggle consent/theme/focus state per component family (`sbc-atoms`..`sbc-ecosystem`) | Inject `<img src=x onerror=alert(1)>` or disable telemetry consent → Shadow DOM escapes XSS & consent gate drops unconsented analytics | Unescaped DOM templates or ungated telemetry leak sessions and violate GDPR/HIPAA |
+| **Constrained-Device Memory & Subpath Mounts** | 10,000-item rails + BIF/CBZ/JASSUB decoders + `/` vs `/previews/pr-142/` mounts | Drop into constrained TV rail or subpath preview → `createViewportReclaimer` caps DOM at `<= 14` nodes while pinning focused element | `bench:tv` runs 50 scrub/disconnect cycles asserting `0` leaked `ObjectURL`s and `<= 165 KB` gzip; missing chunks return `404` (never HTML) | Unbounded media DOM lists OOM-crash low-RAM Smart TVs after 15 minutes of browsing |
 
 <details>
 <summary><b>Table of Contents</b></summary>
