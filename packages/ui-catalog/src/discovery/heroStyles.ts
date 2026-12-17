@@ -25,3 +25,15 @@ button.secondary:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255
 button:focus-visible{outline:none;border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px rgba(255,255,255,.92))}
 @media (max-width:560px){.preview-controls{top:.9rem;bottom:auto}.hero{min-height:340px}}
 `;
+
+const ico = (b: string, s = 16, fill = 'none'): string =>
+  `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+
+/** Monochrome hero action and preview-audio icons used by `<sbc-hero>`. */
+export const HERO_ICONS = Object.freeze({
+  play: ico('<polygon points="6 4 20 12 6 20 6 4"/>', 16, 'currentColor'),
+  plus: ico('<path d="M12 5v14M5 12h14"/>'),
+  info: ico('<circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01"/>'),
+  volOff: ico('<polygon points="11 5 6 9 2 9 2 15 6 15 11 19"/><path d="m23 9-6 6m0-6 6 6"/>', 15),
+  volOn: ico('<polygon points="11 5 6 9 2 9 2 15 6 15 11 19"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/>', 15),
+});

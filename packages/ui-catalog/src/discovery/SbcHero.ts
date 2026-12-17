@@ -5,7 +5,7 @@ import {
   escapeHtml,
 } from '@openwebclient/ui-kit/dom-utils';
 import { getActiveTheme, subscribeTheme } from '@openwebclient/ui-kit/theme';
-import { HERO_STYLES } from './heroStyles.ts';
+import { HERO_ICONS, HERO_STYLES } from './heroStyles.ts';
 
 /** Featured showcase title metadata displayed in the `SbcHero` cinema billboard. */
 export interface HeroItemLike {
@@ -32,32 +32,6 @@ const DEFAULT_HERO_ITEM: HeroItemLike = Object.freeze({
   kind: 'FEATURE',
   durationLabel: '60m',
 });
-
-const PLAY_SVG =
-  '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-  '<polygon points="6 4 20 12 6 20 6 4"/></svg>';
-
-const PLUS_SVG =
-  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-  'stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
-  '<path d="M12 5v14"/><path d="M5 12h14"/></svg>';
-
-const INFO_SVG =
-  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-  'stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-  '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
-
-const VOLUME_OFF_SVG =
-  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-  'stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-  '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/>' +
-  '<line x1="17" y1="9" x2="23" y2="15"/></svg>';
-
-const VOLUME_ON_SVG =
-  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-  'stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-  '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>' +
-  '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>';
 
 function prefersReducedMotion(): boolean {
   return (
@@ -157,9 +131,9 @@ export class SbcHero extends BaseElement {
           <h2>${escapeHtml(item.title)}</h2>
           <p>${escapeHtml(item.synopsis || '')}</p>
           <div class="actions">
-            <button type="button" class="cta play" data-action="play">${PLAY_SVG}<span>${escapeHtml(theme.brand.playCtaLabel)}</span></button>
-            <button type="button" class="cta secondary" data-action="watchlist">${PLUS_SVG}<span>My List</span></button>
-            <button type="button" class="cta secondary" data-action="details">${INFO_SVG}<span>More Info</span></button>
+            <button type="button" class="cta play" data-action="play">${HERO_ICONS.play}<span>${escapeHtml(theme.brand.playCtaLabel)}</span></button>
+            <button type="button" class="cta secondary" data-action="watchlist">${HERO_ICONS.plus}<span>My List</span></button>
+            <button type="button" class="cta secondary" data-action="details">${HERO_ICONS.info}<span>More Info</span></button>
           </div>
         </div>
         ${
@@ -167,7 +141,7 @@ export class SbcHero extends BaseElement {
             ? `<div class="preview-controls">
                 ${
                   showVideo
-                    ? `<button type="button" class="icon-btn" data-preview-mute="true" aria-label="${this._muted ? 'Unmute preview' : 'Mute preview'}">${this._muted ? VOLUME_OFF_SVG : VOLUME_ON_SVG}<span>${this._muted ? 'Muted' : 'Sound'}</span></button>`
+                    ? `<button type="button" class="icon-btn" data-preview-mute="true" aria-label="${this._muted ? 'Unmute preview' : 'Mute preview'}">${this._muted ? HERO_ICONS.volOff : HERO_ICONS.volOn}<span>${this._muted ? 'Muted' : 'Sound'}</span></button>`
                     : ''
                 }
                 <button type="button" class="icon-btn" data-preview-toggle="true" aria-pressed="${showVideo ? 'true' : 'false'}">${showVideo ? 'Stop Preview' : 'Preview'}</button>

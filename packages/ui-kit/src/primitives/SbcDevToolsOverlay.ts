@@ -1,11 +1,12 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
-import { DEVTOOLS_OVERLAY_STYLES } from './devToolsStyles.ts';
+import {
+  DEVTOOLS_OVERLAY_STYLES,
+  DEVTOOLS_SLIDERS_SVG,
+  renderDevToolsPillGroup,
+  type DevToolsOptionItem,
+} from './devToolsStyles.ts';
 
-/** Selectable option rendered as an LRUD-safe pill button inside `<sbc-devtools-overlay>`. */
-export interface DevToolsOptionItem {
-  readonly id: string;
-  readonly label: string;
-}
+export type { DevToolsOptionItem } from './devToolsStyles.ts';
 
 /** Diagnostic snapshot of theme, target, backend source, feature flags, QoS metrics, and recent events. */
 export interface DevToolsSnapshot {
@@ -22,24 +23,6 @@ export interface DevToolsSnapshot {
   flags?: Record<string, unknown>;
   qos?: Record<string, unknown>;
   recentEvents?: ReadonlyArray<{ eventName: string; timestamp?: number }>;
-}
-
-function renderPillGroup(
-  kind: 'theme' | 'target' | 'source',
-  label: string,
-  activeId: string | undefined,
-  options: ReadonlyArray<DevToolsOptionItem> | undefined,
-): string {
-  if (!options || options.length === 0) return '';
-
-  const buttons = options
-    .map((opt) => {
-      const active = opt.id === activeId;
-      return `<button type="button" class="pill" role="radio" aria-checked="${active ? 'true' : 'false'}" data-focusable="true" data-${kind}="${escapeHtml(opt.id)}">${escapeHtml(opt.label)}</button>`;
-    })
-    .join('');
-
-  return `<div class="sec"><span class="sec-label">${escapeHtml(label)}</span><div class="pill-grid" role="radiogroup" aria-label="${escapeHtml(label)}">${buttons}</div></div>`;
 }
 
 export class SbcDevToolsOverlay extends BaseElement {
@@ -91,18 +74,12 @@ export class SbcDevToolsOverlay extends BaseElement {
     const s = this._snapshot;
     const flags = Object.entries(s.flags || {});
     const events = (s.recentEvents || []).slice(-10);
-    const themeGroup = renderPillGroup('theme', 'Theme Preset', s.themeId, s.themeOptions);
-    const targetGroup = renderPillGroup('target', 'Device Target', s.targetId, s.targetOptions);
-    const sourceGroup = renderPillGroup('source', 'Backend Source', s.backendFlavor, s.backendOptions);
+    const themeGroup = renderDevToolsPillGroup('theme', 'Theme Preset', s.themeId, s.themeOptions);
+    const targetGroup = renderDevToolsPillGroup('target', 'Device Target', s.targetId, s.targetOptions);
+    const sourceGroup = renderDevToolsPillGroup('source', 'Backend Source', s.backendFlavor, s.backendOptions);
 
-    const slidersIcon =
-      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-      'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/>' +
-      '<line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/>' +
-      '<line x1="4" y1="17" x2="20" y2="17"/><circle cx="11" cy="17" r="2"/></svg>';
     const triggerInner = this._compact
-      ? slidersIcon
+      ? DEVTOOLS_SLIDERS_SVG
       : `<span class="trigger-dot" aria-hidden="true"></span><span>${this._open ? 'Close Lab' : 'DevTools'}</span><span class="kbd">Shift+D</span>`;
 
     root.innerHTML = `

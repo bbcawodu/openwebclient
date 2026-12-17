@@ -6,22 +6,10 @@ import {
   escapeHtml,
 } from '@openwebclient/ui-kit/dom-utils';
 import { subscribeTheme } from '@openwebclient/ui-kit/theme';
-import { renderCarouselCardHtml } from './carouselCardMarkup.ts';
+import { renderCarouselCardHtml, type CarouselCardItem } from './carouselCardMarkup.ts';
 import { CAROUSEL_STYLES } from './carouselStyles.ts';
 
-/** Focusable catalog rail card item rendered inside `SbcCarousel`. */
-export interface CarouselCardItem {
-  id: string;
-  title: string;
-  kind?: string;
-  rating?: string;
-  year?: number | null;
-  durationLabel?: string;
-  posterUrl?: string;
-  backdropUrl?: string;
-  progressPct?: number;
-  [key: string]: unknown;
-}
+export type { CarouselCardItem } from './carouselCardMarkup.ts';
 
 const CHEVRON_LEFT_SVG =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +

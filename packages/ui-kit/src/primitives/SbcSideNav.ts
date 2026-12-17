@@ -8,40 +8,19 @@ import { getActiveTheme, subscribeTheme } from '../theme/index.ts';
 import {
   CHEVRON_DOWN_SVG,
   CLOSE_ICON_SVG,
+  DEFAULT_NAV_ITEMS,
   MENU_ICON_SVG,
-  renderRouteIconSvg,
+  renderNavButtonHtml,
+  type SideNavItem,
 } from './sideNavIcons.ts';
 import { SIDE_NAV_STYLES } from './sideNavStyles.ts';
 
-/** Route path and label entry rendered as a navigation destination in `SbcSideNav`. */
-export interface SideNavItem {
-  path: string;
-  label: string;
-}
+export type { SideNavItem } from './sideNavIcons.ts';
 
 /** Adaptive navigation layout mode for desktop web, 10-foot TV, mobile, and classic sidebar shells. */
 export type SideNavLayout = 'top-bar' | 'rail' | 'drawer' | 'sidebar';
 
 const TOP_BAR_PRIMARY_LIMIT = 5;
-
-const DEFAULT_NAV_ITEMS: ReadonlyArray<SideNavItem> = Object.freeze([
-  { path: '/', label: 'Home' },
-  { path: '/browse', label: 'Browse' },
-  { path: '/source', label: 'Open Media' },
-  { path: '/search', label: 'Search' },
-  { path: '/watchlist', label: 'Watchlist' },
-  { path: '/settings', label: 'Settings' },
-]);
-
-function renderNavButton(item: SideNavItem, activePath: string): string {
-  const isActive = item.path === activePath;
-  const ico = renderRouteIconSvg(item.path);
-  return (
-    `<button type="button" class="${isActive ? 'active' : ''}" ` +
-    `aria-current="${isActive ? 'page' : 'false'}" data-path="${escapeHtml(item.path)}">` +
-    `<span class="ico">${ico}</span><span class="lbl">${escapeHtml(item.label)}</span></button>`
-  );
-}
 
 export class SbcSideNav extends BaseElement {
   private _items: ReadonlyArray<SideNavItem> | null = null;
@@ -181,7 +160,7 @@ export class SbcSideNav extends BaseElement {
           <button type="button" class="close-btn" data-nav-close="true" aria-label="Close navigation menu">${CLOSE_ICON_SVG}</button>
         </div>
         <div class="nav-links">
-          ${primaryItems.map((item) => renderNavButton(item, active)).join('')}
+          ${primaryItems.map((item) => renderNavButtonHtml(item, active)).join('')}
           ${
             overflowItems.length > 0
               ? `<div class="more-wrap" data-open="${this._moreOpen ? 'true' : 'false'}">
@@ -189,7 +168,7 @@ export class SbcSideNav extends BaseElement {
                     <span>More</span>${CHEVRON_DOWN_SVG}
                   </button>
                   <div class="more-panel" role="menu">
-                    ${overflowItems.map((item) => renderNavButton(item, active)).join('')}
+                    ${overflowItems.map((item) => renderNavButtonHtml(item, active)).join('')}
                   </div>
                 </div>`
               : ''

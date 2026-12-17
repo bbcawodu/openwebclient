@@ -1,3 +1,21 @@
+import { escapeHtml } from '../domUtils.ts';
+
+/** Route path and label entry rendered as a navigation destination in `SbcSideNav`. */
+export interface SideNavItem {
+  path: string;
+  label: string;
+}
+
+/** Default navigation routes rendered when no custom `items` array is supplied. */
+export const DEFAULT_NAV_ITEMS: ReadonlyArray<SideNavItem> = Object.freeze([
+  { path: '/', label: 'Home' },
+  { path: '/browse', label: 'Browse' },
+  { path: '/source', label: 'Open Media' },
+  { path: '/search', label: 'Search' },
+  { path: '/watchlist', label: 'Watchlist' },
+  { path: '/settings', label: 'Settings' },
+]);
+
 function svgIcon(body: string, size = 18): string {
   return (
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" ` +
@@ -40,3 +58,15 @@ export const CLOSE_ICON_SVG = svgIcon('<path d="M18 6 6 18"/><path d="m6 6 12 12
 
 /** Monochrome chevron-down icon for the desktop top-bar overflow menu. */
 export const CHEVRON_DOWN_SVG = svgIcon('<path d="m6 9 6 6 6-6"/>', 15);
+
+/** Renders a single route navigation button with monochrome icon and active-page aria state. */
+export function renderNavButtonHtml(item: SideNavItem, activePath: string): string {
+  const isActive = item.path === activePath;
+  const ico = renderRouteIconSvg(item.path);
+
+  return (
+    `<button type="button" class="${isActive ? 'active' : ''}" ` +
+    `aria-current="${isActive ? 'page' : 'false'}" data-path="${escapeHtml(item.path)}">` +
+    `<span class="ico">${ico}</span><span class="lbl">${escapeHtml(item.label)}</span></button>`
+  );
+}

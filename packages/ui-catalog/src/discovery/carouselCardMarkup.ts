@@ -1,6 +1,19 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { getActiveTheme } from '@openwebclient/ui-kit/theme';
-import type { CarouselCardItem } from './SbcCarousel.ts';
+
+/** Focusable catalog rail card item rendered inside `SbcCarousel`. */
+export interface CarouselCardItem {
+  id: string;
+  title: string;
+  kind?: string;
+  rating?: string;
+  year?: number | null;
+  durationLabel?: string;
+  posterUrl?: string;
+  backdropUrl?: string;
+  progressPct?: number;
+  [key: string]: unknown;
+}
 
 const PLAY_TRIANGLE_SVG =
   '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
