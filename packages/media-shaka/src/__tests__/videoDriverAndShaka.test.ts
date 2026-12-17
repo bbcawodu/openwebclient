@@ -139,4 +139,80 @@ describe('createShakaEngineAdapter', () => {
     await adapter.destroy?.();
     assert.equal(destroyed, true);
   });
+
+  it('should discover live CEA-608/WebVTT tracks on trackschanged and match language prefixes or und fallback', async () => {
+    const eventBus = createEventBus();
+    const trackEvents: unknown[] = [];
+    eventBus.on('player:tracks-changed', (ev) => trackEvents.push(ev));
+
+    const listeners = new Map<string, (ev?: unknown) => void>();
+    const calls: Array<[string, unknown]> = [];
+    let tracks: Array<{ id?: number; language?: string; originalTextId?: string; label?: string }> = [
+      { id: 1, language: 'en', label: 'English' },
+      { id: 2, language: 'und', originalTextId: 'CC1', label: 'Closed Captions 1' },
+    ];
+
+    class FakeLiveShakaPlayer {
+      static isBrowserSupported() { return true; }
+      async attach() {}
+      configure() {}
+      async load() {}
+      addEventListener(name: string, fn: (ev: unknown) => void) { listeners.set(name, fn); }
+      removeEventListener(name: string) { listeners.delete(name); }
+      getAudioLanguages() { return ['ja', 'en-us']; }
+      getTextTracks() { return tracks; }
+      setTextTrackVisibility(v: boolean) { calls.push(['vis', v]); }
+      selectTextTrack(t: unknown) { calls.push(['track', t]); }
+      selectTextLanguage(l: string) { calls.push(['lang', l]); }
+      async destroy() {}
+    }
+
+    const adapter = await createShakaEngineAdapter({
+      videoElement: createMockVideoElement(),
+      streamUrl: 'https://live.example.com/master.m3u8',
+      shakaModule: { Player: FakeLiveShakaPlayer },
+      eventBus,
+    });
+
+    listeners.get('trackschanged')?.();
+    assert.equal(trackEvents.length, 1);
+
+    adapter.selectTextTrack?.('en-US');
+    assert.deepEqual(calls.slice(0, 3), [
+      ['vis', true],
+      ['track', tracks[0]],
+      ['lang', 'en'],
+    ]);
+
+    tracks = [{ id: 2, language: 'und', originalTextId: 'CC1', label: 'Closed Captions 1' }];
+    adapter.selectTextTrack?.('en-US');
+    assert.deepEqual(calls.slice(3, 6), [
+      ['vis', true],
+      ['track', tracks[0]],
+      ['lang', 'und'],
+    ]);
+
+    adapter.selectTextTrack?.('off');
+    assert.deepEqual(calls.at(-1), ['vis', false]);
+    await adapter.destroy?.();
+  });
+
+  it('should toggle native HTML5 video.textTracks when playing live HLS without an external adapter', () => {
+    const videoEl = createMockVideoElement();
+    const nativeTracks = [
+      { kind: 'subtitles', language: 'en', label: 'English', mode: 'disabled' },
+      { kind: 'captions', language: 'es', label: 'Spanish', mode: 'disabled' },
+    ];
+    Reflect.set(videoEl, 'textTracks', nativeTracks);
+
+    const driver = createVideoElementDriver({ videoElement: videoEl, useShakaByDefault: false });
+    driver.selectTextTrack('en-US');
+    assert.equal(nativeTracks[0]?.mode, 'showing');
+    assert.equal(nativeTracks[1]?.mode, 'disabled');
+
+    driver.selectTextTrack('off');
+    assert.equal(nativeTracks[0]?.mode, 'disabled');
+    assert.equal(nativeTracks[1]?.mode, 'disabled');
+    driver.destroy();
+  });
 });

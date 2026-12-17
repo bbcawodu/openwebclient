@@ -24,7 +24,7 @@
       .shell { display: flex; flex-direction: column; min-height: 100vh; }
       main { padding: 1.5rem 2.25rem 3rem; display: flex; flex-direction: column; gap: 1.35rem; min-width: 0; flex: 1; }
       .workbench-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-      .nav-actions { display: inline-flex; align-items: center; gap: 0.5rem; }
+      .devtools-dock { position: fixed; top: 14px; inset-inline-end: 20px; z-index: 60; }
       .capability-strip {
         display: none; align-items: center; justify-content: space-between; flex-wrap: wrap;
         gap: 0.6rem; padding: 0.55rem 0.9rem; border-radius: var(--sbc-radius-md, 10px);
@@ -87,11 +87,7 @@
   </head>
   <body>
     <div class="shell">
-      <sbc-side-nav id="nav" layout="top-bar">
-        <div slot="actions" class="nav-actions">
-          <sbc-devtools-overlay id="devtools-overlay" compact></sbc-devtools-overlay>
-        </div>
-      </sbc-side-nav>
+      <sbc-side-nav id="nav" layout="top-bar"></sbc-side-nav>
       <main>
         <span class="workbench-sr">OpenClient Component Workbench</span>
         <div class="capability-strip" id="capability-strip">
@@ -193,6 +189,7 @@
         <pre id="diagnostics" hidden></pre>
       </main>
     </div>
+    <sbc-devtools-overlay id="devtools-overlay" compact class="devtools-dock"></sbc-devtools-overlay>
     <script>
       (function () {
         var appScript = document.createElement('script');

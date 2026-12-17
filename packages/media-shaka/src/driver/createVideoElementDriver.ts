@@ -144,7 +144,23 @@ export function createVideoElementDriver({
       return video.currentTime;
     },
     selectAudioTrack: (lang: string) => externalAdapter?.selectAudioLanguage?.(lang),
-    selectTextTrack: (lang: string) => externalAdapter?.selectTextTrack?.(lang),
+    selectTextTrack: (lang: string) => {
+      if (externalAdapter?.selectTextTrack) {
+        externalAdapter.selectTextTrack(lang);
+        return;
+      }
+
+      const raw = (video as { textTracks?: ArrayLike<{ kind?: string; language?: string; label?: string; mode: string }> }).textTracks;
+      const list = Array.from(raw ?? []).filter((t) => !t.kind || t.kind === 'subtitles' || t.kind === 'captions');
+      if (!list.length) return;
+
+      const norm = (lang || '').toLowerCase();
+      const target = !norm || norm === 'off' ? null
+        : list.find((t) => String(t.language || '').toLowerCase() === norm || String(t.label || '').toLowerCase() === norm) ??
+          list.find((t) => String(t.language || '').toLowerCase().split('-')[0] === norm.split('-')[0]) ?? list[0];
+
+      for (const t of list) t.mode = t === target ? 'showing' : 'disabled';
+    },
     getActiveAdapter: () => externalAdapter,
     async requestPictureInPicture(): Promise<boolean> {
       if (typeof video.requestPictureInPicture === 'function') {

@@ -8,7 +8,8 @@ export const SIDE_NAV_STYLES = `
 .close-btn{display:none;margin-inline-start:auto;padding:.34rem}
 .mobile-active-pill{font-size:.75rem;font-weight:600;color:var(--sbc-text-secondary,#cbd2dc);background:rgba(255,255,255,.06);border:1px solid var(--sbc-border,rgba(255,255,255,.1));border-radius:var(--sbc-radius-pill,999px);padding:.22rem .65rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .drawer-backdrop{display:none;z-index:9990;background:rgba(4,5,9,.72);backdrop-filter:blur(6px)}
-nav{display:flex;flex-direction:column;gap:.22rem;background:var(--sbc-surface-glass,rgba(11,12,16,.92));backdrop-filter:blur(18px) saturate(140%);padding:1.1rem .75rem;border-inline-end:1px solid var(--sbc-border,rgba(255,255,255,.08));min-width:208px;height:100%;box-sizing:border-box}
+nav{position:relative;display:flex;flex-direction:column;gap:.22rem;background:transparent;padding:1.1rem .75rem;border-inline-end:1px solid var(--sbc-border,rgba(255,255,255,.08));min-width:208px;height:100%;box-sizing:border-box}
+nav::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--sbc-surface-glass,rgba(11,12,16,.92));backdrop-filter:blur(18px) saturate(140%)}
 .brand{padding:.35rem .55rem .9rem;margin-bottom:.35rem;border-bottom:1px solid var(--sbc-border,rgba(255,255,255,.08));display:flex;align-items:center;gap:.62rem;flex-shrink:0}
 .emblem{width:28px;height:28px;border-radius:7px;background:var(--sbc-brand-badge-gradient,linear-gradient(135deg,#e50914,#b91c1c));color:var(--sbc-on-primary,#fff);font-size:.72rem;font-weight:900;letter-spacing:.04em;display:grid;place-items:center;flex-shrink:0}
 .brand-copy{display:flex;flex-direction:column;min-width:0}

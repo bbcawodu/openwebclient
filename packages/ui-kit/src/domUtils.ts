@@ -1,10 +1,4 @@
-/**
- * Shared plain-TypeScript Web Component primitives.
- * Centralizes SSR/Node-safe HTMLElement fallback with universal `disconnectedCallback`
- * cleanup (AbortController, registered teardowns, and automatic `<video>`/`<audio>` stop),
- * XSS HTML escaping, Shadow DOM access, bubbling/composed CustomEvent dispatch, and
- * dependency-injected component localization (`setComponentTranslator` / `tComponent`).
- */
+/** Shared SSR-safe Web Component primitives, deterministic teardown, HTML escaping, and DI localization. */
 
 export type ComponentTranslator = (
   key: string,

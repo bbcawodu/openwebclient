@@ -11,6 +11,7 @@ import {
 import { loadWorkbenchBackendSnapshot, type WorkbenchBackendSnapshot } from './backendBridge.ts';
 import { bindWorkbenchEvents } from './bindWorkbenchEvents.ts';
 import { mountWorkbenchDevTools } from './catalogAndDevTools.ts';
+import { mergeWorkbenchPlayerState } from './playerCommands.ts';
 import { SAMPLE_ITEMS, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES, type WorkbenchSampleItem } from './sampleItems.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
 import { handleWorkbenchKeyDown, initWorkbenchLiveTv, renderComicsPanel, resolveActivePanel } from './workbenchHelpers.ts';
@@ -94,7 +95,7 @@ function renderState(): void {
 
   if (activePanel === 'player') {
     const mounted = ensurePlayerMounted();
-    if (mounted) mounted.playerState = player.getState();
+    if (mounted) mounted.playerState = mergeWorkbenchPlayerState(player.getState(), mounted.playerState, streamLoaded);
     if (playerHeadingEl && activePlayingItem) playerHeadingEl.textContent = activePlayingItem.title;
     if (playerSubEl && activePlayingItem) {
       playerSubEl.textContent = `${activePlayingItem.kind} · ${activePlayingItem.streamFormat.toUpperCase()} — ${activePlayingItem.synopsis}`;
@@ -184,7 +185,9 @@ async function playItem(item: WorkbenchSampleItem): Promise<void> {
   await mounted.loadMedia({
     streamUrl: fullItem.streamUrl, format: fullItem.streamFormat,
     deviceContext, eventBus, autoplay: true,
-    subtitlesText: `WEBVTT\n\n00:00:00.500 --> 00:00:08.000\nNow Playing: ${fullItem.title} (${fullItem.streamFormat.toUpperCase()})`,
+    subtitlesText: fullItem.isLive
+      ? null
+      : `WEBVTT\n\n00:00:00.500 --> 00:00:08.000\nNow Playing: ${fullItem.title} (${fullItem.streamFormat.toUpperCase()})`,
   });
   renderState();
 }

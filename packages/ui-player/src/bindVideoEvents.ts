@@ -10,6 +10,9 @@ export function bindVideoEvents({
 }): () => void {
   function onTimeUpdate(): void {
     const pos = video.currentTime || 0;
+    if (host._state.isLive && pos > 0 && (host._liveStartPosSec === null || host._liveStartPosSec === undefined)) {
+      host._liveStartPosSec = pos;
+    }
     const dur =
       Number.isFinite(video.duration) && video.duration > 0
         ? video.duration

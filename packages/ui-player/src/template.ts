@@ -43,64 +43,7 @@ export function formatTimecode(seconds: number): string {
 }
 
 export function renderPlayerMarkup(): string {
-  return `
-    <style>${PLAYER_STYLES}</style>
-    <div class="stage" tabindex="0">
-      <div class="topbar">
-        <strong id="title">Media Player</strong>
-        <span id="status-pill" class="pill">IDLE</span>
-      </div>
-      <form id="network-url-form" class="url-bar">
-        <input id="network-url-input" type="text" placeholder="Paste HLS (.m3u8), DASH (.mpd), MP4/WebM, Jellyfin, or gateway stream URL..." aria-label="Network stream URL" />
-        <button id="btn-load-url" type="submit">Open URL</button>
-      </form>
-      <div class="viewport">
-        <video id="video" playsinline></video>
-        <div id="rating-overlay" class="rating-bug" role="status"></div>
-        <div id="caption" class="caption-overlay"></div>
-        <div id="scrub-preview" class="scrub-preview">
-          <img id="scrub-thumb" alt="Seek preview thumbnail" />
-          <span id="scrub-label"></span>
-        </div>
-      </div>
-      <div class="scrubber-row">
-        <span id="time-current">00:00</span>
-        <input id="scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Seek timeline" />
-        <span id="time-duration">00:00</span>
-      </div>
-      <div class="controls">
-        <button id="btn-play" type="button" class="primary" data-cmd="toggle-play">Play</button>
-        <button id="btn-jump-live" type="button" data-cmd="jump-live" style="display:none;">Jump to Live</button>
-        <button type="button" data-cmd="seek-back">-10s</button>
-        <button type="button" data-cmd="seek-forward">+10s</button>
-        <span class="vol-wrap">
-          <button id="btn-mute" type="button">Mute</button>
-          <input id="vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
-        </span>
-        <select id="sel-rate" aria-label="Playback speed">
-          <option value="0.5">0.5x</option>
-          <option value="0.75">0.75x</option>
-          <option value="1" selected>1x</option>
-          <option value="1.25">1.25x</option>
-          <option value="1.5">1.5x</option>
-          <option value="2">2x</option>
-        </select>
-        <select id="sel-audio" aria-label="Audio track"></select>
-        <select id="sel-sub" aria-label="Subtitle track"></select>
-        <button id="btn-skip" type="button" data-cmd="skip" style="display:none;">Skip</button>
-        <button id="btn-pip" type="button">PiP</button>
-        <button id="btn-fs" type="button">Fullscreen</button>
-        <button type="button" data-cmd="download">Download</button>
-      </div>
-      <div id="ad-banner" class="banner"></div>
-      <div id="upnext-banner" class="banner">
-        <span id="upnext-text"></span>
-        <button type="button" data-cmd="play-next">Play Next</button>
-      </div>
-      <div id="err-banner" class="banner error"></div>
-      <div id="qos-bar" class="qos"></div>
-    </div>
-  `;
+  return `<style>${PLAYER_STYLES}</style><div class="stage" tabindex="0"><div class="topbar"><strong id="title">Media Player</strong><span id="status-pill" class="pill">IDLE</span></div><form id="network-url-form" class="url-bar"><input id="network-url-input" type="text" placeholder="Paste HLS (.m3u8), DASH (.mpd), MP4, or gateway URL..." aria-label="Network stream URL"/><button id="btn-load-url" type="submit">Open URL</button></form><div class="viewport"><video id="video" playsinline></video><div id="rating-overlay" class="rating-bug" role="status"></div><div id="caption" class="caption-overlay"></div><div id="scrub-preview" class="scrub-preview"><img id="scrub-thumb" alt="Seek preview thumbnail"/><span id="scrub-label"></span></div></div><div class="scrubber-row"><span id="time-current">00:00</span><input id="scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Seek timeline"/><span id="time-duration">00:00</span></div><div class="controls"><button id="btn-play" type="button" class="primary" data-cmd="toggle-play">Play</button><button id="btn-jump-live" type="button" data-cmd="jump-live" style="display:none">Jump to Live</button><button type="button" data-cmd="seek-back">-10s</button><button type="button" data-cmd="seek-forward">+10s</button><span class="vol-wrap"><button id="btn-mute" type="button">Mute</button><input id="vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"/></span><select id="sel-rate" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select><select id="sel-audio" aria-label="Audio track"></select><select id="sel-sub" aria-label="Subtitle track"></select><button id="btn-skip" type="button" data-cmd="skip" style="display:none">Skip</button><button id="btn-pip" type="button">PiP</button><button id="btn-fs" type="button">Fullscreen</button><button type="button" data-cmd="download">Download</button></div><div id="ad-banner" class="banner"></div><div id="upnext-banner" class="banner"><span id="upnext-text"></span><button type="button" data-cmd="play-next">Play Next</button></div><div id="err-banner" class="banner error"></div><div id="qos-bar" class="qos"></div></div>`;
 }
 
 export function queryPlayerElements(root: ShadowRoot): PlayerElements {

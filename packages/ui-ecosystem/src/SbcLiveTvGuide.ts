@@ -1,3 +1,4 @@
+import { fetchTextWithTimeout } from '@openwebclient/backend-contract/httpErrors';
 import { parseM3uPlaylist } from '@openwebclient/media-core/network/index';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { LIVE_TV_GUIDE_STYLES } from './liveTvGuideStyles.ts';
@@ -90,9 +91,8 @@ export class SbcLiveTvGuide extends BaseElement {
     this.render();
 
     try {
-      const res = await fetch(trimmed);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = await res.text();
+      const text = await fetchTextWithTimeout(trimmed, { timeoutMs: 8000 });
+      if (text === null) throw new Error('Playlist request failed');
       this.importM3uText(text, label || trimmed);
     } catch (err: unknown) {
       this._playlistStatus = `Failed to load IPTV playlist (${err instanceof Error ? err.message : String(err)}).`;
@@ -108,59 +108,22 @@ export class SbcLiveTvGuide extends BaseElement {
     const programs = this._programs || [];
     const timers = this._timers || [];
 
-    root.innerHTML = `
-      <style>${LIVE_TV_GUIDE_STYLES}</style>
-      <div class="wrap">
-        <div class="iptv-bar">
-          <div class="iptv-title">
-            <strong>Live IPTV &amp; M3U Tuner</strong>
-            <span class="iptv-sub">Real 24/7 HLS broadcast feeds + live M3U import</span>
-          </div>
-          <form id="iptv-m3u-form" class="iptv-form">
-            <input id="iptv-m3u-url" type="text" placeholder="Paste any public IPTV .m3u playlist URL..." aria-label="IPTV M3U playlist URL" />
-            <button type="submit" class="tune">Load M3U</button>
-            <button id="btn-m3u-file" type="button">Open .m3u File</button>
-            <input id="m3u-file-input" class="file-input" type="file" accept=".m3u,.m3u8,text/plain" />
-          </form>
-          <div class="preset-row">
-            ${PUBLIC_IPTV_PLAYLISTS.map(
-              (p) => `<button type="button" data-m3u-preset="${escapeHtml(p.url)}" data-m3u-label="${escapeHtml(p.label)}">${escapeHtml(p.label)}</button>`,
-            ).join('')}
-          </div>
-          <div class="status">${escapeHtml(this._playlistStatus)}</div>
-        </div>
-        ${channels
-          .map((ch) => {
-            const chProgs = programs.filter((p) => p.channelId === ch.id);
-            return `
-              <div class="row">
-                <div class="head">
-                  <div class="ch-meta">
-                    <span class="live-pill">LIVE</span>
-                    <strong>${escapeHtml(ch.title)}</strong>
-                    ${ch.group ? `<span class="tag-pill">${escapeHtml(ch.group)}</span>` : ''}
-                  </div>
-                  <button type="button" class="tune" data-action="tune" data-channel="${escapeHtml(ch.id)}" data-stream="${escapeHtml(ch.streamUrl || '')}" data-name="${escapeHtml(ch.title)}">Tune Live</button>
-                </div>
-                ${
-                  chProgs.length > 0
-                    ? `<div class="progs">${chProgs
-                        .map(
-                          (p) => `<div class="prog">
-                            <span>${escapeHtml(p.title)}</span>
-                            ${this._supportsDvr ? `<button type="button" data-action="record" data-program="${escapeHtml(p.id)}" data-channel="${escapeHtml(ch.id)}" data-name="${escapeHtml(p.title)}">Record</button>` : ''}
-                          </div>`,
-                        )
-                        .join('')}</div>`
-                    : ''
-                }
-              </div>
-            `;
-          })
-          .join('')}
-        ${timers.length > 0 ? `<div class="row"><strong>Scheduled DVR Timers (${timers.length})</strong>${timers.map((t) => `<div class="head"><span>${escapeHtml(t.name)} — ${escapeHtml(t.status || 'Scheduled')}</span><button type="button" data-action="cancel-timer" data-timer="${escapeHtml(t.id)}" data-name="${escapeHtml(t.name)}">Cancel</button></div>`).join('')}</div>` : ''}
-      </div>
-    `;
+    root.innerHTML = `<style>${LIVE_TV_GUIDE_STYLES}</style><div class="wrap"><div class="iptv-bar"><div class="iptv-title"><strong>Live IPTV &amp; M3U Tuner</strong><span class="iptv-sub">24/7 HLS broadcasts + M3U import</span></div><form id="iptv-m3u-form" class="iptv-form"><input id="iptv-m3u-url" type="text" placeholder="Paste public IPTV .m3u URL..." aria-label="IPTV M3U playlist URL" /><button type="submit" class="tune">Load M3U</button><button id="btn-m3u-file" type="button">Open .m3u</button><input id="m3u-file-input" class="file-input" type="file" accept=".m3u,.m3u8,text/plain" /></form><div class="preset-row">${PUBLIC_IPTV_PLAYLISTS.map(
+      (p) => `<button type="button" data-m3u-preset="${escapeHtml(p.url)}" data-m3u-label="${escapeHtml(p.label)}">${escapeHtml(p.label)}</button>`,
+    ).join('')}</div><div class="status">${escapeHtml(this._playlistStatus)}</div></div>${channels
+      .map((ch) => {
+        const chProgs = programs.filter((p) => p.channelId === ch.id);
+        return `<div class="row"><div class="head"><div class="ch-meta"><span class="live-pill">LIVE</span><strong>${escapeHtml(ch.title)}</strong>${ch.group ? `<span class="tag-pill">${escapeHtml(ch.group)}</span>` : ''}</div><button type="button" class="tune" data-action="tune" data-channel="${escapeHtml(ch.id)}" data-stream="${escapeHtml(ch.streamUrl || '')}" data-name="${escapeHtml(ch.title)}">Tune Live</button></div>${
+          chProgs.length > 0
+            ? `<div class="progs">${chProgs
+                .map(
+                  (p) => `<div class="prog"><span>${escapeHtml(p.title)}</span>${this._supportsDvr ? `<button type="button" data-action="record" data-program="${escapeHtml(p.id)}" data-channel="${escapeHtml(ch.id)}" data-name="${escapeHtml(p.title)}">Record</button>` : ''}</div>`,
+                )
+                .join('')}</div>`
+            : ''
+        }</div>`;
+      })
+      .join('')}${timers.length > 0 ? `<div class="row"><strong>Scheduled DVR Timers (${timers.length})</strong>${timers.map((t) => `<div class="head"><span>${escapeHtml(t.name)} — ${escapeHtml(t.status || 'Scheduled')}</span><button type="button" data-action="cancel-timer" data-timer="${escapeHtml(t.id)}" data-name="${escapeHtml(t.name)}">Cancel</button></div>`).join('')}</div>` : ''}</div>`;
 
     this.bindGuideEvents(root);
   }

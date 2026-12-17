@@ -1,10 +1,6 @@
 import type { ThemeDefinition } from './types.ts';
 
-/**
- * Vibrant Italian-baroque & anime pop-art theme inspired by *JoJo's Bizarre Adventure:
- * Part 5 — Golden Wind (Vento Aureo)*: deep velvet-plum canvas, metallic Gold Experience
- * highlights, electric Passione hot-magenta accents, and cobalt-cyan key lights.
- */
+/** Baroque pop-art velvet-plum, metallic gold, and magenta theme preset. */
 export const GOLDEN_WIND_THEME: ThemeDefinition = Object.freeze({
   id: 'golden-wind',
   label: 'Golden Wind',

@@ -31,6 +31,9 @@ export class SbcVideoPlayer extends BaseElement {
   _streamGatewayUrl: string | null = null;
   _state: PlayerViewState = { ...DEFAULT_PLAYER_STATE };
   _cues: SubtitleCue[] = [];
+  _liveStartPosSec: number | null = null;
+  _streamTextTracks: string[] = [];
+  _unbindTracks: (() => void) | null = null;
   _skipSegments: SkipSegment[] = [];
   _autoSkipIntros = false;
   _bif: ParsedBif | null = null;
@@ -42,7 +45,14 @@ export class SbcVideoPlayer extends BaseElement {
   _showQos = true;
 
   set playerState(val: Partial<PlayerViewState> | null | undefined) {
-    this._state = { ...this._state, ...(val || {}) };
+    const merged: PlayerViewState = { ...this._state, ...(val || {}) };
+    if (this._streamTextTracks.length > 0) {
+      merged.subtitleTracks = Array.from(new Set(['off', ...this._streamTextTracks, ...merged.subtitleTracks]));
+    }
+    this._state = merged;
+    if (val && 'subtitleTrack' in val && val.subtitleTrack !== undefined) {
+      this._driver?.selectTextTrack(val.subtitleTrack);
+    }
     this.updateView();
   }
 
@@ -94,7 +104,12 @@ export class SbcVideoPlayer extends BaseElement {
     this._bifPreview.revoke();
     this._assBridge?.destroy();
     this._assBridge = null;
+    this._unbindTracks?.();
+    this._unbindTracks = null;
+
     this._cues = [];
+    this._liveStartPosSec = null;
+    this._streamTextTracks = [];
     this._skipSegments = [];
 
     if (this._els?.video) {
@@ -160,7 +175,10 @@ export class SbcVideoPlayer extends BaseElement {
   updateCaption(): void {
     this._assBridge?.syncTime(this._state.positionSec);
     if (this._els) {
-      syncCaption(this._els, this._state, this._manualCaption, this._cues);
+      syncCaption(this._els, this._state, this._manualCaption, this._cues, {
+        liveStartPosSec: this._liveStartPosSec,
+        streamTextTracks: this._streamTextTracks,
+      });
     }
   }
 
