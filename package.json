@@ -64,7 +64,7 @@
   },
   "scripts": {
     "build:packages": "npm run build -w @openwebclient/core -w @openwebclient/media-books && npm run build -w @openwebclient/platform -w @openwebclient/backend-contract && npm run build -w @openwebclient/backend-jellyfin -w @openwebclient/backend-ott -w @openwebclient/media-core -w @openwebclient/ui-kit && npm run build -w @openwebclient/media-shaka -w @openwebclient/media-ads -w @openwebclient/ui-catalog && npm run build -w @openwebclient/ui-player && npm run build -w @openwebclient/ui-ecosystem && npm run build -w @openwebclient/all",
-    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present && tsc --noEmit && tsc -p tsconfig.workbench.json --noEmit",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present && tsc --noEmit && tsc -p tsconfig.workbench.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "lint": "npx build-once-spa lint --no-frameworks --root .",
     "rfc:score": "npx build-once-spa rfc-score --root . --ref v2.7 --base origin/main --format markdown",
     "docs:pdf": "node ../build-once-spa-platform/tools/render-docs-pdf.ts",
@@ -81,9 +81,9 @@
     "deploy:plan": "npx build-once-spa plan --mode preview --dist dist --bucket example-workbench-bucket --pr 1 --site-url https://workbench.example.com",
     "dev:edge": "node ../build-once-spa-platform/tools/local-edge-server/server.mjs --dist dist",
     "bench:tv": "npm run build:lib && node scripts/benchmark-tv-budgets.ts",
-    "test:coverage": "npm run build:lib && node --test --experimental-test-coverage '--test-coverage-include=packages/*/dist/**' packages/*/src/__tests__/*.test.mjs tests/*.test.mjs",
-    "test:coverage:gate": "npm run build:lib && npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'packages/*/dist/**' --tests 'packages/*/src/__tests__/*.test.mjs,tests/*.test.mjs'",
-    "test": "npm run build:lib && node --test packages/*/src/__tests__/*.test.mjs tests/*.test.mjs"
+    "test:coverage": "npm run build:lib && node --test --experimental-test-coverage '--test-coverage-include=packages/*/dist/**' packages/*/src/__tests__/*.test.ts tests/*.test.ts",
+    "test:coverage:gate": "npm run build:lib && npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'packages/*/dist/**' --tests 'packages/*/src/__tests__/*.test.ts,tests/*.test.ts'",
+    "test": "npm run build:lib && node --test --test-reporter=spec packages/*/src/__tests__/*.test.ts tests/*.test.ts"
   },
   "dependencies": {
     "@build-once-spa/runtime-base-path": "^0.1.0",

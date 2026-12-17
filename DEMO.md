@@ -65,7 +65,7 @@ The standalone TypeScript Workbench exercises the 60 modular Custom Elements (`s
 ![Identical Workbench SPA artifact rendered under /previews/pr-142/ subpath mount](./docs/demo/assets/02-workbench-pr-preview.png)
 
 - **Zero framework overhead:** Both views render purely through standard Custom Elements + Shadow DOM + `--sbc-*` CSS design tokens.
-- **Verified by live Chromium smoke test:** `tests/components.test.mjs` serves `dist/` on the local CloudFront simulator and asserts 0 console errors, 0 uncaught exceptions, and valid `version.json` SHA parity.
+- **Verified by live Chromium smoke test:** `tests/components.test.ts` serves `dist/` on the local CloudFront simulator and asserts 0 console errors, 0 uncaught exceptions, and valid `version.json` SHA parity.
 
 ---
 

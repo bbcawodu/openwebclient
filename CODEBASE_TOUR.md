@@ -39,7 +39,7 @@
 | **Backend DI Adapters** | `@openwebclient/backend-{contract,jellyfin,ott}` | [`src/backend/index.ts`](./src/backend/index.ts) | [`jellyfin/`](./src/backend/jellyfin/index.ts), [`streamingOtt/`](./src/backend/streamingOtt/index.ts), [`inMemory/`](./src/backend/inMemory/index.ts), [`httpClient.ts`](./src/backend/httpClient.ts) | [`src/backend/__tests__/`](./src/backend/__tests__/) |
 | **Media & Transport** | `@openwebclient/media-{core,shaka,ads,books}` | [`src/media/index.ts`](./src/media/index.ts) | [`driver/`](./src/media/driver/index.ts), [`shaka/`](./src/media/shaka/index.ts), [`drm/`](./src/media/drm/index.ts), [`ads/`](./src/media/ads/index.ts), [`books/`](./src/media/books/index.ts), [`plugins/`](./src/media/plugins/index.ts) | [`src/media/__tests__/`](./src/media/__tests__/) |
 | **UI Web Components** | `@openwebclient/ui-{kit,player,catalog,ecosystem}` | [`src/components/index.ts`](./src/components/index.ts) | [`atoms/`](./src/components/atoms/index.ts), [`primitives/`](./src/components/primitives/index.ts), [`video-player/`](./src/components/video-player/index.ts), [`discovery/`](./src/components/discovery/index.ts), [`ecosystem/`](./src/components/ecosystem/index.ts) | [`src/components/__tests__/`](./src/components/__tests__/) |
-| **Granular Packaging** | `@openwebclient/all` + 13 packages | [`src/packaging/packageSpecs.ts`](./src/packaging/packageSpecs.ts) | [`scripts/prepare-component-packages.ts`](./scripts/prepare-component-packages.ts) | [`tests/packagePublishing.test.mjs`](./tests/packagePublishing.test.mjs) |
+| **Granular Packaging** | `@openwebclient/all` + 13 packages | [`src/packaging/packageSpecs.ts`](./src/packaging/packageSpecs.ts) | [`scripts/prepare-component-packages.ts`](./scripts/prepare-component-packages.ts) | [`tests/packagePublishing.test.ts`](./tests/packagePublishing.test.ts) |
 
 ---
 
@@ -47,4 +47,4 @@
 
 - **Add a new streaming transport engine (e.g., `hls.js`):** Implement [`AdaptiveStreamEngine`](./src/media/driver/streamEngineContract.ts) (see [`createShakaStreamEngine.ts`](./src/media/shaka/createShakaStreamEngine.ts) as reference) and register it via `createStreamEngineRegistry([yourEngine])`.
 - **Add a new Smart TV / console target:** Add a folder under [`src/platform/supportedDevices/`](./src/platform/supportedDevices/) spreading `...initialDeviceInfoState.deviceContext` and register it in `contextGetters.ts`.
-- **Add a new `<sbc-*>` Web Component:** Place it in its narrowest family under [`src/components/`](./src/components/), export from its barrel, register in [`registry.ts`](./src/components/registry.ts), and test via [`domTestHarness.mjs`](./src/components/__tests__/domTestHarness.mjs).
+- **Add a new `<sbc-*>` Web Component:** Place it in its narrowest family under [`src/components/`](./src/components/), export from its barrel, register in [`registry.ts`](./src/components/registry.ts), and test via [`domTestHarness.ts`](./src/components/__tests__/domTestHarness.ts).
