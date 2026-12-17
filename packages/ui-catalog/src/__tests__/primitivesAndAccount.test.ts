@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  escapeHtml,
+  formatTimecode,
+  sanitizeCssUrl,
   SbcAppVersion,
   SbcAuthGate,
+  SbcAvatarPicker,
   SbcButton,
+  SbcContentDetails,
   SbcModal,
   SbcNotificationCenter,
   SbcProfileSwitcher,
@@ -95,6 +100,22 @@ describe('Primitives Web Components (DOM & CustomEvents)', () => {
     const { el, root } = mountComponent(SbcAppVersion);
     await el.loadManifest();
     assert.match(root.innerHTML, /<span>/);
+  });
+
+  it('should sanitize CSS URLs, escape single quotes, guard Infinity timecodes, and enforce ARIA child roles', () => {
+    assert.equal(escapeHtml("O'Brien"), 'O&#39;Brien');
+    assert.equal(sanitizeCssUrl('javascript:alert(1)'), '');
+    assert.equal(sanitizeCssUrl("https://cdn.example.com/a.jpg') ;"), 'https://cdn.example.com/a.jpg;');
+    assert.equal(formatTimecode(Infinity), '00:00');
+    assert.equal(formatTimecode(Number.NaN), '00:00');
+
+    const avatar = mountComponent(SbcAvatarPicker);
+    assert.match(avatar.root.innerHTML, /role="radio" aria-checked="true"/);
+
+    const details = mountComponent(SbcContentDetails, {
+      props: { item: { id: 's-1', title: 'Show', activeSeasonId: 'sn-1', seasons: [{ id: 'sn-1', title: 'S1' }] } },
+    });
+    assert.match(details.root.innerHTML, /role="tab" aria-selected="true"/);
   });
 });
 

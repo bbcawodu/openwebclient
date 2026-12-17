@@ -8,6 +8,7 @@ import { SBC_INTERACTIVE_CSS } from '../tokens.ts';
 
 export class SbcModal extends BaseElement {
   private _onKeyDown: ((e: KeyboardEvent) => void) | null = null;
+  private _opener: HTMLElement | null = null;
 
   static get observedAttributes(): string[] {
     return ['open', 'heading', 'body', 'confirm-label', 'cancel-label'];
@@ -19,6 +20,7 @@ export class SbcModal extends BaseElement {
 
   override disconnectedCallback(): void {
     this.detachKeyListener();
+    this._opener = null;
     super.disconnectedCallback();
   }
 
@@ -47,9 +49,14 @@ export class SbcModal extends BaseElement {
     if (!this.hasAttribute('open')) {
       this.detachKeyListener();
       root.innerHTML = '';
+      this._opener?.focus?.();
+      this._opener = null;
       return;
     }
 
+    if (!this._opener && typeof document !== 'undefined') {
+      this._opener = (document.activeElement as HTMLElement | null) ?? null;
+    }
     this.attachKeyListener();
     const heading = this.getAttribute('heading') || 'Confirm Action';
     const body = this.getAttribute('body') || '';

@@ -13,15 +13,15 @@
     <!-- __BUILD_ONCE_BOOTSTRAP__ -->
     <style>
       * { box-sizing: border-box; }
+      :root { color-scheme: dark; }
       body {
         margin: 0;
         background: var(--sbc-canvas, #0b0c10);
         background-image: var(--sbc-canvas-gradient, linear-gradient(180deg, #0b0c10 0%, #0e1017 100%));
-        background-attachment: fixed;
         color: var(--sbc-text, #f5f7fa);
         font-family: var(--sbc-font-sans, system-ui, -apple-system, sans-serif);
       }
-      .shell { display: flex; flex-direction: column; min-height: 100vh; }
+      .shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
       main { padding: 0; display: flex; flex-direction: column; gap: 0; min-width: 0; flex: 1; }
       .panel:not([data-panel="home"]) { padding: 1.5rem 2.25rem 3rem; }
       .panel[data-panel="home"] { gap: 0; }
