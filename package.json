@@ -64,7 +64,7 @@
   },
   "scripts": {
     "build:packages": "npm run build -w @openwebclient/core -w @openwebclient/media-books && npm run build -w @openwebclient/platform -w @openwebclient/backend-contract && npm run build -w @openwebclient/backend-jellyfin -w @openwebclient/backend-ott -w @openwebclient/media-core -w @openwebclient/ui-kit && npm run build -w @openwebclient/media-shaka -w @openwebclient/media-ads -w @openwebclient/ui-catalog && npm run build -w @openwebclient/ui-player && npm run build -w @openwebclient/ui-ecosystem && npm run build -w @openwebclient/all",
-    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present && tsc --noEmit && tsc -p tsconfig.workbench.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present && tsc && tsc -p tsconfig.workbench.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "lint": "npx build-once-spa lint --no-frameworks --root .",
     "rfc:score": "npx build-once-spa rfc-score --root . --ref v2.7 --base origin/main --format markdown",
     "docs:pdf": "node ../build-once-spa-platform/tools/render-docs-pdf.ts",
