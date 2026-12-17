@@ -1,5 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
-import { renderDesignTokenCssBlock } from '@openwebclient/ui-kit/tokens';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Viewer comment or review entry with optional star rating and spoiler masking. */
 export interface CommunityComment {
@@ -10,15 +10,16 @@ export interface CommunityComment {
   rating?: number;
 }
 
-const COMMUNITY_CSS = `${renderDesignTokenCssBlock()}
+const COMMUNITY_CSS = `${SBC_INTERACTIVE_CSS}
 :host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
 .panel{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:14px;padding:16px;display:grid;gap:12px}
 .comment{background:var(--sbc-surface-deep);border-radius:8px;padding:10px;display:grid;gap:6px}
 .spoiler{filter:blur(5px);user-select:none}
 .composer{display:grid;gap:8px}
-textarea,select{width:100%;box-sizing:border-box;background:var(--sbc-surface-deep);color:var(--sbc-text);border:1px solid var(--sbc-border);border-radius:8px;padding:8px}
-button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border);border-radius:8px;padding:7px 11px;cursor:pointer;font-size:12px;font-weight:700}
-button.primary{background:var(--sbc-primary);color:var(--sbc-text);border-color:var(--sbc-primary)}
+textarea,select{width:100%;background:var(--sbc-surface-deep);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:8px;padding:8px}
+button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:8px;padding:7px 11px;cursor:pointer;font-size:12px;font-weight:700}
+button:hover{background:var(--sbc-surface-elevated)}
+button.primary{background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);border-color:transparent}
 .muted{color:var(--sbc-text-muted);font-size:12px}
 `;
 

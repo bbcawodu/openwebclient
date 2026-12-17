@@ -1,4 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 import type { SbcAvatarPicker } from './SbcAvatarPicker.ts';
 import type { SbcBackdropPicker } from './SbcBackdropPicker.ts';
 import {
@@ -77,19 +78,16 @@ export class SbcProfileCustomization extends BaseElement {
         }`;
     }
 
-    root.innerHTML = `
-      <style>
-        .panel { background:#0f172a; border:1px solid #334155; border-radius:12px; padding:1.25rem; max-width:540px; color:#f8fafc; font-family:system-ui,sans-serif; display:grid; gap:0.75rem; }
-        h3 { margin:0; } p { margin:0; color:#cbd5e1; }
-        .label { font-size:0.8rem; color:#94a3b8; font-weight:700; text-transform:uppercase; }
-        .actions { display:flex; gap:0.5rem; flex-wrap:wrap; }
-        .list { display:grid; gap:0.45rem; }
-        .row { display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:0.5rem 0.75rem; border-radius:8px; }
-        button { padding:0.45rem 0.85rem; border-radius:6px; border:none; background:#2563eb; color:#fff; font-weight:600; cursor:pointer; }
-        .danger { background:#dc2626; } .muted { color:#94a3b8; font-size:0.82rem; }
-      </style>
-      <section class="panel">${bodyHtml}</section>
-    `;
+    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
+.panel{background:var(--sbc-surface,#14161d);border:1px solid var(--sbc-border-strong);border-radius:12px;padding:1.25rem;max-width:540px;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem}
+h3,p{margin:0}p{color:var(--sbc-text-secondary)}
+.label{font-size:.8rem;color:var(--sbc-text-muted);font-weight:700;text-transform:uppercase}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.list{display:grid;gap:.45rem}
+.row{display:flex;justify-content:space-between;align-items:center;background:var(--sbc-surface-deep);padding:.5rem .75rem;border-radius:8px}
+button{padding:.45rem .85rem;border-radius:8px;border:none;background:var(--sbc-primary,#e50914);color:var(--sbc-on-primary,#fff);font-weight:700;cursor:pointer}
+.danger{background:var(--sbc-danger,#dc2626)}.muted{color:var(--sbc-text-muted);font-size:.82rem}
+</style><section class="panel">${bodyHtml}</section>`;
 
     const avPicker = root.querySelector('#avatar-picker') as SbcAvatarPicker | null;
     if (avPicker) {

@@ -14,7 +14,7 @@ import { mountWorkbenchDevTools } from './catalogAndDevTools.ts';
 import { mergeWorkbenchPlayerState } from './playerCommands.ts';
 import { buildWorkbenchLoadItems, SAMPLE_ITEMS, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES, type WorkbenchSampleItem } from './sampleItems.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
-import { handleWorkbenchKeyDown, initWorkbenchLiveTv, renderComicsPanel, resolveActivePanel } from './workbenchHelpers.ts';
+import { handleWorkbenchKeyDown, initWorkbenchLiveTv, renderComicsPanel, renderHomeCarousels, resolveActivePanel } from './workbenchHelpers.ts';
 
 registerAllComponents();
 initWorkbenchTheme();
@@ -120,14 +120,7 @@ function renderState(): void {
     navEl.activePath = route.startsWith('/items/') ? '/player' : route;
   }
   if (heroEl) heroEl.item = activeItems[0];
-  if (continueEl) continueEl.items = activeItems.filter((i) => (i.progressPct ?? 0) > 0);
-  if (animeEl) animeEl.items = activeItems.filter((i) => i.category === 'anime').slice(0, 16);
-  if (combatEl) combatEl.items = activeItems.filter((i) => i.category === 'combat').slice(0, 16);
-
-  if (scifiEl) scifiEl.items = activeItems.filter((i) => i.category === 'scifi').slice(0, 16);
-  if (noirEl) noirEl.items = activeItems.filter((i) => i.category === 'noir').slice(0, 16);
-  if (docsEl) docsEl.items = activeItems.filter((i) => i.category === 'documentary').slice(0, 16);
-  if (musicEl) musicEl.items = activeItems.filter((i) => i.category === 'music' || i.category === 'sports' || i.category === 'live').slice(0, 16);
+  renderHomeCarousels(activeItems, { continueEl, animeEl, combatEl, scifiEl, noirEl, docsEl, musicEl });
 
   browseFiltersEl?.querySelectorAll<HTMLButtonElement>('button[data-category]').forEach((b) => {
     b.classList.toggle('active', b.dataset['category'] === activeCategory);
@@ -192,14 +185,10 @@ async function playItem(item: WorkbenchSampleItem): Promise<void> {
 
   const mounted = ensurePlayerMounted();
   if (!mounted) return;
-
   streamLoaded = true;
   await mounted.loadMedia({
-    streamUrl: fullItem.streamUrl, format: fullItem.streamFormat,
-    deviceContext, eventBus, autoplay: true,
-    subtitlesText: fullItem.isLive
-      ? null
-      : `WEBVTT\n\n00:00:00.500 --> 00:00:08.000\nNow Playing: ${fullItem.title} (${fullItem.streamFormat.toUpperCase()})`,
+    streamUrl: fullItem.streamUrl, format: fullItem.streamFormat, deviceContext, eventBus, autoplay: true,
+    subtitlesText: fullItem.isLive ? null : `WEBVTT\n\n00:00:00.500 --> 00:00:08.000\nNow Playing: ${fullItem.title} (${fullItem.streamFormat.toUpperCase()})`,
   });
   renderState();
 }
@@ -208,12 +197,10 @@ async function applyBackendFlavor(flavor: string, announce = false): Promise<voi
   const snapshot = await loadWorkbenchBackendSnapshot(flavor);
   activeBackend = snapshot;
   activeItems = snapshot.items;
-
   if (activeItems[0]) {
     activePlayingItem = activeItems[0];
     player.load(activeItems[0], { upNextItem: activeItems[1] ?? null });
   }
-
   if (announce) store.dispatch('NOTIFICATION/PUSH', { message: `Switched source: ${snapshot.label}` });
   renderState();
 }
@@ -256,7 +243,7 @@ bindWorkbenchEvents({
   onSelectCategory: (cat) => { activeCategory = cat; renderState(); },
   onSelectScale: (scale) => { activeScale = scale; renderState(); },
   onSelectComic: (id) => { activeComicId = id; renderState(); },
-  onKeyDown: (e) => handleWorkbenchKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools, navEl }),
+  onKeyDown: (e) => handleWorkbenchKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools, navEl, searchViewEl }),
   onPageHide: () => { unmountPlayer(); sourceLauncherEl?.stop?.(); },
 });
 

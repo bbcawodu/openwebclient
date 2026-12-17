@@ -1,15 +1,16 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
-import { renderDesignTokenCssBlock } from '@openwebclient/ui-kit/tokens';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 export type AccountMigrationMode = 'migrate' | 'soft-register' | 'sso';
 
-const MIGRATION_CSS = `${renderDesignTokenCssBlock()}
+const MIGRATION_CSS = `${SBC_INTERACTIVE_CSS}
 :host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
 .card{max-width:460px;background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:14px;padding:18px;display:grid;gap:12px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
-button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:12px}
-button.active,button.primary{background:var(--sbc-primary);color:var(--sbc-text);border-color:var(--sbc-primary)}
-input{width:100%;box-sizing:border-box;background:var(--sbc-surface-deep);color:var(--sbc-text);border:1px solid var(--sbc-border);border-radius:8px;padding:9px 10px}
+button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:12px}
+button:hover{background:var(--sbc-surface-elevated)}
+button.active,button.primary{background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);border-color:transparent}
+input{width:100%;background:var(--sbc-surface-deep);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:8px;padding:9px 10px}
 .sso-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .muted{color:var(--sbc-text-muted);font-size:12px}
 `;

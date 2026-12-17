@@ -4,6 +4,7 @@ import {
   ensureShadowRoot,
   escapeHtml,
 } from '../domUtils.ts';
+import { SBC_INTERACTIVE_CSS } from '../tokens.ts';
 
 export class SbcButton extends BaseElement {
   static get observedAttributes(): string[] {
@@ -25,29 +26,11 @@ export class SbcButton extends BaseElement {
     const variant = this.getAttribute('variant') || 'primary';
     const disabled = this.hasAttribute('disabled');
 
-    root.innerHTML = `
-      <style>
-        button {
-          font: 800 0.92rem/1.2 var(--sbc-font-sans, system-ui, -apple-system, sans-serif);
-          padding: 0.64rem 1.15rem;
-          border-radius: var(--sbc-radius-sm, 8px);
-          cursor: pointer;
-          border: 2px solid ${variant === 'secondary' ? 'var(--sbc-border, rgba(255,212,71,0.3))' : 'transparent'};
-          background: ${variant === 'secondary' ? 'var(--sbc-surface-alt, #241447)' : 'var(--sbc-cta-gradient, linear-gradient(110deg, #ffd447, #ff2a85))'};
-          color: ${variant === 'secondary' ? 'var(--sbc-text, #fff9ec)' : 'var(--sbc-on-primary, #1a0a2e)'};
-          transition: transform var(--sbc-duration-fast, 140ms) var(--sbc-ease-spring, ease),
-            border-color var(--sbc-duration-fast, 140ms) ease, box-shadow var(--sbc-duration-fast, 140ms) ease;
-        }
-        button:focus-visible, button:hover {
-          outline: none;
-          border-color: var(--sbc-border-accent, #ffd447);
-          transform: translateY(-2px) scale(1.03);
-          box-shadow: var(--sbc-focus-glow, 0 0 0 3px rgba(255,212,71,0.45));
-        }
-        button:disabled { opacity: 0.45; cursor: not-allowed; }
-      </style>
-      <button type="button" ${disabled ? 'disabled' : ''}>${escapeHtml(label)}</button>
-    `;
+    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
+button{font:700 .9rem/1.2 var(--sbc-font-sans,system-ui,sans-serif);padding:.62rem 1.15rem;border-radius:var(--sbc-radius-sm,8px);cursor:pointer;border:1px solid ${variant === 'secondary' ? 'var(--sbc-border-strong,rgba(255,255,255,.16))' : 'transparent'};background:${variant === 'secondary' ? 'var(--sbc-surface-alt,#1b1e28)' : 'var(--sbc-cta-gradient,linear-gradient(180deg,#e50914,#c80710))'};color:${variant === 'secondary' ? 'var(--sbc-text,#f5f7fa)' : 'var(--sbc-on-primary,#fff)'}}
+button:hover:not(:disabled){border-color:${variant === 'secondary' ? 'rgba(255,255,255,.32)' : 'transparent'};background:${variant === 'secondary' ? 'var(--sbc-surface-elevated,#232734)' : 'var(--sbc-primary-hover,#ff2330)'};transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+</style><button type="button" ${disabled ? 'disabled' : ''}>${escapeHtml(label)}</button>`;
     root.querySelector('button')?.addEventListener('click', () => {
       emitComponentEvent(this, 'sbc-activate', { label, variant });
     });

@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-kit",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "BaseElement/Shadow DOM utilities, granular theme/brand engine, design tokens, 8 atomic & 8 primitive <sbc-*> Web Components.",
   "type": "module",
   "sideEffects": false,

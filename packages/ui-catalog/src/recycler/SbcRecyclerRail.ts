@@ -1,10 +1,6 @@
 import { getDefaultViewportReclaimer } from '@openwebclient/core/memory';
-import {
-  BaseElement,
-  emitComponentEvent,
-  ensureShadowRoot,
-  escapeHtml,
-} from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 import { computeVirtualWindow } from './computeVirtualWindow.ts';
 
 /** Catalog card item rendered inside a virtualized `SbcRecyclerRail` window. */
@@ -81,51 +77,19 @@ export class SbcRecyclerRail extends BaseElement {
         ? this._items.slice(win.startIndex, win.endIndex + 1)
         : [];
 
-    root.innerHTML = `
-      <style>
-        section { font-family: system-ui, sans-serif; margin-top: 1rem; content-visibility: auto; contain-intrinsic-size: auto 156px; }
-        .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
-        h3 { margin: 0; font-size: 1rem; color: #e2e8f0; }
-        .stats { font-size: 0.74rem; color: #94a3b8; }
-        .viewport { overflow-x: auto; position: relative; height: 112px; }
-        .track { position: relative; height: 100%; width: ${win.totalWidthPx}px; }
-        .window {
-          position: absolute; top: 0; left: ${win.offsetPx}px;
-          display: flex; gap: 12px;
-        }
-        .card {
-          width: ${this._itemWidth - 12}px; height: 96px; box-sizing: border-box;
-          text-align: left; background: #0f172a; border: 2px solid #1e293b;
-          border-radius: 8px; padding: 0.75rem; color: #f8fafc; cursor: pointer;
-          flex-shrink: 0;
-        }
-        .card:focus-visible, .card:hover { border-color: #38bdf8; outline: none; }
-        .title { font-weight: 600; font-size: 0.88rem; margin-bottom: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .meta { font-size: 0.76rem; color: #94a3b8; }
-      </style>
-      <section>
-        <div class="head">
-          <h3>${escapeHtml(this._title)}</h3>
-          <span class="stats">Mounted ${slice.length} / ${this._items.length} nodes${this._reclaimed ? ' (reclaimed)' : ''}</span>
-        </div>
-        <div class="viewport">
-          <div class="track">
-            <div class="window">
-              ${slice
-                .map(
-                  (item) => `
-                    <button type="button" class="card" data-focusable="true" data-id="${escapeHtml(item.id)}">
-                      <div class="title">${escapeHtml(item.title)}</div>
-                      <div class="meta">${escapeHtml(item.kind || 'MEDIA')} · ${escapeHtml(item.rating || 'NR')}</div>
-                    </button>
-                  `,
-                )
-                .join('')}
-            </div>
-          </div>
-        </div>
-      </section>
-    `;
+    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
+section{font-family:var(--sbc-font-sans,system-ui,sans-serif);margin-top:1rem;content-visibility:auto;contain-intrinsic-size:auto 156px}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5rem}
+h3{margin:0;font-size:1rem;color:var(--sbc-text)}
+.stats{font-size:.74rem;color:var(--sbc-text-muted);font-variant-numeric:tabular-nums}
+.viewport{overflow-x:auto;overscroll-behavior-x:contain;position:relative;height:112px}
+.track{position:relative;height:100%;width:${win.totalWidthPx}px}
+.window{position:absolute;top:0;inset-inline-start:${win.offsetPx}px;display:flex;gap:12px}
+.card{width:${this._itemWidth - 12}px;height:96px;text-align:start;background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:10px;padding:.75rem;color:var(--sbc-text);cursor:pointer;flex-shrink:0}
+.card:hover{background:var(--sbc-surface-alt);border-color:rgba(255,255,255,.28);transform:translateY(-1px)}
+.title{font-weight:700;font-size:.86rem;margin-bottom:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:.74rem;color:var(--sbc-text-muted)}
+</style><section><div class="head"><h3>${escapeHtml(this._title)}</h3><span class="stats">Mounted ${slice.length} / ${this._items.length} nodes${this._reclaimed ? ' (reclaimed)' : ''}</span></div><div class="viewport"><div class="track"><div class="window">${slice.map((item) => `<button type="button" class="card" data-focusable="true" data-id="${escapeHtml(item.id)}"><div class="title">${escapeHtml(item.title)}</div><div class="meta">${escapeHtml(item.kind || 'MEDIA')} · ${escapeHtml(item.rating || 'NR')}</div></button>`).join('')}</div></div></div></section>`;
 
     if (this._reclaimed) return;
 

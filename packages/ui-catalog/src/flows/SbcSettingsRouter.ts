@@ -1,4 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 const SETTINGS_TABS = [
   { id: 'general', label: 'General & Locale' },
@@ -62,32 +63,15 @@ export class SbcSettingsRouter extends BaseElement {
     const root = ensureShadowRoot(this);
     if (!root) return;
 
-    root.innerHTML = `
-      <style>
-        .wrap { display: grid; gap: 0.85rem; font-family: system-ui, sans-serif; color: #f8fafc; }
-        .tabs { display: flex; gap: 0.45rem; flex-wrap: wrap; }
-        .tabs button {
-          padding: 0.45rem 0.8rem; border-radius: 6px; border: 1px solid #334155;
-          background: #0f172a; color: #cbd5e1; cursor: pointer; font-weight: 600;
-        }
-        .tabs button.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
-        .pane {
-          background: #0f172a; border: 1px solid #334155; border-radius: 10px;
-          padding: 1rem; display: grid; gap: 0.7rem;
-        }
-        select, button.act {
-          background: #1e293b; color: #f8fafc; border: 1px solid #475569;
-          border-radius: 6px; padding: 0.4rem 0.65rem; cursor: pointer;
-        }
-        pre { margin: 0; background: #020617; padding: 0.7rem; border-radius: 6px; color: #7dd3fc; font-size: 0.78rem; overflow-x: auto; }
-      </style>
-      <div class="wrap">
-        <div class="tabs">
-          ${SETTINGS_TABS.map((t) => `<button type="button" class="${t.id === this._tab ? 'active' : ''}" data-tab="${t.id}">${escapeHtml(t.label)}</button>`).join('')}
-        </div>
-        <div class="pane">${this.renderActivePane(this._settings || {})}</div>
-      </div>
-    `;
+    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
+.wrap{display:grid;gap:.85rem;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
+.tabs{display:flex;gap:.45rem;flex-wrap:wrap}
+.tabs button{padding:.45rem .8rem;border-radius:8px;border:1px solid var(--sbc-border);background:var(--sbc-surface);color:var(--sbc-text-secondary);cursor:pointer;font-weight:700}
+.tabs button.active{background:var(--sbc-primary);border-color:transparent;color:var(--sbc-on-primary,#fff)}
+.pane{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem;display:grid;gap:.7rem}
+select,button.act{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:8px;padding:.4rem .65rem;cursor:pointer}
+pre{margin:0;background:var(--sbc-surface-deep);border:1px solid var(--sbc-border);padding:.7rem;border-radius:8px;color:var(--sbc-text-secondary);font-size:.78rem;overflow-x:auto}
+</style><div class="wrap"><div class="tabs" role="tablist">${SETTINGS_TABS.map((t) => `<button type="button" role="tab" aria-selected="${t.id === this._tab ? 'true' : 'false'}" class="${t.id === this._tab ? 'active' : ''}" data-tab="${t.id}">${escapeHtml(t.label)}</button>`).join('')}</div><div class="pane" role="tabpanel">${this.renderActivePane(this._settings || {})}</div></div>`;
 
     root.querySelectorAll('button[data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {

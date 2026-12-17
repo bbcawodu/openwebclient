@@ -82,16 +82,17 @@ describe('Discovery & Virtualized Rail Web Components', () => {
     assert.equal(epDetail.id, 'ep-1');
   });
 
-  it('SbcSearchView emits sbc-search on input/submit and renders results', () => {
+  it('SbcSearchView emits sbc-search on input/clear/Escape and renders results count', () => {
     const { root, dispatched } = mountComponent(SbcSearchView, {
       props: { query: 'orbit', results: [sampleItem], showVirtualKeyboard: true },
     });
     assert.match(root.innerHTML, /Orbital Dynamics/);
-    const form = root.querySelector('form');
-    if (form) {
-      form.dispatchEvent({ type: 'submit' });
-      assert.equal(dispatched[0]?.type, 'sbc-search');
-    }
+    assert.match(root.innerHTML, /1 result/);
+    assert.match(root.innerHTML, /data-clear="true"/);
+
+    root.querySelector('button[data-clear]')?.click();
+    assert.deepEqual(dispatched[0], { type: 'sbc-search', detail: { query: '' } });
+    assert.match(root.innerHTML, /<kbd class="kbd-hint"/);
   });
 });
 

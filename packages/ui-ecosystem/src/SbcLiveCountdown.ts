@@ -1,4 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 import { formatTimecode } from '@openwebclient/ui-player/template';
 
 /** Scheduled live broadcast window defined by ISO-8601 start and optional end timestamps. */
@@ -71,25 +72,14 @@ export class SbcLiveCountdown extends BaseElement {
           ? 'BROADCAST LIVE NOW'
           : 'BROADCAST ENDED';
 
-    root.innerHTML = `
-      <style>
-        .box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 1.4rem; color: #f8fafc; font-family: system-ui, sans-serif; display: grid; gap: 0.7rem; max-width: 560px; }
-        .badge { display: inline-block; width: fit-content; padding: 0.25rem 0.6rem; border-radius: 999px; font: 700 0.78rem ui-monospace, monospace; background: ${status.phase === 'live' ? '#dc2626' : '#1e3a8a'}; color: #fff; }
-        .meta { color: #94a3b8; font-size: 0.85rem; }
-        .actions { display: flex; gap: 0.55rem; }
-        button { padding: 0.48rem 0.85rem; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; cursor: pointer; font-weight: 600; }
-        button.primary { background: #2563eb; border-color: #3b82f6; }
-      </style>
-      <section class="box" role="status">
-        <span class="badge">${escapeHtml(badge)}</span>
-        <h3 style="margin:0;">${escapeHtml(ev.title)}</h3>
-        ${ev.description ? `<p class="meta" style="margin:0;">${escapeHtml(ev.description)}</p>` : ''}
-        <div class="actions">
-          ${status.phase === 'live' ? '<button type="button" class="primary" data-action="tune">Watch Live</button>' : ''}
-          <button type="button" data-action="back">Back to Guide</button>
-        </div>
-      </section>
-    `;
+    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
+.box{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1.4rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.7rem;max-width:560px}
+.badge{display:inline-block;width:fit-content;padding:.25rem .6rem;border-radius:999px;font:700 .78rem var(--sbc-font-mono,monospace);font-variant-numeric:tabular-nums;background:${status.phase === 'live' ? 'var(--sbc-danger,#e50914)' : 'var(--sbc-surface-alt)'};color:#fff}
+.meta{color:var(--sbc-text-muted);font-size:.85rem;margin:0}h3{margin:0}
+.actions{display:flex;gap:.55rem}
+button{padding:.48rem .85rem;border-radius:8px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);cursor:pointer;font-weight:700}
+button.primary{background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);border-color:transparent}
+</style><section class="box" role="status"><span class="badge">${escapeHtml(badge)}</span><h3>${escapeHtml(ev.title)}</h3>${ev.description ? `<p class="meta">${escapeHtml(ev.description)}</p>` : ''}<div class="actions">${status.phase === 'live' ? '<button type="button" class="primary" data-action="tune">Watch Live</button>' : ''}<button type="button" data-action="back">Back to Guide</button></div></section>`;
 
     root.querySelectorAll('button[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => {

@@ -1,5 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
-import { renderDesignTokenCssBlock } from '@openwebclient/ui-kit/tokens';
+import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** User-created named playlist referencing ordered catalog item IDs. */
 export interface CustomMediaList {
@@ -8,15 +8,16 @@ export interface CustomMediaList {
   itemIds: ReadonlyArray<string>;
 }
 
-const LISTS_CSS = `${renderDesignTokenCssBlock()}
+const LISTS_CSS = `${SBC_INTERACTIVE_CSS}
 :host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
 .card{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:14px;padding:16px;display:grid;gap:12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--sbc-surface-deep)}
 .create{display:flex;gap:8px}
-input{flex:1;background:var(--sbc-surface-deep);color:var(--sbc-text);border:1px solid var(--sbc-border);border-radius:8px;padding:7px 10px}
-button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12px;font-weight:700}
-button.primary{background:var(--sbc-primary);color:var(--sbc-text);border-color:var(--sbc-primary)}
-.muted{color:var(--sbc-text-muted);font-size:12px}
+input{flex:1;background:var(--sbc-surface-deep);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:8px;padding:7px 10px}
+button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12px;font-weight:700}
+button:hover{background:var(--sbc-surface-elevated)}
+button.primary{background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);border-color:transparent}
+.muted{color:var(--sbc-text-muted);font-size:12px;font-variant-numeric:tabular-nums}
 `;
 
 /** User-named custom media lists component (create, open, rename, delete). */

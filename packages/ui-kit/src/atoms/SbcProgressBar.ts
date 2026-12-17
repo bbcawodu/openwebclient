@@ -6,17 +6,9 @@ export function computeProgressPercent(value: number, max: number): number {
 }
 
 export class SbcProgressBar extends BaseElement {
-  static get observedAttributes(): string[] {
-    return ['value', 'max', 'label'];
-  }
-
-  connectedCallback(): void {
-    this.render();
-  }
-
-  attributeChangedCallback(): void {
-    this.render();
-  }
+  static get observedAttributes(): string[] { return ['value', 'max', 'label']; }
+  connectedCallback(): void { this.render(); }
+  attributeChangedCallback(): void { this.render(); }
 
   render(): void {
     const root = ensureShadowRoot(this);
@@ -26,14 +18,6 @@ export class SbcProgressBar extends BaseElement {
     const pct = computeProgressPercent(value, max);
     const label = this.getAttribute('label') || 'Progress';
 
-    root.innerHTML = `
-      <style>
-        .track { width: 100%; height: 6px; border-radius: 999px; background: #1e293b; overflow: hidden; }
-        .fill { height: 100%; width: ${pct}%; background: #38bdf8; transition: width 0.18s ease; }
-      </style>
-      <div class="track" role="progressbar" aria-label="${escapeHtml(label)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}">
-        <div class="fill"></div>
-      </div>
-    `;
+    root.innerHTML = `<style>.track{width:100%;height:6px;border-radius:999px;background:var(--sbc-surface-alt,#1b1e28);overflow:hidden}.fill{height:100%;width: ${pct}%;background:var(--sbc-primary,#e50914);transition:width 180ms ease}</style><div class="track" role="progressbar" aria-label="${escapeHtml(label)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}"><div class="fill"></div></div>`;
   }
 }
