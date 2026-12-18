@@ -1,6 +1,6 @@
 {
   "name": "shared-browser-client-components",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "Framework-agnostic, strictly typed TypeScript event-based/reactive Web Components, spatial/pointer/gamepad input, DeviceContext contracts, and media playback primitives for Smart TVs, desktop/mobile browsers, and game consoles.",
   "type": "module",
   "workspaces": [
@@ -66,7 +66,7 @@
     "build:packages": "npm run build -w @openwebclient/core -w @openwebclient/media-books && npm run build -w @openwebclient/platform -w @openwebclient/backend-contract && npm run build -w @openwebclient/backend-jellyfin -w @openwebclient/backend-ott -w @openwebclient/media-core -w @openwebclient/ui-kit && npm run build -w @openwebclient/media-shaka -w @openwebclient/media-ads -w @openwebclient/ui-catalog && npm run build -w @openwebclient/ui-player && npm run build -w @openwebclient/ui-ecosystem && npm run build -w @openwebclient/all",
     "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present && tsc && tsc -p tsconfig.workbench.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "lint": "npx build-once-gov lint --no-frameworks --root .",
-    "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.11 --base origin/main --format markdown",
+    "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.12 --base origin/main --format markdown",
     "docs:pdf": "node ../build-once-spa-platform/tools/render-docs-pdf.ts",
     "build:lib": "npm run build:packages && tsc",
     "build:legacy": "npm run build:packages && tsc -p tsconfig.legacy.json",
@@ -87,7 +87,7 @@
   },
   "dependencies": {
     "@build-once-spa/runtime-base-path": "^0.1.0",
-    "@openwebclient/all": "^0.1.13",
+    "@openwebclient/all": "^0.1.14",
     "shaka-player": "^5.3.8"
   },
   "devDependencies": {

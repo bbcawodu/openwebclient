@@ -33,6 +33,20 @@ describe('Multi-CDN Traffic Steering & Scale-Hardened Custom ABR (#26)', () => {
       assert.equal(cmsd.maxSuggestedBitrateKbps, 8000);
       assert.equal(cmsd.responseDelayMs, 18);
       assert.equal(cmsd.rttMs, 24);
+      assert.equal(cmsd.cacheHit, true);
+    });
+
+    it('should return null for invalid manifests and parse cache-miss or empty CMSD headers cleanly', () => {
+      assert.equal(parseContentSteeringManifest(''), null);
+      assert.equal(parseContentSteeringManifest('#EXTM3U\n#EXT-X-CONTENT-STEERING:PATHWAY-ID="CDN-A"'), null);
+      assert.equal(parseContentSteeringManifest('<MPD><ContentSteering defaultServiceLocation="CDN-B">   </ContentSteering></MPD>'), null);
+      assert.equal(parseContentSteeringManifest('<MPD></MPD>'), null);
+
+      assert.deepEqual(parseCmsdHeaders({}), {});
+      const miss = parseCmsdHeaders({ cmsdStatic: 'br=notanumber', cmsdDynamic: '"cdn";n;rd=12;;' });
+      assert.equal(miss.encodedBitrateKbps, undefined);
+      assert.equal(miss.responseDelayMs, 12);
+      assert.equal(miss.cacheHit, false);
     });
   });
 
@@ -91,6 +105,75 @@ describe('Multi-CDN Traffic Steering & Scale-Hardened Custom ABR (#26)', () => {
       assert.equal(switches.length, 2);
       assert.equal(steering.getHealthSnapshot().length, 2);
     });
+
+    it('should validate pathways, compute byte-rate throughput, fail over on stalls or 429 error rate, and handle manifest errors', async () => {
+      assert.throws(() => createMultiCdnSteeringEngine({ pathways: [] }), TypeError);
+
+      let nowMs = 200_000;
+      let fetchMode: 'fail' | 'empty' | 'reload' = 'fail';
+      const fetchedUrls: string[] = [];
+
+      const steering = createMultiCdnSteeringEngine({
+        pathways: [
+          { id: 'CDN-A', baseUrl: 'https://cdn-a.example.com///', priority: 0 },
+          { id: 'CDN-B', baseUrl: 'https://cdn-b.example.com/', priority: 1 },
+        ],
+        cooldownMs: 5_000,
+        consecutiveErrorFailover: 3,
+        errorThresholdRate: 0.25,
+        now: () => nowMs,
+        fetchImpl: async (url) => {
+          fetchedUrls.push(url);
+          if (fetchMode === 'fail') return { ok: false, status: 502, json: async () => ({}) };
+          if (fetchMode === 'empty') return { ok: true, status: 200, json: async () => ({ 'PATHWAY-PRIORITY': [] }) };
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              VERSION: 1,
+              TTL: 60,
+              'PATHWAY-PRIORITY': ['UNKNOWN', 'CDN-B', 'CDN-A'],
+              'RELOAD-URI': 'https://steer.example.com/v2',
+            }),
+          };
+        },
+      });
+
+      // Unknown pathway samples and stalls are ignored cleanly
+      assert.equal(steering.recordSegmentSample({ pathwayId: 'NOPE', ok: true }).switched, false);
+      assert.equal(steering.recordStall('NOPE').switched, false);
+
+      // Byte/duration throughput calculation without CMSD header
+      steering.recordSegmentSample({ pathwayId: 'CDN-A', ok: true, status: 200, bytes: 1_000_000, durationMs: 500 });
+      steering.recordSegmentSample({ pathwayId: 'CDN-A', ok: true, status: 200, bytes: 1_000_000, durationMs: 500 });
+      steering.recordSegmentSample({ pathwayId: 'CDN-A', ok: true, status: 200, bytes: 1_000_000, durationMs: 500 });
+
+      // 4th request is HTTP 429 -> 25% error rate triggers immediate failover even below consecutiveErrorFailover=3
+      const rateFail = steering.recordSegmentSample({ pathwayId: 'CDN-A', ok: true, status: 429 });
+      assert.equal(rateFail.switched, true);
+      assert.equal(rateFail.activePathwayId, 'CDN-B');
+
+      // Repeated stalls on CDN-B inside cooldown force switch back on 2nd stall
+      nowMs += 1_000;
+      assert.equal(steering.recordStall('CDN-B').switched, false);
+      const stallRes = steering.recordStall('CDN-B');
+      assert.equal(stallRes.switched, true);
+      assert.equal(stallRes.activePathwayId, 'CDN-A');
+
+      // Manifest refresh guards: missing URL, HTTP 502, empty priority list, and RELOAD-URI persistence
+      assert.equal(await steering.refreshSteeringManifest(), false);
+      assert.equal(await steering.refreshSteeringManifest('https://steer.example.com/v1'), false);
+
+      fetchMode = 'empty';
+      assert.equal(await steering.refreshSteeringManifest('https://steer.example.com/v1'), false);
+
+      fetchMode = 'reload';
+      assert.equal(await steering.refreshSteeringManifest('https://steer.example.com/v1'), true);
+      assert.equal(steering.getActivePathway().id, 'CDN-B');
+
+      assert.equal(await steering.refreshSteeringManifest(), true);
+      assert.equal(fetchedUrls.at(-1), 'https://steer.example.com/v2');
+    });
   });
 
   describe('createCustomAbrController (Dual-EWMA + BOLA + Smart TV & HDCP Caps)', () => {
@@ -141,6 +224,47 @@ describe('Multi-CDN Traffic Steering & Scale-Hardened Custom ABR (#26)', () => {
       nowMs += 6000;
       const recovered = abr.chooseVariant(18);
       assert.ok(recovered && recovered.height <= 1080 && recovered.bandwidthBps > 900_000);
+    });
+
+    it('should handle empty variants, CMSD caps, runtime HDCP downgrade, forced switch, and reset cleanly', () => {
+      let nowMs = 10_000;
+      const abr = createCustomAbrController({
+        defaultBandwidthBps: 15_000_000,
+        switchIntervalMs: 10_000,
+        now: () => nowMs,
+      });
+
+      assert.equal(abr.chooseVariant(12), null);
+      assert.equal(abr.getTelemetry().effectiveMaxBandwidthBps, 25_000_000);
+
+      abr.setVariants([
+        { id: '1080p', bandwidthBps: 6_000_000, height: 1080 },
+        { id: '4k', bandwidthBps: 16_000_000, height: 2160 },
+        { id: '480p', bandwidthBps: 1_200_000, height: 480 },
+      ]);
+
+      // Invalid segment samples are ignored while CMSD cap still applies
+      abr.segmentDownloaded(0, 0, 2_000);
+      abr.segmentDownloaded(-5, 1000);
+      assert.equal(abr.chooseVariant(Number.NaN)?.id, '480p');
+
+      // Force step-up bypasses switchIntervalMs when CMSD cap is raised
+      abr.segmentDownloaded(200, 300_000, 20_000);
+      nowMs += 500;
+      assert.equal(abr.chooseVariant(20, true)?.id, '1080p');
+
+      // Runtime HDCP downgrade to 'none' caps to SD/540p (falls back to lowest variant)
+      abr.setHdcpVersion('none');
+      assert.equal(abr.chooseVariant(20)?.id, '480p');
+
+      // Replacing variants without activeVariant clears active selection cleanly
+      abr.setVariants([{ id: '720p', bandwidthBps: 3_000_000, height: 720 }]);
+      assert.equal(abr.getTelemetry().activeVariantId, null);
+
+      abr.reset();
+      const snap = abr.getTelemetry();
+      assert.equal(snap.switchCount, 0);
+      assert.equal(snap.stallPenaltyFactor, 1);
     });
   });
 });

@@ -9,9 +9,9 @@
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Web Components: 64](https://img.shields.io/badge/Web%20Components-64%20sbc--*-0ea5e9.svg)](#64-modular-web-components--14-openwebclient-workspace-packages)
 [![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openwebclient%2F*-6366f1.svg)](#64-modular-web-components--14-openwebclient-workspace-packages)
-[![Tests: 290 Passing](https://img.shields.io/badge/Tests-290%2F290%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
-[![Coverage Gate](https://img.shields.io/badge/Coverage-93.0%25%20L%20%7C%2075.5%25%20B%20%7C%2086.8%25%20F-10b981.svg)](./docs/testing-and-ci.md)
-[![TV Core+Platform: 42.5 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Core%2BPlatform-42.5%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
+[![Tests: 313 Passing](https://img.shields.io/badge/Tests-313%2F313%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
+[![Coverage Gate](https://img.shields.io/badge/Coverage-93.8%25%20L%20%7C%2077.1%25%20B%20%7C%2087.5%25%20F-10b981.svg)](./docs/testing-and-ci.md)
+[![TV Core+Platform: 44.9 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Core%2BPlatform-44.9%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 
 **Jump to:** &nbsp; [**🚀 Live Workbench ↗**](https://openwebclient.github.io/openwebclient/) &nbsp;·&nbsp; [**📺 Install on LG / Samsung TV →**](./docs/device-installation-guide.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🏗️ Architecture →**](./docs/architecture.md) &nbsp;·&nbsp; [**🗺️ Directory Map →**](./docs/directory-structure.md) &nbsp;·&nbsp; [**✅ Testing & CI →**](./docs/testing-and-ci.md) &nbsp;·&nbsp; [**🌐 Localization →**](./docs/localization.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
 
@@ -86,8 +86,8 @@ npm run publish:packages  # Publishes new component package versions idempotentl
 npm run build           # Builds dist-lib/ + Workbench SPA + stamps version.json
 npm run bench:tv        # Enforces Smart TV gzipped bundle-size budgets across all domains & 60 Web Components
 npm run quality:check   # Enforces PR template quality contract via @build-once-spa/deploy-cli
-npm run rfc:score       # Scores PR diff against pinned RFC-001 v2.6 manifest (injectable --rfc-repo / --rfc-source)
-npm test                # Runs all 156 unit, contract, TV budget/zero-leak, book decoder, P0 production & headless Chromium smoke tests
+npm run rfc:score       # Scores PR diff against pinned RFC-001 v2.12 manifest (injectable --rfc-repo / --rfc-source)
+npm test                # Runs all 313 unit, contract, TV budget/zero-leak, book decoder, P0 production & headless Chromium smoke tests
 npm run dev:edge        # Serves Workbench SPA via build-once-spa-platform local edge simulator
 ```
 
@@ -148,13 +148,13 @@ Measured directly from compiled `packages/*/dist/` ES modules via `zlib.gzipSync
 
 | Domain / Gate | Measured (`packages/*/dist/`) | CI Budget / Cap | Status |
 | :--- | :--- | :--- | :--- |
-| **`@openwebclient/core`** *(40 files — EventBus, Store, Router, I18n, Consent, Bandits, SW/SSR)* | **23.91 KB gzip** *(91.79 KB raw)* | `<= 30 KB` | Pass |
-| **`@openwebclient/platform`** *(69 files — 14 TV/Console profiles, SpatialNav, Input, Wake Lock, Lifecycle)* | **18.63 KB gzip** *(96.14 KB raw)* | `<= 25 KB` | Pass |
-| **`core + platform`** *(combined runtime foundation)* | **42.54 KB gzip** | `<= 55 KB` | Pass |
+| **`@openwebclient/core`** *(44 files — EventBus, Store, Router, I18n, Consent, Bandits, SW/SSR)* | **26.19 KB gzip** *(100.31 KB raw)* | `<= 30 KB` | Pass |
+| **`@openwebclient/platform`** *(69 files — 14 TV/Console profiles, SpatialNav, Input, Wake Lock, Lifecycle)* | **18.66 KB gzip** *(96.20 KB raw)* | `<= 25 KB` | Pass |
+| **`core + platform`** *(combined runtime foundation)* | **44.85 KB gzip** | `<= 55 KB` | Pass |
 | **`backend-*`** *(32 files — Contract, OTT, Jellyfin REST + `/socket`, InMemory)* | **24.69 KB gzip** *(109.17 KB raw)* | Tracked | Pass |
-| **`media-*`** *(74 files — Shaka/MSE, Prefetch, FairPlay, VAST/VMAP/IMA/OMID, BIF, JASSUB, CBZ/EPUB/PDF)* | **38.83 KB gzip** *(161.87 KB raw)* | Tracked | Pass |
-| **`ui-*` + `all`** *(112 files — all 64 zero-framework `sbc-*` Web Components)* | **77.62 KB gzip** *(357.73 KB raw)* | Tracked | Pass |
-| **Full Library** *(all 327 files across 14 packages, 0 React / 0 Vue)* | **181.95 KB gzip** *(816.71 KB raw)* | `<= 185 KB` | Pass |
+| **`media-*`** *(81 files — Shaka/MSE, Multi-CDN/ABR, Prefetch, FairPlay, VAST/VMAP/IMA/OMID, BIF, JASSUB, CBZ/EPUB/PDF)* | **42.99 KB gzip** *(178.68 KB raw)* | Tracked | Pass |
+| **`ui-*` + `all`** *(119 files — all 64 zero-framework `sbc-*` Web Components)* | **88.18 KB gzip** *(399.34 KB raw)* | Tracked | Pass |
+| **Full Library** *(all 345 files across 14 packages, 0 React / 0 Vue)* | **198.97 KB gzip** *(883.70 KB raw)* | `<= 210 KB` | Pass |
 | **10,000-Item Recycler Window (`computeVirtualWindow`)** | **`<= 14` DOM nodes** across 50 scroll hops | `<= 14 nodes` | Pass |
 | **BIF Scrubbing & `JASSUB` Worker Teardown (50 Cycles)** | **`0` leaked ObjectURLs / `1` worker dispose on disconnect** | `0` leaks | Pass |
 
