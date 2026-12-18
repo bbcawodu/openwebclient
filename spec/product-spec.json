@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0",
+  "product": "openwebclient",
+  "owner": "openwebclient/openwebclient",
+  "invariants": [
+    {
+      "id": "SPEC-VIS-001",
+      "category": "visual",
+      "surface": "sbc-video-player",
+      "promise": "Playback controls, scrubber, and fullscreen trigger are integrated inside the player viewport overlay rather than detached below the video; secondary URL/QoS panels use progressive disclosure.",
+      "testFile": "tests/videoPlayerCinemaAndLrud.test.ts",
+      "testTag": "[SPEC-VIS-001]"
+    },
+    {
+      "id": "SPEC-VIS-002",
+      "category": "visual",
+      "surface": "sbc-video-player",
+      "promise": "Fullscreen control is always discoverable in the bottom-right HUD dock and updates data-fullscreen attributes cleanly with edge-to-edge :fullscreen viewport rules.",
+      "testFile": "tests/videoPlayerCinemaAndLrud.test.ts",
+      "testTag": "[SPEC-VIS-002]"
+    },
+    {
+      "id": "SPEC-VIS-003",
+      "category": "visual",
+      "surface": "ui-kit",
+      "promise": "All shared sbc-* components inherit semantic z-index tokens, specular surface elevation, balanced typography, dual-halo focus-visible rings, forced-colors, and prefers-reduced-motion rules.",
+      "testFile": "tests/videoPlayerCinemaAndLrud.test.ts",
+      "testTag": "[SPEC-VIS-003]"
+    },
+    {
+      "id": "SPEC-INT-001",
+      "category": "interaction",
+      "surface": "sbc-video-player",
+      "promise": "Desktop keyboard shortcuts (Space/K, Left/Right/J/L seek, Up/Down volume, M, F, C, I, 0-9) and HUD LRUD row/scrubber navigation work without trapping focus on .stage or hijacking text inputs.",
+      "testFile": "tests/videoPlayerCinemaAndLrud.test.ts",
+      "testTag": "[SPEC-INT-001]"
+    },
+    {
+      "id": "SPEC-INT-002",
+      "category": "interaction",
+      "surface": "ui-kit",
+      "promise": "Shadow-DOM composedPath guards protect text/range/select controls; carousels, navbars, photo viewers, and modals provide roving keyboard navigation and modal focus trapping.",
+      "testFile": "tests/videoPlayerCinemaAndLrud.test.ts",
+      "testTag": "[SPEC-INT-002]"
+    },
+    {
+      "id": "SPEC-BIZ-001",
+      "category": "business-logic",
+      "surface": "sbc-video-player",
+      "promise": "Enabling subtitles never fails silently: player diagnostics explicitly distinguish source-unavailable, fetch-error, parse-error, render-error, and active-cues/active-native states on both VOD and Live.",
+      "testFile": "tests/videoPlayerCinemaAndLrud.test.ts",
+      "testTag": "[SPEC-BIZ-001]"
+    }
+  ]
+}

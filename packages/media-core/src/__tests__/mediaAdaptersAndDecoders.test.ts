@@ -641,7 +641,7 @@ describe('DRM Controller, Episode Selectors & QoE Beacon Transport', () => {
 
       bus.emit('playback:timeupdate', { itemId: 'v1', positionSec: 45, durationSec: 100 });
       winHandlers.get('beforeunload')?.();
-      winHandlers.get('unload')?.();
+      winHandlers.get('pagehide')?.();
       bus.emit('playback:ended', { itemId: 'v1', durationSec: 100 });
       plugin.destroy?.();
     });

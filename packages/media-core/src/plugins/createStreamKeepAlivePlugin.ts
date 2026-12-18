@@ -134,7 +134,7 @@ export function createStreamKeepAlivePlugin(
       }
 
       targetWindow?.addEventListener?.('beforeunload', handleUnload);
-      targetWindow?.addEventListener?.('unload', handleUnload);
+      targetWindow?.addEventListener?.('pagehide', handleUnload);
     },
 
     destroy() {
@@ -142,7 +142,7 @@ export function createStreamKeepAlivePlugin(
       for (const unsub of unsubscribers) unsub();
       unsubscribers = [];
       targetWindow?.removeEventListener?.('beforeunload', handleUnload);
-      targetWindow?.removeEventListener?.('unload', handleUnload);
+      targetWindow?.removeEventListener?.('pagehide', handleUnload);
     },
   });
 }

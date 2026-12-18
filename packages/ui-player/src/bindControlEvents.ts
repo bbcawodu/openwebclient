@@ -1,40 +1,10 @@
-import type { SkipSegment } from '@openwebclient/backend-contract/types';
-import type { ParsedBif } from '@openwebclient/media-core/bifParser';
-import type { LibassSubtitleBridge } from '@openwebclient/media-core/jellyfin/assRendererBridge';
-import type { QosMetrics, SubtitleCue } from '@openwebclient/media-core/types';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
-import type { BifThumbPreviewController } from './bifThumbPreview.ts';
-import type { PlayerViewState } from './constants.ts';
-import type { LoadPlayerMediaOptions } from './loadMediaController.ts';
-import type { PlayerDriverLike } from './playerViewSync.ts';
+import type { VideoPlayerHostLike } from './constants.ts';
+import { togglePlayerFullscreen } from './playerHudController.ts';
+import { bindPlayerKeyboardAndHud } from './playerKeyboardController.ts';
 import { formatTimecode, type PlayerElements } from './template.ts';
 
-/** Internal host contract shared between `SbcVideoPlayer` and its event/loader controllers. */
-export interface VideoPlayerHostLike extends EventTarget {
-  _els: PlayerElements | null;
-  _driver: PlayerDriverLike | null;
-  _streamGatewayUrl?: string | null;
-  _state: PlayerViewState;
-  _cues: SubtitleCue[];
-  _liveStartPosSec?: number | null;
-  _streamTextTracks?: string[];
-  _unbindTracks?: (() => void) | null;
-  _skipSegments?: SkipSegment[];
-  _autoSkipIntros?: boolean;
-  _assBridge?: LibassSubtitleBridge | null;
-  _bif: ParsedBif | null;
-  _bifPreview: BifThumbPreviewController;
-  _qos: QosMetrics | null;
-  _errorMessage: string;
-  loadMedia?(options: LoadPlayerMediaOptions): Promise<unknown>;
-  ensureDom(): void;
-  updateTimeline(): void;
-  updateCaption(): void;
-  updateStatusAndButtons(): void;
-  updateBanners(): void;
-  updateQos(): void;
-  updateView(): void;
-}
+export type { VideoPlayerHostLike } from './constants.ts';
 
 export function bindControlEvents({
   host,
@@ -42,11 +12,11 @@ export function bindControlEvents({
 }: {
   host: VideoPlayerHostLike;
   els: PlayerElements;
-}): void {
+}): () => void {
   const { video } = els;
 
   els.stage.querySelectorAll('button[data-cmd]').forEach((btn) => {
-    btn.addEventListener('click', function onCommandButtonClick() {
+    btn.addEventListener('click', () => {
       const cmd = btn.getAttribute('data-cmd');
       if (cmd === 'toggle-play' && (video.src || host._driver)) {
         if (video.paused) void video.play?.().catch(() => {});
@@ -72,9 +42,11 @@ export function bindControlEvents({
     });
   });
 
-  els.scrubber.addEventListener('input', function onScrubberInput() {
-    if (host._state.status === 'ad-break') return;
+  video.addEventListener('click', () => { els.btnPlay.click(); });
+  video.addEventListener('dblclick', () => { togglePlayerFullscreen(els); });
 
+  els.scrubber.addEventListener('input', () => {
+    if (host._state.status === 'ad-break') return;
     const targetSec = Number(els.scrubber.value) || 0;
     video.currentTime = targetSec;
     host._state = { ...host._state, positionSec: targetSec };
@@ -85,16 +57,10 @@ export function bindControlEvents({
     if (frame) {
       const thumbUrl = host._bifPreview.getFrameUrl(frame);
       els.scrubPreview.style.display = 'block';
-
       if (els.scrubThumb) {
-        if (thumbUrl) {
-          els.scrubThumb.src = thumbUrl;
-          els.scrubThumb.style.display = 'block';
-        } else {
-          els.scrubThumb.style.display = 'none';
-        }
+        els.scrubThumb.style.display = thumbUrl ? 'block' : 'none';
+        if (thumbUrl) els.scrubThumb.src = thumbUrl;
       }
-
       const text = `Trickplay Frame #${frame.index} @ ${formatTimecode(frame.timestampSec)} (${frame.length}B)`;
       if (els.scrubLabel) els.scrubLabel.textContent = text;
       else els.scrubPreview.textContent = text;
@@ -102,13 +68,12 @@ export function bindControlEvents({
     emitComponentEvent(host, 'sbc-player-action', { command: 'seek', positionSec: targetSec });
   });
 
-  els.scrubber.addEventListener('change', () => {
-    els.scrubPreview.style.display = 'none';
-  });
+  els.scrubber.addEventListener('change', () => { els.scrubPreview.style.display = 'none'; });
 
   els.btnMute.addEventListener('click', () => {
     video.muted = !video.muted;
     els.btnMute.textContent = video.muted ? 'Unmute' : 'Mute';
+    els.btnMute.setAttribute?.('data-muted', video.muted ? 'true' : 'false');
   });
 
   els.volSlider.addEventListener('input', () => {
@@ -116,6 +81,7 @@ export function bindControlEvents({
     video.volume = vol;
     video.muted = vol === 0;
     els.btnMute.textContent = video.muted ? 'Unmute' : 'Mute';
+    els.btnMute.setAttribute?.('data-muted', video.muted ? 'true' : 'false');
   });
 
   els.selRate.addEventListener('change', () => {
@@ -141,42 +107,29 @@ export function bindControlEvents({
     emitComponentEvent(host, 'sbc-player-action', { command: 'set-subtitle', subtitleTrack: lang });
   });
 
-  els.btnPip.addEventListener('click', () => {
-    void host._driver?.requestPictureInPicture().catch(() => {});
+  els.btnPip.addEventListener('click', () => { void host._driver?.requestPictureInPicture().catch(() => {}); });
+  els.btnFs.addEventListener('click', () => { togglePlayerFullscreen(els); });
+
+  els.btnToggleUrl?.addEventListener('click', () => {
+    const nextOpen = els.stage.getAttribute?.('data-url-open') !== 'true';
+    els.stage.setAttribute?.('data-url-open', nextOpen ? 'true' : 'false');
+    if (nextOpen) els.networkUrlInput?.focus?.();
   });
 
-  els.btnFs.addEventListener('click', () => {
-    if (typeof document !== 'undefined' && document.fullscreenElement) {
-      void document.exitFullscreen?.().catch(() => {});
-    } else {
-      void els.stage.requestFullscreen?.().catch(() => {});
-    }
+  els.btnToggleQos?.addEventListener('click', () => {
+    host._showQos = !host._showQos;
+    els.stage.setAttribute?.('data-qos-open', host._showQos ? 'true' : 'false');
+    host.updateQos();
   });
 
   els.networkUrlForm?.addEventListener('submit', (e: Event) => {
     e.preventDefault();
     const url = els.networkUrlInput?.value?.trim() ?? '';
     if (!url) return;
-
+    els.stage.setAttribute?.('data-url-open', 'false');
     emitComponentEvent(host, 'sbc-player-open-url', { url });
-    void host.loadMedia?.({
-      streamUrl: url,
-      autoplay: true,
-      streamGatewayUrl: host._streamGatewayUrl ?? null,
-    });
+    void host.loadMedia?.({ streamUrl: url, autoplay: true, streamGatewayUrl: host._streamGatewayUrl ?? null });
   });
 
-  els.stage.addEventListener('keydown', (e: KeyboardEvent) => {
-    const tag = (e.target as { tagName?: string } | null)?.tagName?.toUpperCase();
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-
-    if (e.key === ' ' || e.key === 'k') {
-      e.preventDefault();
-      els.btnPlay.click();
-    } else if (e.key === 'm') {
-      els.btnMute.click();
-    } else if (e.key === 'f') {
-      els.btnFs.click();
-    }
-  });
+  return bindPlayerKeyboardAndHud(host, els);
 }

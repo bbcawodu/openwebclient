@@ -113,7 +113,7 @@ export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): Watc
 
       if (targetWindow?.addEventListener) {
         targetWindow.addEventListener('beforeunload', handleUnloadFlush);
-        targetWindow.addEventListener('unload', handleUnloadFlush);
+        targetWindow.addEventListener('pagehide', handleUnloadFlush);
       }
     },
 
@@ -130,7 +130,7 @@ export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): Watc
 
       if (targetWindow?.removeEventListener) {
         targetWindow.removeEventListener('beforeunload', handleUnloadFlush);
-        targetWindow.removeEventListener('unload', handleUnloadFlush);
+        targetWindow.removeEventListener('pagehide', handleUnloadFlush);
       }
     },
   });

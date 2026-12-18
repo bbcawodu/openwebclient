@@ -2,11 +2,16 @@ import type { SkipSegment } from '@openwebclient/backend-contract/types';
 import type { ParsedBif } from '@openwebclient/media-core/bifParser';
 import type { LibassSubtitleBridge } from '@openwebclient/media-core/jellyfin/assRendererBridge';
 import type { QosMetrics, SubtitleCue } from '@openwebclient/media-core/types';
-import { BaseElement, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { createBifThumbPreview } from './bifThumbPreview.ts';
 import { bindControlEvents } from './bindControlEvents.ts';
 import { bindVideoEvents } from './bindVideoEvents.ts';
-import { DEFAULT_PLAYER_STATE, type PlayerViewState } from './constants.ts';
+import {
+  DEFAULT_PLAYER_STATE,
+  DEFAULT_SUBTITLE_DIAGNOSTICS,
+  type PlayerViewState,
+  type SubtitleDiagnostics,
+} from './constants.ts';
 import { loadPlayerMedia, type LoadPlayerMediaOptions } from './loadMediaController.ts';
 import {
   syncBanners,
@@ -28,11 +33,14 @@ export class SbcVideoPlayer extends BaseElement {
   _els: PlayerElements | null = null;
   _driver: PlayerDriverLike | null = null;
   _unbindVideo: (() => void) | null = null;
+  _unbindControls: (() => void) | null = null;
   _streamGatewayUrl: string | null = null;
   _state: PlayerViewState = { ...DEFAULT_PLAYER_STATE };
   _cues: SubtitleCue[] = [];
   _liveStartPosSec: number | null = null;
   _streamTextTracks: string[] = [];
+  _subtitleDiag: SubtitleDiagnostics = DEFAULT_SUBTITLE_DIAGNOSTICS;
+  _subtitleLoadError: { kind: 'fetch-error' | 'parse-error' | 'render-error'; message: string } | null = null;
   _unbindTracks: (() => void) | null = null;
   _skipSegments: SkipSegment[] = [];
   _autoSkipIntros = false;
@@ -42,7 +50,7 @@ export class SbcVideoPlayer extends BaseElement {
   _manualCaption = '';
   _qos: QosMetrics | null = null;
   _errorMessage = '';
-  _showQos = true;
+  _showQos = false;
 
   set playerState(val: Partial<PlayerViewState> | null | undefined) {
     const merged: PlayerViewState = { ...this._state, ...(val || {}) };
@@ -95,6 +103,10 @@ export class SbcVideoPlayer extends BaseElement {
     return this._autoSkipIntros;
   }
 
+  get subtitleDiagnostics(): SubtitleDiagnostics {
+    return this._subtitleDiag;
+  }
+
   connectedCallback(): void {
     this.ensureDom();
     this.updateView();
@@ -110,6 +122,8 @@ export class SbcVideoPlayer extends BaseElement {
     this._cues = [];
     this._liveStartPosSec = null;
     this._streamTextTracks = [];
+    this._subtitleLoadError = null;
+    this._subtitleDiag = DEFAULT_SUBTITLE_DIAGNOSTICS;
     this._skipSegments = [];
 
     if (this._els?.video) {
@@ -138,6 +152,11 @@ export class SbcVideoPlayer extends BaseElement {
       this._unbindVideo = null;
     }
 
+    if (this._unbindControls) {
+      this._unbindControls();
+      this._unbindControls = null;
+    }
+
     this._els = null;
     this._mounted = false;
     super.disconnectedCallback();
@@ -164,7 +183,7 @@ export class SbcVideoPlayer extends BaseElement {
     root.innerHTML = renderPlayerMarkup();
     this._els = queryPlayerElements(root);
     this._unbindVideo = bindVideoEvents({ host: this, video: this._els.video });
-    bindControlEvents({ host: this, els: this._els });
+    this._unbindControls = bindControlEvents({ host: this, els: this._els });
     this._mounted = true;
   }
 
@@ -175,10 +194,17 @@ export class SbcVideoPlayer extends BaseElement {
   updateCaption(): void {
     this._assBridge?.syncTime(this._state.positionSec);
     if (this._els) {
-      syncCaption(this._els, this._state, this._manualCaption, this._cues, {
+      const prev = this._subtitleDiag;
+      const next = syncCaption(this._els, this._state, this._manualCaption, this._cues, {
         liveStartPosSec: this._liveStartPosSec,
         streamTextTracks: this._streamTextTracks,
+        subtitleLoadError: this._subtitleLoadError,
+        hasAssBridge: Boolean(this._assBridge),
       });
+      this._subtitleDiag = next;
+      if (prev.status !== next.status || prev.track !== next.track || prev.message !== next.message) {
+        emitComponentEvent(this, 'sbc-subtitle-status', { ...next });
+      }
     }
   }
 

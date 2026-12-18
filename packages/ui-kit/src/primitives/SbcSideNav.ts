@@ -1,5 +1,6 @@
 import {
   BaseElement,
+  bindRovingFocusRow,
   emitComponentEvent,
   ensureShadowRoot,
   escapeHtml,
@@ -23,12 +24,22 @@ export type SideNavLayout = 'top-bar' | 'rail' | 'drawer' | 'sidebar';
 const TOP_BAR_PRIMARY_LIMIT = 5;
 
 export class SbcSideNav extends BaseElement {
+  static get observedAttributes(): string[] {
+    return ['layout'];
+  }
+
   private _items: ReadonlyArray<SideNavItem> | null = null;
   private _activePath = '/';
   private _collapsible = false;
   private _menuOpen = false;
   private _layout: SideNavLayout = 'sidebar';
   private _moreOpen = false;
+
+  attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null): void {
+    if (name === 'layout' && newValue) {
+      this.layout = newValue as SideNavLayout;
+    }
+  }
 
   set items(list: ReadonlyArray<SideNavItem> | null | undefined) {
     this._items = Array.isArray(list) ? list : [];
@@ -178,12 +189,27 @@ export class SbcSideNav extends BaseElement {
       </nav>
     `;
 
+    const navLinks = root.querySelector('.nav-links') as HTMLElement | null;
+    this.registerCleanup(
+      bindRovingFocusRow(navLinks, 'button[data-path]', {
+        orientation: this._layout === 'top-bar' ? 'horizontal' : 'vertical',
+      }),
+    );
+
     root.querySelector('[data-nav-toggle]')?.addEventListener('click', () => this.toggleMenu());
     root.querySelector('[data-nav-close]')?.addEventListener('click', () => this.closeMenu());
     root.querySelector('[data-nav-backdrop]')?.addEventListener('click', () => this.closeMenu());
     root.querySelector('[data-more-toggle]')?.addEventListener('click', () => {
       this._moreOpen = !this._moreOpen;
       this.render();
+    });
+
+    navLinks?.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && this._moreOpen) {
+        e.preventDefault?.();
+        this._moreOpen = false;
+        this.render();
+      }
     });
 
     root.querySelectorAll('button[data-path]').forEach((btn) => {

@@ -11,5 +11,10 @@ export {
   type SourceLauncherPreset,
 } from './sourceLauncherHelpers.ts';
 export { formatTimecode, type PlayerElements } from './template.ts';
-export type { ContentRatingAdvisory, PlayerViewState } from './constants.ts';
+export type {
+  ContentRatingAdvisory,
+  PlayerViewState,
+  SubtitleDiagnostics,
+  SubtitleStatusKind,
+} from './constants.ts';
 export type { LoadPlayerMediaOptions } from './loadMediaController.ts';

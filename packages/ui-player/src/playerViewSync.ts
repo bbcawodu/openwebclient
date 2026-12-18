@@ -1,26 +1,14 @@
 import { formatSubtitleStyleCss, getActiveCues } from '@openwebclient/media-core/subtitleParser';
 import type { QosMetrics, SubtitleCue } from '@openwebclient/media-core/types';
-import type { PlayerViewState } from './constants.ts';
+import {
+  DEFAULT_SUBTITLE_DIAGNOSTICS,
+  type PlayerDriverLike,
+  type PlayerViewState,
+  type SubtitleDiagnostics,
+} from './constants.ts';
 import { formatTimecode, type PlayerElements } from './template.ts';
 
-/** Structural playback driver contract consumed by `SbcVideoPlayer` UI sync helpers. */
-export interface PlayerDriverLike {
-  getQos(): QosMetrics;
-  getActiveAdapter(): { getStats?(): unknown } | null;
-  setRate(rate: number): number;
-  selectAudioTrack(lang: string): void;
-  selectTextTrack(lang: string): void;
-  requestPictureInPicture(): Promise<boolean>;
-  loadStream(opts: Record<string, unknown>): Promise<{
-    activeEngine: string;
-    streamUrl: string;
-    adapter: {
-      getAudioLanguages?(): string[];
-      getTextTracks?(): ReadonlyArray<{ language?: string; label?: string | null; originalTextId?: string | null }>;
-    } | null;
-  }>;
-  destroy(): void;
-}
+export type { PlayerDriverLike } from './constants.ts';
 
 export function extractTextTrackLabels(
   adapterTracks?: ReadonlyArray<{ language?: string; label?: string | null; originalTextId?: string | null }> | null,
@@ -67,10 +55,15 @@ export function syncSelectOptions(
 export function syncTimeline(els: PlayerElements, state: PlayerViewState): void {
   const pos = state.positionSec || 0;
   const dur = state.durationSec || 0;
+  const maxVal = dur > 0 ? dur : 100;
+  const clamped = Math.min(maxVal, Math.max(0, pos));
+  const pct = maxVal > 0 ? Math.min(100, Math.max(0, (clamped / maxVal) * 100)) : 0;
+
   els.timeCurrent.textContent = formatTimecode(pos);
   els.timeDuration.textContent = dur > 0 ? formatTimecode(dur) : '--:--';
-  els.scrubber.max = String(dur > 0 ? dur : 100);
-  els.scrubber.value = String(Math.min(dur > 0 ? dur : 100, pos));
+  els.scrubber.max = String(maxVal);
+  els.scrubber.value = String(clamped);
+  els.scrubber.style?.setProperty?.('--progress-pct', `${pct.toFixed(2)}%`);
 }
 
 export function syncCaption(
@@ -78,14 +71,25 @@ export function syncCaption(
   state: PlayerViewState,
   manualCaption: string,
   cues: ReadonlyArray<SubtitleCue>,
-  liveCtx?: { liveStartPosSec?: number | null; streamTextTracks?: ReadonlyArray<string> },
-): void {
+  liveCtx?: {
+    liveStartPosSec?: number | null;
+    streamTextTracks?: ReadonlyArray<string>;
+    subtitleLoadError?: { kind: 'fetch-error' | 'parse-error' | 'render-error'; message: string } | null;
+    hasAssBridge?: boolean;
+  },
+): SubtitleDiagnostics {
   const el = els.caption;
-  let text = manualCaption;
+  const statusEl = els.subtitleStatus;
+  const track = state.subtitleTrack || 'off';
+  const enabled = Boolean(track && track !== 'off');
+  els.selSub?.setAttribute?.('data-cc-active', enabled ? 'true' : 'false');
 
-  if (!text && state.subtitleTrack && state.subtitleTrack !== 'off') {
+  let text = manualCaption;
+  let diag: SubtitleDiagnostics = DEFAULT_SUBTITLE_DIAGNOSTICS;
+
+  if (enabled) {
     const pos = state.positionSec || 0;
-    if (cues.length > 0) {
+    if (!text && cues.length > 0) {
       let active = getActiveCues(cues, pos);
       const startOffset = liveCtx?.liveStartPosSec ?? null;
       if (active.length === 0 && state.isLive && startOffset !== null && startOffset > 0) {
@@ -96,12 +100,11 @@ export function syncCaption(
 
     const nativeTracks = els.video?.textTracks;
     let hasShowingNative = false;
-
     if (nativeTracks && nativeTracks.length > 0) {
-      for (const track of Array.from(nativeTracks)) {
-        if (track.mode === 'showing') hasShowingNative = true;
-        if (!text && track.mode === 'hidden' && track.activeCues && track.activeCues.length > 0) {
-          text = Array.from(track.activeCues)
+      for (const nt of Array.from(nativeTracks)) {
+        if (nt.mode === 'showing') hasShowingNative = true;
+        if (!text && (nt.mode === 'hidden' || nt.mode === 'showing') && nt.activeCues && nt.activeCues.length > 0) {
+          text = Array.from(nt.activeCues)
             .map((c) => ('text' in c && typeof c.text === 'string' ? c.text : ''))
             .filter(Boolean)
             .join('\n');
@@ -109,21 +112,41 @@ export function syncCaption(
       }
     }
 
-    if (
-      !text &&
-      state.isLive &&
-      cues.length === 0 &&
-      !hasShowingNative &&
-      (liveCtx?.streamTextTracks?.length ?? 0) === 0
-    ) {
-      text = `CC (${state.subtitleTrack}) · Broadcast provides no embedded caption track`;
+    const hasStreamTrack = (liveCtx?.streamTextTracks?.length ?? 0) > 0;
+    if (liveCtx?.subtitleLoadError) {
+      diag = Object.freeze({
+        status: liveCtx.subtitleLoadError.kind,
+        track,
+        message: `Subtitles (${track}) · ${liveCtx.subtitleLoadError.kind.replace('-', ' ')}: ${liveCtx.subtitleLoadError.message}`,
+        cueCount: cues.length,
+        sourceKind: 'none',
+      });
+    } else if (liveCtx?.hasAssBridge) {
+      diag = Object.freeze({ status: 'active-ass', track, message: '', cueCount: cues.length, sourceKind: 'sidecar-ass' });
+    } else if (cues.length > 0) {
+      diag = Object.freeze({ status: 'active-cues', track, message: '', cueCount: cues.length, sourceKind: 'sidecar-vtt' });
+    } else if (hasShowingNative || hasStreamTrack) {
+      diag = Object.freeze({ status: 'active-native', track, message: '', cueCount: 0, sourceKind: 'embedded-stream' });
+    } else {
+      const msg = state.isLive
+        ? `CC (${track}) · Broadcast provides no embedded caption track`
+        : `CC (${track}) · Source provides no subtitle track for this title`;
+      diag = Object.freeze({ status: 'source-unavailable', track, message: msg, cueCount: 0, sourceKind: 'none' });
+      if (!text && state.isLive) text = msg;
     }
+  }
+
+  if (statusEl) {
+    const showStatus = Boolean(diag.message);
+    statusEl.style.display = showStatus ? 'block' : 'none';
+    statusEl.textContent = diag.message;
+    statusEl.setAttribute?.('data-severity', diag.status === 'source-unavailable' ? 'warn' : diag.message ? 'error' : 'ok');
   }
 
   if (!text) {
     el.style.display = 'none';
     el.textContent = '';
-    return;
+    return diag;
   }
 
   const css = formatSubtitleStyleCss(state.subtitleStyle);
@@ -134,6 +157,7 @@ export function syncCaption(
   el.style.textShadow = css.textShadow;
   el.style.color = css.color;
   el.textContent = text;
+  return diag;
 }
 
 export function syncStatusAndButtons(els: PlayerElements, state: PlayerViewState): void {
@@ -145,7 +169,12 @@ export function syncStatusAndButtons(els: PlayerElements, state: PlayerViewState
     ? behindLiveSec > 5 ? `LIVE (-${formatTimecode(behindLiveSec)})` : 'LIVE'
     : `${String(state.status || 'idle').toUpperCase()} · ${state.playMethod || 'DirectStream'}`;
   els.pill.className = state.isLive ? 'pill live' : 'pill';
-  els.btnPlay.textContent = state.status === 'playing' ? 'Pause' : 'Play';
+
+  const playing = state.status === 'playing';
+  els.btnPlay.textContent = playing ? 'Pause' : 'Play';
+  els.btnPlay.setAttribute?.('data-playing', playing ? 'true' : 'false');
+  els.btnPlay.setAttribute?.('aria-label', playing ? 'Pause (Space / K)' : 'Play (Space / K)');
+  if (!playing) els.stage?.setAttribute?.('data-hud-hidden', 'false');
 
   if (els.btnJumpLive) {
     els.btnJumpLive.style.display = state.isLive && behindLiveSec > 5 ? 'inline-block' : 'none';
