@@ -52,7 +52,7 @@ jobs:
           node-version: '22.18'
       - name: Verify live origin version.json SHA and headless Chromium CDP DOM/console/asset health
         run: >-
-          node scripts/verify-live-origin.mjs
+          node scripts/verify-live-origin.ts
           --url https://openwebclient.github.io/openwebclient
           --expected-sha "$GITHUB_SHA"
           --attempts 12
