@@ -45,10 +45,14 @@ export interface ShakaModuleLike {
 /** Normalized Shaka Player ABR, streaming buffer, retry, and DRM license configuration. */
 export interface ShakaConfig extends Record<string, unknown> {
   abr: { enabled: boolean; restrictions: { maxBandwidth: number } };
+  manifest?: {
+    retryParameters: { maxAttempts: number; baseDelay: number; backoffFactor: number };
+  };
   streaming: {
     bufferingGoal: number;
     rebufferingGoal: number;
     bufferBehind: number;
+    safeSeekOffset: number;
     jumpLargeGaps: boolean;
     gapDetectionThreshold: number;
     retryParameters: { maxAttempts: number; baseDelay: number; backoffFactor: number };
@@ -65,22 +69,26 @@ export function buildShakaConfig(
   const gapTolSec = profile?.gapJumpToleranceSec ?? 0.5;
   const lowMemory = Boolean(profile?.lowMemoryMode);
 
+  const retryParameters = {
+    maxAttempts: lowMemory ? 4 : 3,
+    baseDelay: 500,
+    backoffFactor: 2,
+  };
+
   const config: ShakaConfig = {
     abr: {
       enabled: true,
       restrictions: { maxBandwidth: maxBitrateKbps * 1000 },
     },
+    manifest: { retryParameters },
     streaming: {
       bufferingGoal: bufferGoalSec,
       rebufferingGoal: lowMemory ? 2 : 3,
       bufferBehind: lowMemory ? 12 : 30,
+      safeSeekOffset: 5,
       jumpLargeGaps: true,
       gapDetectionThreshold: gapTolSec,
-      retryParameters: {
-        maxAttempts: lowMemory ? 4 : 3,
-        baseDelay: 500,
-        backoffFactor: 2,
-      },
+      retryParameters,
     },
   };
 

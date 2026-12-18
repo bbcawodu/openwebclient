@@ -32,6 +32,7 @@ export function createQoeBeaconTransport({
     ? navigator.sendBeacon.bind(navigator)
     : null,
   batchSize = 10,
+  maxQueueSize = 500,
   flushIntervalMs = 15000,
   maxRetries = 2,
   baseDelayMs = 200,
@@ -47,6 +48,7 @@ export function createQoeBeaconTransport({
   let timerId: ReturnType<typeof setInterval> | null = null;
   let sentCount = 0;
   let failedCount = 0;
+  let droppedCount = 0;
 
   async function postBatch(batch: QoeBeaconRecord[]): Promise<boolean> {
     if (typeof fetchImpl !== 'function') return false;
@@ -95,6 +97,10 @@ export function createQoeBeaconTransport({
   }
 
   function enqueue(eventName: string, payload: unknown): number {
+    if (maxQueueSize > 0 && queue.length >= maxQueueSize) {
+      queue.shift();
+      droppedCount += 1;
+    }
     queue.push({ eventName, timestamp: Date.now(), payload });
     if (queue.length >= batchSize) void flush();
     return queue.length;
@@ -107,7 +113,7 @@ export function createQoeBeaconTransport({
     enqueue,
     flush,
     getPendingCount: () => queue.length,
-    getStats: () => ({ sentCount, failedCount, pendingCount: queue.length }),
+    getStats: () => ({ sentCount, failedCount, pendingCount: queue.length, droppedCount }),
 
     install(context: PluginInstallContext = { eventBus: null, store: null }) {
       const { eventBus } = context;

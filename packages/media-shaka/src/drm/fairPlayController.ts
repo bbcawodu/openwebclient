@@ -35,48 +35,80 @@ export interface FairPlayFetchLike {
 
 /** Safari FairPlay Streaming (FPS) controller for certificate, SPC/CKC, and HDCP caps. */
 export interface FairPlayController {
-  fetchAppCertificate(): Promise<Uint8Array>;
+  fetchAppCertificate(options?: { forceRefresh?: boolean }): Promise<Uint8Array>;
+  clearCertificateCache(): void;
   exchangeSpcForCkc(spcPayload: Uint8Array, contentId: string): Promise<Uint8Array>;
   resolveHdcpCap(hdcp: HdcpVersion): HdcpResolutionCap;
 }
 
+const DEFAULT_FAIRPLAY_CERT_TTL_MS = 6 * 60 * 60 * 1000;
+
 /**
  * Safari FairPlay Streaming (FPS) certificate + SPC/CKC license exchange
- * controller with HDCP 2.2 -> 1.4 resolution downgrade enforcement.
+ * controller with bounded cert TTL/rotation retry and HDCP 2.2 -> 1.4 resolution downgrade enforcement.
  */
 export function createFairPlayController(options: {
   certificateUrl: string;
   licenseUrl: string;
   headers?: Record<string, string>;
   fetchImpl?: FairPlayFetchLike;
+  certTtlMs?: number;
+  now?: () => number;
 }): FairPlayController {
-  const { certificateUrl, licenseUrl, headers = {}, fetchImpl } = options;
+  const {
+    certificateUrl,
+    licenseUrl,
+    headers = {},
+    fetchImpl,
+    certTtlMs = DEFAULT_FAIRPLAY_CERT_TTL_MS,
+    now = () => Date.now(),
+  } = options;
   let cachedCert: Uint8Array | null = null;
+  let certExpiresAtMs = 0;
 
   const doFetch: FairPlayFetchLike =
     fetchImpl ??
     ((u, init) => fetch(u, init as RequestInit));
 
-  async function fetchAppCertificate(): Promise<Uint8Array> {
-    if (cachedCert) return cachedCert;
+  function clearCertificateCache(): void {
+    cachedCert = null;
+    certExpiresAtMs = 0;
+  }
+
+  async function fetchAppCertificate(opts: { forceRefresh?: boolean } = {}): Promise<Uint8Array> {
+    if (!opts.forceRefresh && cachedCert && (certTtlMs <= 0 || now() < certExpiresAtMs)) {
+      return cachedCert;
+    }
+
     const res = await doFetch(certificateUrl, { method: 'GET', headers });
     if (!res.ok) throw new Error(`FairPlay certificate fetch failed (${res.status})`);
+
     cachedCert = new Uint8Array(await res.arrayBuffer());
+    certExpiresAtMs = certTtlMs > 0 ? now() + certTtlMs : Number.POSITIVE_INFINITY;
     return cachedCert;
   }
 
   async function exchangeSpcForCkc(spcPayload: Uint8Array, contentId: string): Promise<Uint8Array> {
-    const res = await doFetch(licenseUrl, {
+    const reqInit = {
       method: 'POST',
       headers: { 'Content-Type': 'application/octet-stream', 'X-FairPlay-Content-Id': contentId, ...headers },
       body: spcPayload,
-    });
+    };
+    let res = await doFetch(licenseUrl, reqInit);
+
+    if (!res.ok && (res.status === 401 || res.status === 403 || res.status === 412)) {
+      clearCertificateCache();
+      await fetchAppCertificate({ forceRefresh: true }).catch(() => undefined);
+      res = await doFetch(licenseUrl, reqInit);
+    }
+
     if (!res.ok) throw new Error(`FairPlay CKC exchange failed (${res.status})`);
     return new Uint8Array(await res.arrayBuffer());
   }
 
   return Object.freeze({
     fetchAppCertificate,
+    clearCertificateCache,
     exchangeSpcForCkc,
     resolveHdcpCap: resolveHdcpResolutionCap,
   });

@@ -14,6 +14,7 @@ export interface CreateQoeBeaconTransportOptions {
   fetchImpl?: ((url: string, init?: { method?: string; headers?: Record<string, string>; body?: string; keepalive?: boolean }) => Promise<{ ok: boolean; status: number }>) | null;
   sendBeaconImpl?: ((url: string, data?: BodyInit | null) => boolean) | null;
   batchSize?: number;
+  maxQueueSize?: number;
   flushIntervalMs?: number;
   maxRetries?: number;
   baseDelayMs?: number;
@@ -26,7 +27,7 @@ export interface QoeBeaconTransport extends PluginDescriptor {
   enqueue(eventName: string, payload: unknown): number;
   flush(options?: { useBeacon?: boolean }): Promise<{ sent: number; failed: number }>;
   getPendingCount(): number;
-  getStats(): { sentCount: number; failedCount: number; pendingCount: number };
+  getStats(): { sentCount: number; failedCount: number; pendingCount: number; droppedCount: number };
 }
 
 /** Backend response from renewing a concurrent playback stream lease. */

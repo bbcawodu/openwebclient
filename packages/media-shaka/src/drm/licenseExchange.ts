@@ -36,10 +36,23 @@ export interface DrmNavigatorLike {
 
 /** Fetch signature used to POST binary EME license challenges and read raw responses. */
 export interface DrmFetchLike {
-  (
-    url: string,
-    init?: { method?: string; headers?: Record<string, string>; body?: ArrayBuffer },
-  ): Promise<{ ok: boolean; status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
+  (url: string, init?: { method?: string; headers?: Record<string, string>; body?: ArrayBuffer }): Promise<{
+    ok: boolean; status: number; headers?: { get?(name: string): string | null }; arrayBuffer(): Promise<ArrayBuffer>;
+  }>;
+}
+
+/** Detects Smart TV cold-boot RTC clock skew (> thresholdMs) from an HTTP `Date` response header. */
+export function detectClockSkewMs(
+  serverDateHeader: string | null | undefined,
+  localNowMs = Date.now(),
+  thresholdMs = 60_000,
+): { skewed: boolean; skewMs: number } {
+  if (!serverDateHeader) return { skewed: false, skewMs: 0 };
+  const serverMs = Date.parse(serverDateHeader);
+  if (!Number.isFinite(serverMs)) return { skewed: false, skewMs: 0 };
+
+  const skewMs = serverMs - localNowMs;
+  return { skewed: Math.abs(skewMs) > thresholdMs, skewMs };
 }
 
 /** Error subtype carrying a machine-readable DRM fault code (e.g. `DRM_UNSUPPORTED`). */
@@ -73,6 +86,11 @@ export async function exchangeDrmLicense({
     headers: { 'content-type': 'application/octet-stream', ...licenseHeaders },
     body: messagePayload,
   });
+
+  const skew = detectClockSkewMs(res.headers?.get?.('date'));
+  if (skew.skewed) {
+    eventBus?.emit('drm:clock-skew-detected', { keySystem: activeKeySystem, skewMs: skew.skewMs });
+  }
 
   if (!res.ok) {
     const err = new Error(`DRM license request failed (${res.status})`) as CodedError;

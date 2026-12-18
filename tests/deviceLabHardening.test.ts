@@ -5,13 +5,19 @@ import {
   INPUT_ACTIONS,
   createAppLifecycleGuard,
   createInputManager,
+  createScreenWakeLockController,
   createSpatialDomNavigator,
   registerTizenMediaKeys,
 } from '@openwebclient/platform';
+import { createQoeBeaconTransport } from '@openwebclient/media-core';
 import {
+  buildShakaConfig,
   createDrmController,
+  createFairPlayController,
+  createShakaEngineAdapter,
   createTizenAvPlayDriver,
   createVideoElementDriver,
+  detectClockSkewMs,
 } from '@openwebclient/media-shaka';
 import { bindVideoEvents } from '../packages/ui-player/src/bindVideoEvents.ts';
 
@@ -347,6 +353,153 @@ describe('Clean-Room Device-Lab Hardening Invariants (RFC-003 §2.8)', () => {
 
       unbind();
       assert.equal(listeners.size, 0);
+    });
+  });
+
+  describe('Round 2 Elite-Tier Hardening (FairPlay Rotation, Clock Skew, TextTrack Cue Cleanup, QoE Cap, Shaka Quota & Wake Lock)', () => {
+    it('should expire FairPlay certs by TTL and auto-refresh on 401/403/412 CKC rotation errors', async () => {
+      let nowMs = 1_000_000;
+      let certFetches = 0;
+      let ckcCalls = 0;
+      const fp = createFairPlayController({
+        certificateUrl: 'https://drm.example.com/cert',
+        licenseUrl: 'https://drm.example.com/ckc',
+        certTtlMs: 1000,
+        now: () => nowMs,
+        fetchImpl: async (url) => {
+          if (url.endsWith('/cert')) {
+            certFetches += 1;
+            return { ok: true, status: 200, arrayBuffer: async () => new Uint8Array([certFetches]).buffer };
+          }
+          ckcCalls += 1;
+          if (ckcCalls === 1) return { ok: false, status: 412, arrayBuffer: async () => new ArrayBuffer(0) };
+          return { ok: true, status: 200, arrayBuffer: async () => new Uint8Array([9, 9]).buffer };
+        },
+      });
+
+      assert.equal((await fp.fetchAppCertificate())[0], 1);
+      assert.equal((await fp.fetchAppCertificate())[0], 1); // cached within TTL
+      nowMs += 2000;
+      assert.equal((await fp.fetchAppCertificate())[0], 2); // refreshed after TTL expiry
+
+      const ckc = await fp.exchangeSpcForCkc(new Uint8Array([1]), 'cid-1');
+      assert.equal(ckc.length, 2);
+      assert.equal(certFetches, 3); // auto-refreshed on 412 before retry
+      fp.clearCertificateCache();
+    });
+
+    it('should detect Smart TV cold-boot RTC clock skew from HTTP Date headers', () => {
+      const localNow = Date.parse('2026-12-17T12:00:00Z');
+      const ok = detectClockSkewMs('Thu, 17 Dec 2026 12:00:10 GMT', localNow);
+      assert.equal(ok.skewed, false);
+
+      const coldBootSkew = detectClockSkewMs('Thu, 17 Dec 2026 12:00:00 GMT', Date.parse('1970-01-01T00:00:00Z'));
+      assert.equal(coldBootSkew.skewed, true);
+      assert.ok(coldBootSkew.skewMs > 0);
+    });
+
+    it('should cap QoE beacon queue with a ring buffer so offline TV sessions never OOM', () => {
+      const qoe = createQoeBeaconTransport({
+        endpointUrl: 'https://qoe.example.com/v1/beacons',
+        batchSize: 100,
+        maxQueueSize: 3,
+        flushIntervalMs: 0,
+      });
+
+      for (let i = 0; i < 5; i += 1) qoe.enqueue('playback:stall', { i });
+      const stats = qoe.getStats();
+      assert.equal(stats.pendingCount, 3);
+      assert.equal(stats.droppedCount, 2);
+      qoe.destroy?.();
+    });
+
+    it('should strip TextTrack cues during video teardown and emit Shaka QuotaExceededError recovery signals', async () => {
+      const removedCues: unknown[] = [];
+      const mockTrack = {
+        mode: 'showing',
+        cues: [{ id: 'c1' }, { id: 'c2' }],
+        removeCue: (c: unknown) => { removedCues.push(c); },
+      };
+      const driver = createVideoElementDriver({
+        videoElement: {
+          src: 'https://cdn.example.com/a.mp4',
+          currentTime: 0,
+          duration: 60,
+          playbackRate: 1,
+          textTracks: [mockTrack],
+        } as never,
+        useShakaByDefault: false,
+      });
+      driver.destroy();
+      assert.equal(mockTrack.mode, 'disabled');
+      assert.equal(removedCues.length, 2);
+
+      const cfg = buildShakaConfig({ lowMemoryMode: true });
+      assert.equal(cfg.streaming.safeSeekOffset, 5);
+      assert.equal(cfg.manifest?.retryParameters.maxAttempts, 4);
+
+      const bus = createEventBus();
+      const alerts: string[] = [];
+      bus.on('playback:quota-exceeded', () => alerts.push('quota'));
+      bus.on('playback:decode-error', () => alerts.push('decode'));
+
+      const shakaCallbacks: { onErr?: (ev: unknown) => void } = {};
+      const adapter = await createShakaEngineAdapter({
+        videoElement: { src: '', currentTime: 0, duration: 0, playbackRate: 1 },
+        streamUrl: 'https://cdn.example.com/master.m3u8',
+        eventBus: bus,
+        shakaModule: {
+          Player: class {
+            addEventListener(type: string, fn: (ev: unknown) => void) {
+              if (type === 'error') shakaCallbacks.onErr = fn;
+            }
+            async load() {}
+            async destroy() {}
+          } as never,
+        },
+      });
+      shakaCallbacks.onErr?.({ detail: { code: 3016, message: 'QuotaExceededError' } });
+      shakaCallbacks.onErr?.({ detail: { code: 3015, message: 'MEDIA_ERR_DECODE' } });
+      assert.deepEqual(alerts, ['quota', 'decode']);
+      await adapter.destroy?.();
+    });
+
+    it('should acquire, re-acquire on visibilitychange, and release Screen Wake Lock across W3C & Tizen hosts', async () => {
+      let requests = 0;
+      let releases = 0;
+      const wakeCallbacks: { onRelease?: () => void } = {};
+      const docListeners = new Map<string, () => void>();
+      const doc = {
+        hidden: false,
+        visibilityState: 'visible',
+        addEventListener: (t: string, fn: () => void) => { docListeners.set(t, fn); },
+        removeEventListener: (t: string) => { docListeners.delete(t); },
+      };
+
+      const wake = createScreenWakeLockController({
+        documentTarget: doc,
+        wakeLockApi: {
+          request: async () => {
+            requests += 1;
+            return {
+              addEventListener: (t, fn) => { if (t === 'release') wakeCallbacks.onRelease = fn; },
+              release: async () => { releases += 1; },
+            };
+          },
+        },
+      });
+
+      assert.equal(await wake.acquire(), true);
+      assert.equal(wake.isActive(), true);
+      wakeCallbacks.onRelease?.(); // OS releases lock on hide
+      assert.equal(wake.isActive(), false);
+      docListeners.get('visibilitychange')?.(); // tab returns visible -> re-acquires
+      await new Promise((r) => setTimeout(r, 10));
+      assert.equal(requests, 2);
+
+      await wake.destroy();
+      assert.equal(releases, 1);
+      assert.equal(docListeners.size, 0);
     });
   });
 });
