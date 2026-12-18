@@ -53,7 +53,7 @@
     },
     {
       "id": "SPEC-BIZ-001",
-      "category": "business-logic",
+      "category": "business",
       "surface": "sbc-video-player",
       "promise": "Enabling subtitles never fails silently: player diagnostics explicitly distinguish source-unavailable, fetch-error, parse-error, render-error, and active-cues/active-native states on both VOD and Live.",
       "testFile": "tests/videoPlayerCinemaAndLrud.test.ts",
