@@ -103,6 +103,7 @@ npm install @openwebclient/core
 | `ServiceWorkerConfig` | `apiPathPrefixes` / `offlineFallbackUrl` | `ReadonlyArray<string>` / `string` | `['/api/', '/Items', '/Users', '/Sessions']` / `'./index.html'` | API routes use Network-First; static assets use Cache-First; navigations fall back to `offlineFallbackUrl`. |
 | `SsrDocumentInput` | `lang` / `dir` / `scriptSrc` | `string` / `'ltr' \| 'rtl'` / `string` | `'en-US'` / `'ltr'` / `'./assets/index.js'` | Escapes `<`, `>`, `&`, `\u2028`, `\u2029` in `serializeInitialStateSafe()` to prevent XSS in inline hydration scripts. |
 | `DisplayPreferences` (`createThemeManager`) | `themeId` / `density` / `backdropOpacity` / `customCss` | `BuiltInThemeId` / `'comfortable' \| 'compact'` / `number` / `string` | `'jellyfin-dark'` / `'comfortable'` / `0.35` / `''` | Presets: `'midnight'`, `'jellyfin-dark'`, `'purple-haze'`, `'high-contrast'`, `'light'`; `backdropOpacity` clamped `0..1`; `customCss` strips `</style` and caps at `16,384` chars. |
+| `createExperimentEngine(options)` | `featureFlags` / `eventBus` / `rng` | `Pick<FeatureFlags, 'isEnabled'> \| null` / `EventBus \| null` / `() => number` | `null` / `null` / `Math.random` | Runs `'deterministic-ab'` (FNV-1a), `'thompson-sampling'`, `'ucb1'`, and `'epsilon-greedy'` bandits with `minExplorationFloor` (default `0.05`), `killSwitchFlag` control fallback, deduplicated `experiment:exposure`, and `experiment:reward` telemetry. |
 
 ### Resolution Precedence & Failure Modes
 

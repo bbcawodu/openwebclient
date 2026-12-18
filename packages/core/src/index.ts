@@ -65,6 +65,20 @@ export {
   type CreateFeatureFlagsOptions,
 } from './featureFlags.ts';
 export {
+  createExperimentEngine,
+  fnv1aHash,
+  sampleBeta,
+  selectBanditArm,
+  selectDeterministicArm,
+  type BanditAlgorithm,
+  type ExperimentArmConfig,
+  type ExperimentArmStats,
+  type ExperimentAssignment,
+  type ExperimentDefinition,
+  type ExperimentEngine,
+  type ExperimentEngineOptions,
+} from './experiments/index.ts';
+export {
   createAccessibilityAnnouncer,
   createTelemetryPipeline,
   type CreateAccessibilityAnnouncerOptions,
