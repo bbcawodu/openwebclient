@@ -39,7 +39,7 @@ export const LAYOUT_INSPECTOR_STYLES = `
 .chip:focus-visible{outline:2px solid var(--sbc-border-accent,#fff);outline-offset:1px}
 .dim-row{display:grid;grid-template-columns:1fr auto 1fr auto;gap:.42rem;align-items:center}
 .num{min-height:36px;width:100%;padding:.3rem .52rem;border-radius:8px;border:1px solid var(--sbc-border-strong,rgba(255,255,255,.14));background:var(--sbc-surface-deep,#090a0f);color:var(--sbc-text,#f5f7fa);font:700 .8rem ui-monospace,monospace;font-variant-numeric:tabular-nums}
-.range{width:100%;accent-color:var(--sbc-primary,#e50914)}
+.range{width:100%;min-height:var(--sbc-hit-target-min,40px);margin:0;cursor:pointer;touch-action:pan-y;accent-color:var(--sbc-primary,#e50914)}
 .ticks{display:flex;justify-content:space-between;font:600 .68rem ui-monospace,monospace;color:var(--sbc-text-muted,#8b93a4);font-variant-numeric:tabular-nums}
 .readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.38rem}
 .cell{padding:.44rem .52rem;border-radius:8px;background:var(--sbc-surface-elevated,rgba(255,255,255,.04));border:1px solid var(--sbc-border,rgba(255,255,255,.08));font-variant-numeric:tabular-nums}

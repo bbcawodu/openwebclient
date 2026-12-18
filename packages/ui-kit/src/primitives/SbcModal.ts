@@ -77,7 +77,7 @@ h3{margin:0 0 .45rem;font:700 1.08rem/1.25 var(--sbc-font-display)}
 p{margin:0 0 1.2rem;color:var(--sbc-text-secondary);font-size:.9rem;line-height:1.5}
 .actions{display:flex;gap:.6rem;justify-content:flex-end}
 button{min-height:40px;padding:.54rem 1.05rem;border-radius:8px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);cursor:pointer;font:600 .86rem/1.2 inherit}
-button:hover{background:var(--sbc-surface-elevated);border-color:rgba(255,255,255,.28)}
+button:hover{background:var(--sbc-surface-elevated);border-color:var(--sbc-border-hover, rgba(255,255,255,.28))}
 button.confirm{background:var(--sbc-cta-gradient);color:var(--sbc-on-primary,#fff);border-color:transparent}
 button.confirm:hover{background:var(--sbc-primary-hover)}
 </style><div class="backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-body"><div class="dialog"><h3 id="modal-title">${escapeHtml(heading)}</h3><p id="modal-body">${escapeHtml(body)}</p><div class="actions"><button type="button" data-action="cancel">${escapeHtml(cancelLabel)}</button><button type="button" class="confirm" data-action="confirm">${escapeHtml(confirmLabel)}</button></div></div></div>`;

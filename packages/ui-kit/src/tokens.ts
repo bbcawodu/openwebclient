@@ -11,7 +11,11 @@ export const SBC_DESIGN_TOKENS = Object.freeze({
   surfaceGlass: 'var(--sbc-surface-glass, rgba(11, 12, 16, 0.82))',
   border: 'var(--sbc-border, rgba(255, 255, 255, 0.08))',
   borderStrong: 'var(--sbc-border-strong, rgba(255, 255, 255, 0.18))',
+  borderHover: 'var(--sbc-border-hover, rgba(255, 255, 255, 0.3))',
   borderAccent: 'var(--sbc-border-accent, #ffffff)',
+  tintSubtle: 'var(--sbc-tint-subtle, rgba(255, 255, 255, 0.05))',
+  tintHover: 'var(--sbc-tint-hover, rgba(255, 255, 255, 0.14))',
+  trackBg: 'var(--sbc-track-bg, rgba(255, 255, 255, 0.16))',
   rim: 'var(--sbc-border, rgba(255, 255, 255, 0.08))',
   rimStrong: 'var(--sbc-border-strong, rgba(255, 255, 255, 0.18))',
   text: 'var(--sbc-text, #f5f7fa)',
@@ -64,7 +68,7 @@ export const SBC_DESIGN_TOKENS = Object.freeze({
  * forced-colors accessibility, and `prefers-reduced-motion` safety.
  */
 export const SBC_INTERACTIVE_CSS =
-  ':host{color-scheme:dark;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}:host-context([data-theme="light"]),:host([data-theme="light"]){color-scheme:light;scrollbar-color:rgba(15,23,42,.24) transparent}*,*::before,*::after{box-sizing:border-box}@keyframes sbcShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}[data-numeric],time{font-variant-numeric:tabular-nums}button,select,input,textarea,a{touch-action:manipulation}button,select{transition:transform 140ms var(--sbc-ease-spring,cubic-bezier(.22,1,.36,1)),background 140ms ease,border-color 140ms ease,box-shadow 140ms ease}button:active:not(:disabled){transform:scale(.975)}:focus:not(:focus-visible){outline:none}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:none;border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px #fff,0 0 0 4.5px var(--sbc-primary,#e50914))}@media (forced-colors:active){button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid Highlight;outline-offset:2px}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}';
+  ':host{color-scheme:dark;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;scrollbar-width:thin;scrollbar-color:var(--sbc-scrollbar-thumb,rgba(255,255,255,.18)) transparent}:host-context([data-theme="light"]),:host([data-theme="light"]){color-scheme:light;scrollbar-color:var(--sbc-scrollbar-thumb,rgba(15,23,42,.24)) transparent}*,*::before,*::after{box-sizing:border-box}@keyframes sbcShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}[data-numeric],time{font-variant-numeric:tabular-nums}button,select,input,textarea,a{touch-action:manipulation}input[type="range"]{touch-action:pan-y}button,select{transition:transform 140ms var(--sbc-ease-spring,cubic-bezier(.22,1,.36,1)),background 140ms ease,border-color 140ms ease,box-shadow 140ms ease}button:active:not(:disabled){transform:scale(.975)}:focus:not(:focus-visible){outline:none}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:none;border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px #fff,0 0 0 4.5px var(--sbc-primary,#e50914))}@media (forced-colors:active){button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid Highlight;outline-offset:2px}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}';
 
 /** Renders a `:host` custom-property fallback block backed by the Midnight Cinema default palette. */
 export function renderDesignTokenCssBlock(): string {

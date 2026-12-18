@@ -15,7 +15,7 @@ export class SbcAvatarPicker extends BaseElement {
     if (!root) return;
     root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
 .chips{display:flex;gap:.5rem;flex-wrap:wrap;font-family:var(--sbc-font-sans,system-ui,sans-serif)}
-button{padding:.45rem .85rem;border-radius:8px;border:1px solid rgba(255,255,255,.16);color:#fff;font-weight:700;cursor:pointer}
+button{padding:.45rem .85rem;border-radius:8px;border:1px solid var(--sbc-border-strong, rgba(255,255,255,.16));color:#fff;font-weight:700;cursor:pointer}
 button.active{outline:2px solid var(--sbc-border-accent,#fff);outline-offset:2px}
 </style><div class="chips" role="radiogroup" aria-label="Select Profile Avatar">${this._avatars.map((a) => `<button type="button" role="radio" aria-checked="${a.id === this._selectedId ? 'true' : 'false'}" class="${a.id === this._selectedId ? 'active' : ''}" data-avatar="${escapeHtml(a.id)}" style="background:${escapeHtml(a.color)};">${escapeHtml(a.label)}</button>`).join('')}</div>`;
 

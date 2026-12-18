@@ -89,12 +89,12 @@ export class SbcPhotoViewer extends BaseElement {
 .stage{position:relative;aspect-ratio:16/9;min-height:260px;max-height:72vh;background:#000;display:grid;place-items:center;overflow:hidden}
 .viewer:fullscreen .stage{flex:1;max-height:none;aspect-ratio:auto}
 .stage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.hud-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.55rem;padding:.75rem 1rem;background:rgba(12,14,20,.92);border-top:1px solid rgba(255,255,255,.08)}
+.hud-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.55rem;padding:.75rem 1rem;background:rgba(12,14,20,.92);border-top:1px solid var(--sbc-hud-border, rgba(255,255,255,.08))}
 .meta-col{display:flex;flex-direction:column;gap:.18rem;min-width:0}
 .exif{color:${SBC_DESIGN_TOKENS.textMuted};font-size:.74rem;font-family:${SBC_DESIGN_TOKENS.fontMono};font-variant-numeric:tabular-nums}
 .actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
-button{min-height:36px;padding:.4rem .82rem;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#f5f7fa;cursor:pointer;font-weight:600;font-size:.8rem}
-button:hover:not(:disabled){background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32)}
+button{min-height:36px;padding:.4rem .82rem;border-radius:999px;border:1px solid var(--sbc-hud-border, rgba(255,255,255,.14));background:var(--sbc-hud-hover, rgba(255,255,255,.07));color:#f5f7fa;cursor:pointer;font-weight:600;font-size:.8rem}
+button:hover:not(:disabled){background:var(--sbc-hud-hover, rgba(255,255,255,.16));border-color:var(--sbc-hud-border-strong, rgba(255,255,255,.32))}
 button:disabled{opacity:.42;cursor:not-allowed}
 </style>
 <section class="viewer" tabindex="-1" aria-label="${escapeHtml(tComponent('photos.viewer', 'Photo Gallery Lightbox'))}">

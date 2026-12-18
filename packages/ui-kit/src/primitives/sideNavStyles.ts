@@ -3,10 +3,10 @@ export const SIDE_NAV_STYLES = `
 :host{display:block;font-family:var(--sbc-font-sans,system-ui,-apple-system,sans-serif);position:relative;z-index:40}
 .mobile-bar{display:none;align-items:center;justify-content:space-between;gap:.75rem;padding:.65rem 1rem;background:var(--sbc-surface-glass,rgba(11,12,16,.86));backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid var(--sbc-border,rgba(255,255,255,.08))}
 .mobile-start{display:flex;align-items:center;gap:.65rem;min-width:0}
-.menu-btn,.close-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.42rem .68rem;border-radius:var(--sbc-radius-sm,8px);border:1px solid var(--sbc-border,rgba(255,255,255,.12));background:rgba(255,255,255,.06);color:var(--sbc-text,#f5f7fa);font-size:.84rem;font-weight:600;cursor:pointer;flex-shrink:0;transition:border-color 140ms ease,background 140ms ease}
-.menu-btn:hover,.menu-btn:focus-visible,.close-btn:hover,.close-btn:focus-visible{border-color:var(--sbc-border-accent,#fff);background:rgba(255,255,255,.12);outline:none}
+.menu-btn,.close-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.42rem .68rem;border-radius:var(--sbc-radius-sm,8px);border:1px solid var(--sbc-border,rgba(255,255,255,.12));background:var(--sbc-tint-subtle, rgba(255,255,255,.06));color:var(--sbc-text,#f5f7fa);font-size:.84rem;font-weight:600;cursor:pointer;flex-shrink:0;transition:border-color 140ms ease,background 140ms ease}
+.menu-btn:hover,.menu-btn:focus-visible,.close-btn:hover,.close-btn:focus-visible{border-color:var(--sbc-border-accent,#fff);background:var(--sbc-tint-hover, rgba(255,255,255,.12));outline:none}
 .close-btn{display:none;margin-inline-start:auto;padding:.34rem}
-.mobile-active-pill{font-size:.75rem;font-weight:600;color:var(--sbc-text-secondary,#cbd2dc);background:rgba(255,255,255,.06);border:1px solid var(--sbc-border,rgba(255,255,255,.1));border-radius:var(--sbc-radius-pill,999px);padding:.22rem .65rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.mobile-active-pill{font-size:.75rem;font-weight:600;color:var(--sbc-text-secondary,#cbd2dc);background:var(--sbc-tint-subtle, rgba(255,255,255,.06));border:1px solid var(--sbc-border,rgba(255,255,255,.1));border-radius:var(--sbc-radius-pill,999px);padding:.22rem .65rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .drawer-backdrop{display:none;z-index:9990;background:rgba(4,5,9,.72);backdrop-filter:blur(6px)}
 nav{position:relative;display:flex;flex-direction:column;gap:.22rem;background:transparent;padding:1.1rem .75rem;border-inline-end:1px solid var(--sbc-border,rgba(255,255,255,.08));min-width:208px;height:100%;box-sizing:border-box}
 nav::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--sbc-surface-glass,rgba(11,12,16,.92));backdrop-filter:blur(18px) saturate(140%)}
@@ -22,7 +22,7 @@ nav button[data-path].active{background:var(--sbc-surface-hover,rgba(255,255,255
 nav button[data-path].active .ico{opacity:1;color:var(--sbc-primary,#e50914)}
 nav button[data-path]:hover,.more-toggle:hover{background:var(--sbc-surface-hover,rgba(255,255,255,.06));color:var(--sbc-text,#f5f7fa)}
 nav button[data-path]:active,.more-toggle:active,.menu-btn:active,.close-btn:active{transform:scale(.975)}
-nav button[data-path]:focus-visible,.more-toggle:focus-visible{outline:none;border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px rgba(255,255,255,.85))}
+nav button[data-path]:focus-visible,.more-toggle:focus-visible{outline:none;border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px var(--sbc-border-hover, rgba(255,255,255,.85)))}
 .more-wrap{position:relative;display:none}
 .more-panel{display:none;position:absolute;top:calc(100% + 8px);inset-inline-start:0;min-width:210px;padding:.42rem;border-radius:12px;background:var(--sbc-surface,rgba(16,18,25,.96));border:1px solid var(--sbc-border-strong,rgba(255,255,255,.12));box-shadow:0 22px 48px rgba(0,0,0,.35);backdrop-filter:blur(18px);flex-direction:column;gap:.18rem;z-index:60}
 .more-wrap[data-open="true"] .more-panel{display:flex}
