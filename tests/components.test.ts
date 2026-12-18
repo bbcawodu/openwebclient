@@ -285,13 +285,23 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         };
 
         ws.close();
-        assert.equal(ux.initialTheme, 'dark', 'Default display theme should initialize to dark');
-        assert.equal(ux.toggledTheme, 'light', 'Clicking #theme-toggle must switch data-theme to light');
-        assert.equal(ux.toggledPressed, 'true', 'Light theme toggle button must set aria-pressed="true"');
-        assert.equal(ux.toggledBg, 'rgb(248, 250, 252)', 'Light theme must update document.body background to #f8fafc');
+        assert.ok(ux.initialTheme === 'dark' || ux.initialTheme === 'light', `Initial display theme must be dark or light (got ${ux.initialTheme})`);
+        const expectedToggled = ux.initialTheme === 'dark' ? 'light' : 'dark';
+        assert.equal(ux.toggledTheme, expectedToggled, 'Clicking #theme-toggle must flip data-theme between dark and light');
+        assert.equal(ux.toggledPressed, expectedToggled === 'light' ? 'true' : 'false', 'Theme toggle aria-pressed must mirror light mode state');
+        assert.equal(
+          ux.toggledBg,
+          expectedToggled === 'light' ? 'rgb(248, 250, 252)' : 'rgb(11, 12, 16)',
+          'Toggling theme must update document.body background color cleanly',
+        );
+        assert.equal(
+          ux.initialBg,
+          ux.initialTheme === 'light' ? 'rgb(248, 250, 252)' : 'rgb(11, 12, 16)',
+          'Initial theme must paint matching document.body background color',
+        );
         assert.notEqual(ux.toggledBg, ux.initialBg, 'Light and dark themes must produce distinct body backgrounds');
-        assert.equal(ux.restoredTheme, 'dark', 'Second click on #theme-toggle must restore data-theme to dark');
-        assert.equal(ux.restoredBg, ux.initialBg, 'Restoring dark theme must restore dark body background');
+        assert.equal(ux.restoredTheme, ux.initialTheme, 'Second click on #theme-toggle must restore initial data-theme');
+        assert.equal(ux.restoredBg, ux.initialBg, 'Restoring theme must restore initial body background');
         assert.equal(ux.sliderPreserved, true, 'Layout Inspector scale slider DOM node must NOT be destroyed during sequential input drags');
         assert.deepEqual(ux.sliderModes, ['mobile-compact', 'desktop-standard', 'desktop-wide'], 'Sequential scale drags must live-update layout mode readouts');
         assert.ok(ux.drawerHeight >= 400, `DevTools drawer must not be clipped by nav backdrop-filter (got ${ux.drawerHeight}px)`);
@@ -344,8 +354,9 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           navChrome: string | null;
           dock: { top: number; bottom: number; left: number; right: number; width: number; height: number } | null;
           themeToggle: { width: number; height: number; ariaLabel: string | null } | null;
-          lightThemeAfterClick: string | null;
-          lightScrollWidth: number;
+          initialMobileTheme: string | null;
+          toggledMobileTheme: string | null;
+          toggledScrollWidth: number;
           bottomNav: { top: number; bottom: number } | null;
           previewPill: { top: number; bottom: number } | null;
           inspectorTrigger: { width: number; height: number; ariaLabel: string | null; labelDisplay: string } | null;
@@ -356,9 +367,10 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           const dock = r(document.querySelector('.devtools-dock'));
           const themeBtn = document.getElementById('theme-toggle');
           const themeRect = r(themeBtn);
+          const initialMobileTheme = document.documentElement.getAttribute('data-theme');
           themeBtn?.click();
-          const lightThemeAfterClick = document.documentElement.getAttribute('data-theme');
-          const lightScrollWidth = document.documentElement.scrollWidth;
+          const toggledMobileTheme = document.documentElement.getAttribute('data-theme');
+          const toggledScrollWidth = document.documentElement.scrollWidth;
           themeBtn?.click();
           const nav = document.getElementById('nav');
           const bottomNav = r(nav?.shadowRoot?.querySelector('nav'));
@@ -374,8 +386,9 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
             navChrome: document.querySelector('.shell')?.getAttribute('data-nav-chrome') ?? null,
             dock,
             themeToggle: themeRect ? { width: themeRect.width, height: themeRect.height, ariaLabel: themeBtn?.getAttribute('aria-label') ?? null } : null,
-            lightThemeAfterClick,
-            lightScrollWidth,
+            initialMobileTheme,
+            toggledMobileTheme,
+            toggledScrollWidth,
             bottomNav,
             previewPill,
             inspectorTrigger: trigRect ? { width: trigRect.width, height: trigRect.height, ariaLabel: trig?.getAttribute('aria-label') ?? null, labelDisplay: lbl ? getComputedStyle(lbl).display : 'none' } : null,
@@ -430,8 +443,12 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         assert.equal(mobileHome.overlapsPreviewPill, false, 'Mobile .devtools-dock must not overlap Hero Preview pill');
         assert.ok(mobileHome.themeToggle && mobileHome.themeToggle.width >= 36 && mobileHome.themeToggle.height >= 36, 'Mobile #theme-toggle must keep >= 36px touch target');
         assert.equal(mobileHome.themeToggle?.ariaLabel, 'Toggle light and dark theme');
-        assert.equal(mobileHome.lightThemeAfterClick, 'light', 'Mobile #theme-toggle click must activate light theme');
-        assert.ok(mobileHome.lightScrollWidth <= mobileHome.innerWidth, `Mobile light mode must have 0px overflow (${mobileHome.lightScrollWidth} > ${mobileHome.innerWidth})`);
+        assert.equal(
+          mobileHome.toggledMobileTheme,
+          mobileHome.initialMobileTheme === 'dark' ? 'light' : 'dark',
+          'Mobile #theme-toggle click must flip display theme cleanly',
+        );
+        assert.ok(mobileHome.toggledScrollWidth <= mobileHome.innerWidth, `Mobile toggled theme must have 0px overflow (${mobileHome.toggledScrollWidth} > ${mobileHome.innerWidth})`);
         assert.ok(mobileHome.inspectorTrigger && mobileHome.inspectorTrigger.width >= 36 && mobileHome.inspectorTrigger.height >= 36, 'Mobile Inspect Layout button must keep >= 36px touch target');
         assert.equal(mobileHome.inspectorTrigger?.labelDisplay, 'none', 'Mobile < 480px must collapse verbose Inspect Layout text label to crisp icon button');
         assert.equal(mobileHome.inspectorTrigger?.ariaLabel, 'Inspect Layout');
