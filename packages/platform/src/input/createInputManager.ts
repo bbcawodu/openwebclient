@@ -93,13 +93,20 @@ export function createInputManager({
   }
 
   function handleKeyEvent(event: KeyEventLike): DispatchedInputAction | null {
-    const targetTag = ((event?.target as { tagName?: string } | null)?.tagName || '').toUpperCase();
-    if ((targetTag === 'INPUT' || targetTag === 'TEXTAREA') && event.key === 'Backspace') return null;
+    if (event?.isComposing) return null;
+
+    const target = event?.target as { tagName?: string; isContentEditable?: boolean } | null | undefined;
+    const targetTag = (target?.tagName || '').toUpperCase();
+    const isTextInput =
+      targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT' || Boolean(target?.isContentEditable);
 
     const action =
       (event.key ? KEY_TO_ACTION[event.key] : undefined) ??
       (event.keyCode !== undefined ? KEYCODE_TO_ACTION[event.keyCode] : undefined);
     if (!action) return null;
+
+    const isExplicitEscape = event.key === 'Escape' || event.keyCode === 27 || event.keyCode === 10009 || event.keyCode === 461;
+    if (isTextInput && !isExplicitEscape) return null;
 
     setMode(deviceContext?.clientClass === 'console' ? 'gamepad' : 'spatial');
     return dispatchAction(action, 'keyboard');
@@ -128,17 +135,10 @@ export function createInputManager({
   }
 
   return Object.freeze({
-    getMode: () => activeMode,
-    getFocusedId: () => focusedId,
-    setMode,
-    registerFocusable,
-    setFocus,
-    moveSpatial,
-    dispatchAction,
-    handleKeyEvent,
+    getMode: () => activeMode, getFocusedId: () => focusedId,
+    setMode, registerFocusable, setFocus, moveSpatial, dispatchAction, handleKeyEvent,
     handlePointerActivity: () => setMode('pointer'),
-    handleGamepadSnapshot,
-    pollGamepads,
+    handleGamepadSnapshot, pollGamepads,
     resetGamepadState: (gamepadIndex?: number) => gamepadPoller.reset(gamepadIndex),
     saveFocusState(pageKey: string) { if (focusedId) savedPageFocus.set(pageKey, focusedId); },
     restoreFocusState(pageKey: string) {

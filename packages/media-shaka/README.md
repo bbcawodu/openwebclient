@@ -50,6 +50,8 @@ npm install @openwebclient/media-shaka
 | :--- | :--- | :--- | :--- | :--- |
 | `createDrmController(options)` | `deviceContext` / `eventBus` | `Pick<DeviceContext, 'playbackProfile'> \| null` / `EventBus \| null` | `null` / `null` | Emits `drm:system-selected` and `drm:license-updated`. |
 | `createDrmController(options)` | `navigatorImpl` / `fetchImpl` | `DrmNavigatorLike \| null` / `DrmFetchLike \| null` | Global `navigator` / `fetch` | DI seams for EME probing (`requestMediaKeySystemAccess`) and binary license POSTs. |
+| `createDrmController(options)` | `closeTimeoutMs` | `number` | `1500` | Bounded timeout racing `session.close()` and `video.setMediaKeys(null)` in `dispose()` so wedged Smart TV TEE/CDM handles never deadlock teardown or leak CDM slots. |
+| `createVideoElementDriver(options)` | `fallbackMutedAutoplay` / `maxGapJumpsPerWindow` / `stallTimeoutMs` | `boolean` / `number` / `number` | `false` / `3` / `0` (disabled unless set) | Surfaces `video:autoplay-blocked` (with optional muted retry emitting `video:autoplay-muted-fallback`), caps consecutive MSE gap-jumps per 10s window, and emits `video:stall-timeout` when hardware decoders freeze. |
 | `probeSupportedKeySystem(opts)` | `preferredSystems` | `readonly string[]` | `deviceContext.playbackProfile.drmSystems` or `['com.widevine.alpha']` | Ordered fallback list of EME key systems probed sequentially. |
 | `probeSupportedKeySystem(opts)` | `videoContentType` / `audioContentType` | `string` | `'video/mp4; codecs="avc1.640028"'` / `'audio/mp4; codecs="mp4a.40.2"'` | Passed in EME `initDataTypes: ['cenc']` capability probe. |
 | `probeSupportedKeySystem(opts)` | `robustness` | `string` | `'SW_SECURE_CRYPTO'` (`lowMemoryMode: true`) else `'SW_SECURE_DECODE'` | Video capability robustness level; audio defaults to `'SW_SECURE_CRYPTO'`. |
@@ -57,7 +59,7 @@ npm install @openwebclient/media-shaka
 | `createFairPlayController(options)` | `headers` / `fetchImpl` | `Record<string, string>` / `FairPlayFetchLike` | `{}` / global `fetch` | Custom auth headers merged onto cert and CKC requests. |
 | `createOfflineLicenseManager(options)` | `storage` | `PersistedStorage \| null` | `null` | Persists `OfflineLicenseRecord[]` under `'drm:offline-licenses'` and prunes entries where `expiresAtMs <= Date.now()`. |
 | `createTizenAvPlayDriver(options)` | `avplay` / `eventBus` | `TizenAvPlayApiLike \| null` / `EventBus \| null` | `null` / `null` | Emits `avplay:buffering`, `avplay:buffering-progress`, `avplay:timeupdate`, `avplay:ended`, `avplay:error`. |
-| `createTizenAvPlayDriver(options)` | `displayRect` | `{ x: number; y: number; width: number; height: number }` | `{ x: 0, y: 0, width: 1920, height: 1080 }` | Applied via `avplay.setDisplayRect()` during `load()`. |
+| `createTizenAvPlayDriver(options)` | `displayRect` | `{ x: number; y: number; width: number; height: number }` | `{ x: 0, y: 0, width: 1920, height: 1080 }` | Applied via `avplay.setDisplayRect()` during `load()`. Also exposes `suspend()` / `restore()` for Tizen visibility lifecycle and guards `stop()`/`close()` against `INVALID_STATE` exceptions. |
 
 ### Resolution Precedence & Failure Modes
 

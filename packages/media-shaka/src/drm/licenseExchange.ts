@@ -114,3 +114,17 @@ export function emitDrmKeyStatuses({
     eventBus.emit('drm:key-status', { keySystem: activeKeySystem, statuses });
   }
 }
+
+/** Races an EME session/keys teardown promise against a bounded timeout so hung TEE handles never deadlock. */
+export function raceBoundedTeardown(promise: Promise<unknown>, timeoutMs: number): Promise<void> {
+  if (timeoutMs <= 0) return promise.then(() => undefined, () => undefined);
+
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, timeoutMs);
+  });
+
+  return Promise.race([promise.then(() => undefined, () => undefined), timeout]).finally(() => {
+    if (timer !== null) clearTimeout(timer);
+  });
+}

@@ -5,6 +5,7 @@ import {
   DRM_KEY_SYSTEMS,
   emitDrmKeyStatuses,
   exchangeDrmLicense,
+  raceBoundedTeardown,
   type CodedError,
   type DrmFetchLike,
   type DrmKeySessionLike,
@@ -19,11 +20,13 @@ export function createDrmController({
   navigatorImpl = typeof navigator !== 'undefined' ? (navigator as unknown as DrmNavigatorLike) : null,
   fetchImpl = typeof fetch !== 'undefined' ? (fetch as unknown as DrmFetchLike) : null,
   eventBus = null,
+  closeTimeoutMs = 1500,
 }: {
   deviceContext?: Pick<DeviceContext, 'playbackProfile'> | null;
   navigatorImpl?: DrmNavigatorLike | null;
   fetchImpl?: DrmFetchLike | null;
   eventBus?: EventBus | null;
+  closeTimeoutMs?: number;
 } = {}) {
   let activeKeySystem: string | null = null;
   let activeMediaKeys: MediaKeysLike | null = null;
@@ -69,16 +72,8 @@ export function createDrmController({
   async function attachToVideo(
     videoElement: VideoElementLike,
     {
-      licenseUrl,
-      licenseHeaders = {},
-      initDataType = 'cenc',
-      initData = null,
-    }: {
-      licenseUrl?: string;
-      licenseHeaders?: Record<string, string>;
-      initDataType?: string;
-      initData?: BufferSource | null;
-    } = {},
+      licenseUrl, licenseHeaders = {}, initDataType = 'cenc', initData = null,
+    }: { licenseUrl?: string; licenseHeaders?: Record<string, string>; initDataType?: string; initData?: BufferSource | null } = {},
   ) {
     if (!videoElement || typeof videoElement.setMediaKeys !== 'function') {
       throw new Error('DRM attach requires a media element supporting setMediaKeys().');
@@ -131,10 +126,17 @@ export function createDrmController({
       openSession,
       async dispose(): Promise<void> {
         videoElement.removeEventListener?.('encrypted', onEncrypted);
-        for (const s of activeSessions) {
-          if (typeof s.close === 'function') await s.close().catch(() => {});
-        }
+        const sessions = Array.from(activeSessions);
         activeSessions.clear();
+
+        await Promise.allSettled(
+          sessions.map((s) => (typeof s.close === 'function' ? raceBoundedTeardown(s.close(), closeTimeoutMs) : Promise.resolve())),
+        );
+
+        if (typeof videoElement.setMediaKeys === 'function') {
+          await raceBoundedTeardown(videoElement.setMediaKeys(null), closeTimeoutMs);
+        }
+        activeMediaKeys = null;
       },
     };
   }

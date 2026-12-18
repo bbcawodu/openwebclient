@@ -25,9 +25,10 @@ export interface SpatialElementLike extends SpatialNodeLike {
   getAttribute?(name: string): string | null;
   matches?(selector: string): boolean;
   shadowRoot?: SpatialNodeLike | null;
+  isConnected?: boolean;
   getBoundingClientRect?(): SpatialRectLike;
   focus?(): void;
-  scrollIntoView?(options?: ScrollIntoViewOptions): void;
+  scrollIntoView?(options?: ScrollIntoViewOptions | boolean): void;
 }
 
 /**
@@ -48,5 +49,6 @@ export interface SpatialDomNavigator {
   focusElement(el: SpatialElementLike | null | undefined): SpatialElementLike | null;
   setFocusTrap(containerOrNull: SpatialNodeLike | null | undefined): void;
   getActiveElement(): SpatialElementLike | null;
+  recoverFocus(): SpatialElementLike | null;
   getCandidates(): SpatialCandidate[];
 }

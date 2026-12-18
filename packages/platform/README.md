@@ -71,13 +71,16 @@ npm install @openwebclient/platform
 | `createRemoteFeatureFlagSync(options)` | `eventBus` / `now` | `EventBus \| null` / `() => number` | `null` / `Date.now` | Emits `flags:remote-synced` or `flags:remote-sync-error`. |
 | `installAutomationBridge(options)` | `target` | `AutomationBridgeTarget` | **Required** | Exposes version `'1.0'` diagnostics & remote-key API on `runtimeGlobal.__OPENCLIENT_AUTOMATION__`. |
 | `installAutomationBridge(options)` | `enabled` / `runtimeGlobal` | `boolean` / `Record<string, unknown> \| null` | `true` / `globalThis` | When `enabled` is `false` or host is `null`, returns `{ api: null, uninstall }`. |
+| `registerTizenMediaKeys(options)` | `tvInputDevice` / `keys` | `TizenTvInputDeviceLike \| null` / `readonly string[]` | `globalThis.tizen.tvinputdevice` / `DEFAULT_TIZEN_MEDIA_KEYS` | Registers Tizen remote playback keys (`MediaPlay`, `MediaPause`, `MediaPlayPause`, `MediaStop`, `MediaRewind`, `MediaFastForward`) via `registerKeyBatch` (or per-key `registerKey` fallback); returns idempotent `unregister()`. |
+| `createAppLifecycleGuard(options)` | `documentTarget` / `windowTarget` / `eventBus` | `LifecycleDocumentLike` / `LifecycleWindowLike` / `EventBus \| null` | Global `document`/`window` / `null` | Deduplicates `visibilitychange`, `webkitvisibilitychange`, `pagehide`, and `window.focus` into `platform:suspend` / `platform:resume` + `onSuspend` / `onResume` callbacks. |
+| `createSpatialDomNavigator(options)` | `scrollBehavior` | `'auto' \| 'smooth'` | `'auto'` | Uses `'auto'` by default on TV profiles to prevent Chromium 53–68 mid-scroll rect drift; wraps `scrollIntoView` in `try/catch` with `scrollIntoView(false)` fallback and exposes `recoverFocus()` for post-OS-overlay recovery. |
 
 ### Resolution Precedence & Failure Modes
 
 - **Target Detection Precedence (`createDeviceContext`):** Explicit `targetId` > `detectTargetPlatform({ deployedDeviceKey, userAgent, maxTouchPoints, runtimeGlobal })` > `'desktop-web'` safe fallback.
 - **Playback Profile Merge Precedence:** `overrides.playbackProfile` > `overrides.videoCapabilityProfile` > target's base `playbackProfile`.
 - **Spatial DOM Navigation (`spatialDomNavigator`):** Skips `hidden`, `inert`, `aria-hidden="true"`, `display: none`, and `visibility: hidden` subtrees; pierces open `shadowRoot` boundaries; applies a `2.75x` orthogonal penalty (`DOM_ORTHOGONAL_PENALTY`) to keep D-pad focus aligned within rows/columns.
-- **Input Key Guard:** `handleKeyEvent()` ignores `Backspace` when `event.target.tagName` is `INPUT` or `TEXTAREA` so text deletion never triggers route-back; maps legacy TV keyCodes (`10009` Tizen Back, `461` webOS Back, `10252` Tizen Play/Pause, `415`/`412`/`417` media keys).
+- **Input Key Guard (`RFC-003 §2.8`):** `handleKeyEvent()` ignores `event.isComposing` (CJK IME) and ignores navigation/editing keys inside `INPUT`, `TEXTAREA`, `SELECT`, or `contentEditable` elements (except `Escape` / Tizen `10009` / webOS `461` to exit input cleanly); maps legacy TV keyCodes (`10009` Tizen Back, `10182` Tizen Exit, `461` webOS Back, `10252` Tizen Play/Pause, `415`/`19`/`413`/`412`/`417` media keys).
 - **TTS Backend Precedence:** `'oem-bridge'` (`oemSpeak` provided) > `'speech-synthesis'` (`speechSynthesis` available) > `'noop'` (`speak()` returns `false`).
 - **IAP Failure Codes (`PurchaseReceipt.errorCode`):**
   - `OEM_STORE_UNAVAILABLE` — Native checkout target (`tizen`, `webos`, `playstation`, `xbox`) invoked without an `oemBridge.purchase` implementation.
