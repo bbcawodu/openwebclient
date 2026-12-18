@@ -34,6 +34,7 @@ npm install @openwebclient/core
 - `@openwebclient/core/pwa`
 - `@openwebclient/core/i18n`
 - `@openwebclient/core/router`
+- `@openwebclient/core/sdui`
 
 ---
 
@@ -105,7 +106,40 @@ npm install @openwebclient/core
 | `DisplayPreferences` (`createThemeManager`) | `themeId` / `density` / `backdropOpacity` / `customCss` | `BuiltInThemeId` / `'comfortable' \| 'compact'` / `number` / `string` | `'jellyfin-dark'` / `'comfortable'` / `0.35` / `''` | Presets: `'midnight'`, `'jellyfin-dark'`, `'purple-haze'`, `'high-contrast'`, `'light'`; `backdropOpacity` clamped `0..1`; `customCss` strips `</style` and caps at `16,384` chars. |
 | `createExperimentEngine(options)` | `featureFlags` / `eventBus` / `rng` | `Pick<FeatureFlags, 'isEnabled'> \| null` / `EventBus \| null` / `() => number` | `null` / `null` / `Math.random` | Runs `'deterministic-ab'` (FNV-1a), `'thompson-sampling'`, `'ucb1'`, and `'epsilon-greedy'` bandits with `minExplorationFloor` (default `0.05`), `killSwitchFlag` control fallback, deduplicated `experiment:exposure`, and `experiment:reward` telemetry. |
 
+### Server-Driven UI (SDUI) Layout Engine (`@openwebclient/core/sdui`)
+
+> **Plain-Language Key Terms:** **Server-Driven UI (SDUI)** = rendering home/discovery layouts from a versioned JSON document instead of hardcoded client templates so merchandising and hero/rail changes ship without OEM app-store releases · **ETag (`If-None-Match`)** = HTTP fingerprint letting unchanged layout responses return a tiny `304 Not Modified` · **Stale-While-Revalidate (SWR)** = rendering the persisted layout immediately on boot while refreshing in the background · **Forward-Compatible Fallback Registry** = mapping unknown future `componentType` values to a safe `fallbackSection` or clean skip so older Smart TV binaries never crash.
+
+| Interface / Factory | Field | Type | Default | Valid Values / Semantics |
+| :--- | :--- | :--- | :--- | :--- |
+| `SduiPageDocument` | `schemaVersion` | `number` | Required (`1`) | Must match `SUPPORTED_SDUI_SCHEMA_VERSION` (`1`); unknown major versions fail validation cleanly. |
+| `SduiPageDocument` | `layoutId` / `etag` | `string` / `string` | Required | Non-empty layout identifier and cache fingerprint; `ttlSeconds` (`number >= 0`, optional) overrides client `defaultTtlMs`. |
+| `SduiPageDocument` | `sections` | `readonly SduiSectionNode[]` | Required | Ordered layout slots; each requires non-empty `id` and `componentType`, plus optional `props`, `actions`, `visibilityRules`, `killSwitchKey`, `experimentKey`/`variants`, and `fallbackSection` (max nesting depth `4`). |
+| `SduiVisibilityRule` | `clientClasses` / `excludeClientClasses` | `readonly string[]` | `undefined` | Include/exclude device classes (e.g., `'browser'`, `'smart-tv'`, `'console'`). |
+| `SduiVisibilityRule` | `requiredCapabilities` / `disableOnLowMemory` | `readonly string[]` / `boolean` | `undefined` / `false` | Requires all named capabilities (`string[]` or `Record<string, boolean>`); hides heavy slots when `lowMemoryMode` or `videoCapabilityProfile.lowMemoryMode` is `true`. |
+| `SduiResolveOptions` | `capabilityContext` | `SduiCapabilityContext \| null` | `null` | Structural subset compatible with `@openwebclient/platform` `DeviceContext`. |
+| `SduiResolveOptions` | `allowedComponentTypes` | `readonly string[] \| ReadonlySet<string> \| Readonly<Record<string, string>> \| null` | `null` | Allowlist of supported component types; unknown types degrade via `fallbackSection` (bounded by `maxFallbackDepth <= 3`) or skip with structured diagnostics. |
+| `SduiResolveOptions` | `featureFlags` / `killSwitches` | `Pick<FeatureFlags, 'isEnabled'> \| null` / `Record<string, boolean> \| Set<string> \| null` | `null` | `featureFlags` suppresses when `isEnabled(key, true) === false`; `killSwitches` suppresses when `true` or present in `Set`. |
+| `SduiResolveOptions` | `experimentEngine` / `banditArms` / `subjectId` | `Pick<ExperimentEngine, 'assign'> \| null` / `Record<string, string> \| null` / `string` | `null` / `null` / `'anonymous'` | Selects variant arm (`banditArms` takes precedence over `experimentEngine.assign()`) and merges variant `componentType`, `props`, and `actions`. |
+| `SduiClientOptions` | `endpointUrl` / `fetchImpl` / `storage` | `string` / `SduiFetchImpl` / `PersistedStorage \| null` | Required / global `fetch` / `createPersistedStorage()` | Throws `TypeError` on blank `endpointUrl`; sends `If-None-Match` when cached; defaults `defaultTtlMs` to `60000` and `cacheKey` to `'sdui:layout:default'`. |
+| `SduiClientOptions` | `staticFallbackDocument` | `SduiPageDocument \| null` | `null` | Last-resort offline layout returned (`source: 'static-fallback'`) when cold boot fails with no persisted cache. |
+
+#### Before vs. After: Smart TV App-Store Resubmissions vs. JSON SDUI
+
+*Assumptions:* 4 certified TV/console storefronts (Tizen, webOS, PlayStation, Xbox), 2 home/merchandising layout changes per month, 10–14 calendar days OEM review + ~6 eng-hrs/storefront QA/packaging per release, blended `$125/hr` engineering rate.
+
+| Dimension | Baseline (Hardcoded Client Layouts) | Proposed (`@openwebclient/core/sdui` + `<sbc-sdui-page>`) | Delta & Trade-Offs |
+| :--- | :--- | :--- | :--- |
+| **Time to Ship Hero/Rail Reorder** | 10–14 days (storefront cert queue) | `< 60 s` (JSON publish + SWR/ETag refresh) | **99%+ lead-time reduction** for merchandising & seasonal promos |
+| **Engineering & QA Release Effort** | ~48 eng-hrs/mo (`4 stores × 6 hrs × 2/mo`) | ~4–6 eng-hrs/mo (schema validation + JSON rollout) | **~42–44 eng-hrs/mo saved (~$5,250–$5,500/mo; ~$63K–$66K/yr)** |
+| **Legacy TV Binary Resilience** | New component crashes or requires versioned API forks | Allowlist + `fallbackSection` degrades cleanly to known rails | Zero binary rebuilds; bounded fallback depth (`<= 3`) |
+| **Where NOT to Adopt SDUI** | — | Do **not** use SDUI for latency-critical video player HUDs, DRM state machines, or tight 60fps animations—keep those native Web Components and reserve SDUI for page/rail composition. | Preserves strict separation between layout composition and media runtime |
+
 ### Resolution Precedence & Failure Modes
+
+- **SDUI Resolution Precedence:** `validateSduiDocument()` schema & sanitizer -> `visibilityRules` capability check -> `killSwitchKey` suppression (`fallbackSection` or skip) -> Bandit `experimentKey`/`variants` arm merge -> `allowedComponentTypes` check (`fallbackSection` up to `maxFallbackDepth`, else skip) -> final `sanitizeSduiProps()` pass.
+- **SDUI Security & XSS Invariants:** `sanitizeSduiProps()` recursively strips prototype-pollution keys (`__proto__`, `constructor`, `prototype`), inline event attributes (`on*`), raw HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`, `dangerouslySetInnerHTML`), and obfuscated `javascript:` / `vbscript:` / `data:text/html` URLs.
+- **SDUI Offline & Error Behavior (`createSduiLayoutClient`):** Fresh cache returns `source: 'cache-swr'` (`stale: false`); expired cache returns cached layout immediately (`stale: true`) alongside `revalidationPromise`; HTTP `304` refreshes TTL (`source: 'not-modified'`); HTTP `>= 400`, malformed JSON, or network throws never reject—they degrade cleanly to persisted cache (`source: 'cache-fallback'`) or `staticFallbackDocument` (`source: 'static-fallback'`).
 
 - **Feature Flag Precedence:** `setOverride()` runtime mutations > `runtimeOverrides` > `platformOverrides` > `defaults` > `fallback` argument.
 - **Reducer Precedence (`createReactiveStore`):** Custom `reducers[action.type]` > `BUILT_IN_REDUCERS[action.type]` > identity (`prevState`). Dispatching an action without a string `type` throws `Error`.

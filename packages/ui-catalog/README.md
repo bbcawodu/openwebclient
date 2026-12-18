@@ -13,7 +13,7 @@
 
 ---
 
-**Problem Solved:** Streaming apps need 10,000+ item virtualized rails that stay smooth on low-RAM Smart TVs, plus complete discovery, search, account/profile, multi-server QuickConnect, paywall, and compliance flows—all without tying presentation to one backend API. `@openwebclient/ui-catalog` ships 25 composable `<sbc-*>` Custom Elements communicating strictly via properties and bubbling `CustomEvent`s.
+**Problem Solved:** Streaming apps need 10,000+ item virtualized rails that stay smooth on low-RAM Smart TVs, plus complete discovery, server-driven layout composition, search, account/profile, multi-server QuickConnect, paywall, and compliance flows—all without tying presentation to one backend API. `@openwebclient/ui-catalog` ships 26 composable `<sbc-*>` Custom Elements communicating strictly via properties and bubbling `CustomEvent`s.
 
 - **Package Directory:** `packages/ui-catalog/`
 - **Dependencies:** `@openwebclient/backend-contract`, `@openwebclient/core`, `@openwebclient/platform`, `@openwebclient/ui-kit`
@@ -55,6 +55,7 @@ npm install @openwebclient/ui-catalog
 | `<sbc-custom-lists>` | Prop: `lists` (`CustomMediaList[]`) | `sbc-custom-list-action` | User-curated lists/collections management. |
 | `<sbc-release-calendar>` | Props: `entries` (`ReleaseCalendarEntry[]`), `activeDay`, `timezone` | `sbc-calendar-action` | Simulcast / episodic release schedule grid. |
 | `<sbc-trailer-preview>` | Props: `item` (`TrailerPreviewInput`), `delayMs` (`number`); Methods: `startPreview()`, `stopPreview()` | `sbc-trailer-preview` | Hover/focus delayed trailer preview card with timer cleanup on disconnect. |
+| `<sbc-sdui-page>` | Props: `document`, `capabilityContext`, `killSwitches`, `featureFlags`, `experimentEngine`, `subjectId`, `banditArms`, `tagAllowlist`, `staticFallback`; Methods: `renderDocument()`, `getRenderedSections()`, `getLastResult()` | `sbc-sdui-rendered`, `sbc-sdui-action` | Allowlisted Server-Driven UI page renderer (`DEFAULT_SDUI_TAG_ALLOWLIST` + `/^sbc-[a-z0-9-]+$/` guard), `data-focus-group` 10-foot LRUD markers, and zero untrusted HTML injection. |
 
 #### Account, Server & Profile Components
 
@@ -84,7 +85,8 @@ npm install @openwebclient/ui-catalog
 
 - **Null-Safe Data Guards:** Every list/object setter (`items`, `servers`, `profiles`, `plans`, `results`, `entries`, `lists`) safely coerces `null`/`undefined` to empty arrays or default states without throwing on initial render.
 - **Virtual Window Clamping:** `computeVirtualWindow()` guards negative/NaN inputs (`safeTotal >= 0`, `safeItemSize >= 1`, `safeViewport >= safeItemSize`, `safeScroll >= 0`, `safeOverscan >= 0`) so out-of-range scroll events never slice invalid indices.
-- **Deterministic Teardown:** All 25 components extend `BaseElement` (`@openwebclient/ui-kit`), clearing preview timers, observers, and image/video elements automatically on DOM removal.
+- **Deterministic Teardown:** All 26 components extend `BaseElement` (`@openwebclient/ui-kit`), clearing preview timers, observers, and image/video elements automatically on DOM removal.
+- **SDUI Tag Allowlist & Security Contract:** `<sbc-sdui-page>` resolves `componentType` exclusively through `buildSafeSduiTagAllowlist()` (enforcing `SAFE_SDUI_TAG_PATTERN = /^sbc-[a-z0-9-]+$/`), never creates arbitrary HTML tags (`script`, `iframe`, `object`), sanitizes all props via `sanitizeSduiProps()`, and falls back to `staticFallback` on malformed JSON with `0` uncaught errors. See [`@openwebclient/core/sdui` Data Contract & Before-vs-After TV ROI](../core/README.md#server-driven-ui-sdui-layout-engine-openwebclientcoresdui).
 
 ---
 

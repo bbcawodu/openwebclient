@@ -171,3 +171,4 @@ export {
   type StorageBackendLike,
   type ThemeManager,
 } from './web/index.ts';
+export * from './sdui/index.ts';
