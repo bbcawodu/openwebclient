@@ -5,6 +5,7 @@ import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { connectCdp, getFreePort, sleep } from './cdpClient.ts';
+import { runContainmentAudit, type ViewportContainmentReport } from './containmentAudit.ts';
 
 /** CLI configuration for live deployed origin verification. */
 export interface LiveOriginCheckConfig {
@@ -14,12 +15,13 @@ export interface LiveOriginCheckConfig {
   readonly intervalMs: number;
 }
 
-/** DOM hydration snapshot collected from the live workbench via CDP. */
+/** DOM hydration and box-containment snapshot collected from the live workbench via CDP. */
 export interface LiveDomSnapshot {
   readonly title: string;
   readonly hasSideNav: boolean;
   readonly navHtml: number;
   readonly mainLen: number;
+  readonly containment?: ReadonlyArray<ViewportContainmentReport>;
 }
 
 const CHROME_CANDIDATES = [
@@ -113,16 +115,21 @@ async function runBrowserCheck(baseUrl: string): Promise<LiveDomSnapshot> {
     }
 
     await sleep(750);
-    cdp.close();
 
     if (!dom?.hasSideNav || dom.navHtml <= 100 || dom.mainLen <= 0) {
+      cdp.close();
       throw new Error(`Workbench DOM failed to hydrate: ${JSON.stringify(dom)}`);
     }
-    if (consoleErrors.length > 0 || exceptions.length > 0 || httpFailures.length > 0) {
-      throw new Error(JSON.stringify({ consoleErrors, exceptions, httpFailures }, null, 2));
+
+    const containment = await runContainmentAudit(cdp);
+    cdp.close();
+
+    const boxFailures = containment.flatMap((r) => r.violations.map((v) => ({ viewport: r.viewport, ...v })));
+    if (consoleErrors.length > 0 || exceptions.length > 0 || httpFailures.length > 0 || boxFailures.length > 0) {
+      throw new Error(JSON.stringify({ consoleErrors, exceptions, httpFailures, boxFailures }, null, 2));
     }
 
-    return dom;
+    return { ...dom, containment };
   } finally {
     chrome.kill('SIGKILL');
     await fsp.rm(userDataDir, { recursive: true, force: true }).catch(() => undefined);

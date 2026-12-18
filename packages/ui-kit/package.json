@@ -22,6 +22,11 @@
       "types": "./dist/theme/index.d.ts",
       "import": "./dist/theme/index.js"
     },
+    "./layout": {
+      "@openclient/source": "./src/layout/index.ts",
+      "types": "./dist/layout/index.d.ts",
+      "import": "./dist/layout/index.js"
+    },
     "./dom-utils": {
       "@openclient/source": "./src/domUtils.ts",
       "types": "./dist/domUtils.d.ts",

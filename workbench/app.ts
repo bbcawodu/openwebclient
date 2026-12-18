@@ -11,6 +11,7 @@ import {
 import { loadWorkbenchBackendSnapshot, type WorkbenchBackendSnapshot } from './backendBridge.ts';
 import { bindWorkbenchEvents } from './bindWorkbenchEvents.ts';
 import { mountWorkbenchDevTools } from './catalogAndDevTools.ts';
+import { createWorkbenchDisplayBridge } from './displayMatrixBridge.ts';
 import { mergeWorkbenchPlayerState } from './playerCommands.ts';
 import { buildWorkbenchLoadItems, SAMPLE_ITEMS, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES, type WorkbenchSampleItem } from './sampleItems.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
@@ -35,8 +36,9 @@ let playerEl: SbcVideoPlayer | null = null;
 let streamLoaded = false;
 let searchQuery = '';
 
+const shellEl = document.querySelector<HTMLElement>('.shell');
 const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES });
-const spatialNav = createSpatialDomNavigator({ rootContainer: document.querySelector('.shell'), eventBus });
+const spatialNav = createSpatialDomNavigator({ rootContainer: shellEl, eventBus });
 const signalsMeta = document.querySelector<HTMLMetaElement>('meta[name="ops-signals-url"]')?.content?.trim();
 const opsSignals = createOpsSignalsClient({
   app: 'openclient-workbench', targetId: deviceContext.targetId,
@@ -62,6 +64,7 @@ const panels = Array.from(document.querySelectorAll<HTMLElement>('.panel'));
 
 if (navEl) navEl.items = [...WORKBENCH_NAV_ITEMS];
 initWorkbenchLiveTv(liveTvGuideEl);
+const displayBridge = createWorkbenchDisplayBridge({ shellEl, navEl, getDeviceContext: () => deviceContext, onSync: () => devTools.sync() });
 
 function unmountPlayer(): void {
   if (playerEl) { playerEl.stop?.(); playerEl.remove(); playerEl = null; }
@@ -100,25 +103,14 @@ function renderState(): void {
     const mounted = ensurePlayerMounted();
     if (mounted) mounted.playerState = mergeWorkbenchPlayerState(player.getState(), mounted.playerState, streamLoaded);
     if (playerHeadingEl && activePlayingItem) playerHeadingEl.textContent = activePlayingItem.title;
-    if (playerSubEl && activePlayingItem) {
-      playerSubEl.textContent = `${activePlayingItem.kind} · ${activePlayingItem.streamFormat.toUpperCase()} — ${activePlayingItem.synopsis}`;
-    }
-  } else {
-    unmountPlayer();
-  }
+    if (playerSubEl && activePlayingItem) playerSubEl.textContent = `${activePlayingItem.kind} · ${activePlayingItem.streamFormat.toUpperCase()} — ${activePlayingItem.synopsis}`;
+  } else unmountPlayer();
 
-  if (activePanel === 'source' && sourceLauncherEl) {
-    sourceLauncherEl.deviceContext = deviceContext;
-    sourceLauncherEl.eventBus = eventBus;
-  } else {
-    sourceLauncherEl?.stop?.();
-  }
+  if (activePanel === 'source' && sourceLauncherEl) { sourceLauncherEl.deviceContext = deviceContext; sourceLauncherEl.eventBus = eventBus; }
+  else sourceLauncherEl?.stop?.();
 
-  if (navEl) {
-    navEl.layout = pres.uiMode === 'desktop' ? 'top-bar' : pres.uiMode === 'tv' ? 'rail' : 'drawer';
-    navEl.collapsible = pres.uiMode === 'mobile';
-    navEl.activePath = route.startsWith('/items/') ? '/player' : route;
-  }
+  const layout = displayBridge.applyCurrent();
+  if (navEl) navEl.activePath = route.startsWith('/items/') ? '/player' : route;
   if (heroEl) heroEl.item = activeItems[0];
   renderHomeCarousels(activeItems, { continueEl, animeEl, combatEl, scifiEl, noirEl, docsEl, musicEl });
 
@@ -169,7 +161,7 @@ function renderState(): void {
   const reclaimStats = getDefaultViewportReclaimer().getStats();
   opsSignals.recordRouteView(route);
   opsSignals.recordMemorySnapshot({ mountedComponents: memStats.mountedCount, reclaimedRegions: reclaimStats.reclaimedCount });
-  if (diagEl) diagEl.textContent = JSON.stringify({ route, activePanel, targetId: deviceContext.targetId, backendId: activeBackend?.backendId ?? 'local' });
+  if (diagEl) diagEl.textContent = JSON.stringify({ route, activePanel, targetId: deviceContext.targetId, layoutMode: layout.mode, navChrome: layout.navChrome, strictBinding: layout.strictBinding, backendId: activeBackend?.backendId ?? 'local' });
   devTools.sync();
 }
 
@@ -213,7 +205,9 @@ const devTools = mountWorkbenchDevTools({
   getBackendFlavor: () => activeBackend?.flavor ?? 'jellyfin',
   getBackendId: () => activeBackend?.backendId ?? 'local',
   getCapabilitySummary: () => `${applyDeviceTargetPresentation(deviceContext).summary} · ${activeBackend?.label ?? 'Jellyfin'}`,
+  getLayoutControl: () => displayBridge.getLayoutControl(),
   getTelemetrySnapshot: () => ({
+    layout: displayBridge.controller.getLayout(),
     memory: { ...getComponentMemoryStats(), ...getDefaultViewportReclaimer().getStats() },
     opsSignals: opsSignals.getSnapshot(),
   }),
@@ -222,6 +216,7 @@ const devTools = mountWorkbenchDevTools({
     deviceContext = createDeviceContext({ targetId });
     inputManager = createInputManager({ eventBus, deviceContext });
     player = createPlaybackEngine({ deviceContext, eventBus, store });
+    displayBridge.setDeviceContext(deviceContext);
 
     const pres = applyDeviceTargetPresentation(deviceContext);
     if (activeItems[0]) player.load(activeItems[0], { upNextItem: activeItems[1] ?? null });
@@ -229,6 +224,9 @@ const devTools = mountWorkbenchDevTools({
     renderState();
   },
   onSelectBackend: (flavor) => { void applyBackendFlavor(flavor, true); },
+  onToggleLayoutStrict: (enabled) => { displayBridge.toggleStrict(enabled); renderState(); },
+  onSelectLayoutMode: (mode) => { displayBridge.selectMode(mode); renderState(); },
+  onSelectLayoutScale: (scale01) => { displayBridge.selectScale(scale01); },
   onToggleOpen: (open, overlay) => spatialNav.setFocusTrap(open ? overlay.shadowRoot : null),
   router, eventBus,
 });
@@ -244,7 +242,7 @@ bindWorkbenchEvents({
   onSelectScale: (scale) => { activeScale = scale; renderState(); },
   onSelectComic: (id) => { activeComicId = id; renderState(); },
   onKeyDown: (e) => handleWorkbenchKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools, navEl, searchViewEl }),
-  onPageHide: () => { unmountPlayer(); sourceLauncherEl?.stop?.(); },
+  onPageHide: () => { displayBridge.disconnect(); unmountPlayer(); sourceLauncherEl?.stop?.(); },
 });
 
 void applyBackendFlavor(urlParams.get('backend') || 'jellyfin');
