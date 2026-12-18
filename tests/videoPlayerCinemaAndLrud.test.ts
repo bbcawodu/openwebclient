@@ -262,5 +262,228 @@ describe('SbcVideoPlayer cinema HUD, LRUD/keyboard control, fullscreen & subtitl
       pvRoot.querySelector('button[data-action="slideshow"]')?.click();
       pv.disconnectedCallback();
     });
+
+    it('should cover K/Space/M/F/C toggle-off shortcuts, ad-break seek lock, modifier guards, and WebKit fullscreen fallbacks', () => {
+      const { el } = mountComponent(SbcVideoPlayer);
+      assert.ok(el._els);
+      const stage = asMock(el._els.stage);
+      const video = asMock(el._els.video);
+      const scrubber = asMock(el._els.scrubber);
+      const btnPlay = asMock(el._els.btnPlay);
+      const btnMute = asMock(el._els.btnMute);
+
+      Reflect.set(video, 'src', 'https://cdn.example.com/clip.mp4');
+      video.duration = 120;
+      video.currentTime = 30;
+      Reflect.set(video, 'volume', 0.1);
+      Reflect.set(video, 'muted', false);
+      el._state = { ...el._state, durationSec: 120, positionSec: 30, status: 'playing', subtitleTrack: 'en-US' };
+
+      // K and MediaPlayPause toggle play/pause; M toggles mute/unmute
+      stage.dispatchEvent({ type: 'keydown', key: 'k', target: video });
+      stage.dispatchEvent({ type: 'keydown', key: 'MediaPlayPause', target: video });
+      stage.dispatchEvent({ type: 'keydown', key: ' ', target: btnPlay });
+      stage.dispatchEvent({ type: 'keydown', key: 'm', target: video });
+      assert.equal(Reflect.get(video, 'muted'), true);
+      assert.equal(btnMute.getAttribute('data-muted'), 'true');
+      stage.dispatchEvent({ type: 'keydown', key: 'm', target: video });
+      assert.equal(Reflect.get(video, 'muted'), false);
+
+      // Volume clamp to 0 mutes cleanly, then ArrowUp restores volume
+      stage.dispatchEvent({ type: 'keydown', key: 'ArrowDown', target: video });
+      assert.equal(Reflect.get(video, 'muted'), true);
+      stage.dispatchEvent({ type: 'keydown', key: 'ArrowUp', target: video });
+      assert.equal(Reflect.get(video, 'muted'), false);
+
+      // C toggles captions back to off when already enabled
+      stage.dispatchEvent({ type: 'keydown', key: 'c', target: video });
+      assert.equal(el._state.subtitleTrack, 'off');
+
+      // Modified keys & defaultPrevented are ignored; ad-break blocks seeks
+      stage.dispatchEvent({ type: 'keydown', key: 'l', ctrlKey: true, target: video });
+      stage.dispatchEvent({ type: 'keydown', key: 'l', defaultPrevented: true, target: video });
+      assert.equal(video.currentTime, 30);
+
+      el._state = { ...el._state, status: 'ad-break' };
+      stage.dispatchEvent({ type: 'keydown', key: 'l', target: video });
+      assert.equal(video.currentTime, 30);
+
+      // Scrubber ArrowUp focuses URL toggle; control row ArrowLeft moves focus back
+      let focused = '';
+      const urlBtn = asMock(el._els.btnToggleUrl);
+      Reflect.set(urlBtn, 'focus', () => { focused = 'url'; });
+      Reflect.set(btnPlay, 'focus', () => { focused = 'play'; });
+      const seekBack = asMock(stage.querySelector('button[data-cmd="seek-back"]'));
+      stage.dispatchEvent({ type: 'keydown', key: 'ArrowUp', target: scrubber });
+      assert.equal(focused, 'url');
+      stage.dispatchEvent({ type: 'keydown', key: 'ArrowLeft', target: seekBack });
+      assert.equal(focused, 'play');
+
+      // Fullscreen F shortcut with webkitRequestFullscreen, webkitEnterFullscreen, and document.exitFullscreen
+      let webkitStageCalls = 0;
+      Reflect.set(stage, 'webkitRequestFullscreen', () => { webkitStageCalls += 1; });
+      stage.dispatchEvent({ type: 'keydown', key: 'f', target: video });
+      assert.equal(webkitStageCalls, 1);
+
+      Reflect.deleteProperty(stage, 'webkitRequestFullscreen');
+      let webkitVideoCalls = 0;
+      Reflect.set(video, 'webkitEnterFullscreen', () => { webkitVideoCalls += 1; });
+      el._els.btnFs.click();
+      assert.equal(webkitVideoCalls, 1);
+
+      const prevDoc = globalThis.document;
+      let exitCalls = 0;
+      let webkitExitCalls = 0;
+      try {
+        Reflect.set(globalThis, 'document', {
+          fullscreenElement: stage,
+          exitFullscreen: async () => { exitCalls += 1; },
+        });
+        el._els.btnFs.click();
+        assert.equal(exitCalls, 1);
+        assert.equal(stage.getAttribute('data-fullscreen'), 'false');
+
+        Reflect.set(globalThis, 'document', {
+          webkitFullscreenElement: stage,
+          webkitExitFullscreen: () => { webkitExitCalls += 1; },
+        });
+        el._els.btnFs.click();
+        assert.equal(webkitExitCalls, 1);
+      } finally {
+        Reflect.set(globalThis, 'document', prevDoc);
+      }
+
+      // Property accessors, loadNetworkUrl, getVideoElement, and stop() cleanup
+      el.streamGatewayUrl = '  https://gw.example.com  ';
+      assert.equal(el.streamGatewayUrl, 'https://gw.example.com');
+      el.autoSkipIntros = true;
+      assert.equal(el.autoSkipIntros, true);
+      assert.ok(el.getVideoElement());
+      el.disconnectedCallback();
+    });
+
+    it('should load ASS sidecar subtitles, classify ASS/URL errors, and sync native textTracks addtrack/cuechange', async () => {
+      const { el } = mountComponent(SbcVideoPlayer);
+      assert.ok(el._els);
+
+      Reflect.set(el, '_driver', {
+        async loadStream() {
+          return {
+            activeEngine: 'shaka',
+            streamUrl: 'https://cdn.example.com/anime.mp4',
+            adapter: {
+              getAudioLanguages: () => ['ja', 'en'],
+              getTextTracks: () => [{ language: 'ja', label: 'Japanese' }, { language: 'und', originalTextId: 'forced-en' }],
+              getStats: () => ({ estimatedBandwidth: 4_200_000 }),
+            },
+          };
+        },
+        getQos: () => ({ activeEngine: 'shaka', rebufferCount: 0, gapJumpCount: 0 }),
+        getActiveAdapter: () => ({ getStats: () => ({ estimatedBandwidth: 4_200_000 }) }),
+        setRate: () => 1,
+        selectAudioTrack() {},
+        selectTextTrack() {},
+        requestPictureInPicture: async () => false,
+        destroy() {},
+      });
+
+      const validAss = [
+        '[Script Info]',
+        '[Events]',
+        'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
+        'Dialogue: 0,0:00:01.00,0:00:05.00,Default,,0,0,0,,Hello ASS world',
+      ].join('\n');
+
+      const prevFetch = globalThis.fetch;
+      let fetchBody = validAss;
+      let failFetch = false;
+      globalThis.fetch = async () => {
+        if (failFetch) throw new Error('ASS HTTP 503');
+        return new Response(fetchBody, { status: 200 });
+      };
+
+      try {
+        // 1) Valid ASS with mock JASSUB loader -> active-ass diagnostic
+        let assDestroyed = 0;
+        await el.loadMedia({
+          streamUrl: 'https://cdn.example.com/anime.mp4',
+          assSubtitleUrl: 'https://cdn.example.com/sub.ass',
+          jassubLoader: async () => class MockJassub {
+            setTrack(): void {}
+            freeTrack(): void {}
+            destroy(): void { assDestroyed += 1; }
+          },
+        });
+        el.playerState = { subtitleTrack: 'ja', positionSec: 2 };
+        assert.equal(el.subtitleDiagnostics.status, 'active-ass');
+        assert.ok(el.assBridge);
+
+        // 2) ASS empty fetch -> fetch-error
+        fetchBody = '';
+        await el.loadMedia({ streamUrl: 'https://cdn.example.com/anime.mp4', assSubtitleUrl: 'https://cdn.example.com/empty.ass' });
+        el.playerState = { subtitleTrack: 'ja' };
+        assert.equal(el.subtitleDiagnostics.status, 'fetch-error');
+
+        // 3) ASS invalid syntax -> parse-error
+        fetchBody = 'NOT_ASS';
+        await el.loadMedia({ streamUrl: 'https://cdn.example.com/anime.mp4', assSubtitleUrl: 'https://cdn.example.com/bad.ass' });
+        el.playerState = { subtitleTrack: 'ja' };
+        assert.equal(el.subtitleDiagnostics.status, 'parse-error');
+
+        // 4) ASS fetch rejection -> fetch-error; valid ASS with failing prior bridge destroy -> render-error
+        failFetch = true;
+        await el.loadMedia({ streamUrl: 'https://cdn.example.com/anime.mp4', assSubtitleUrl: 'https://cdn.example.com/down.ass' });
+        el.playerState = { subtitleTrack: 'ja' };
+        assert.equal(el.subtitleDiagnostics.status, 'fetch-error');
+
+        failFetch = false;
+        fetchBody = validAss;
+        Reflect.set(el, '_assBridge', { destroy() { throw new Error('canvas teardown failed'); }, syncTime() {}, loadAssTrack() {} });
+        await el.loadMedia({ streamUrl: 'https://cdn.example.com/anime.mp4', assSubtitleUrl: 'https://cdn.example.com/render-fail.ass' });
+        Reflect.set(el, '_assBridge', null);
+        el.playerState = { subtitleTrack: 'ja' };
+        assert.equal(el.subtitleDiagnostics.status, 'render-error');
+
+        // 5) subtitlesUrl returning empty body -> fetch-error; invalid VTT -> parse-error
+        fetchBody = '';
+        await el.loadMedia({ streamUrl: 'https://cdn.example.com/anime.mp4', subtitlesUrl: 'https://cdn.example.com/empty.vtt' });
+        el.playerState = { subtitleTrack: 'en-US' };
+        assert.equal(el.subtitleDiagnostics.status, 'fetch-error');
+
+        fetchBody = 'INVALID_VTT';
+        await el.loadMedia({ streamUrl: 'https://cdn.example.com/anime.mp4', subtitlesUrl: 'https://cdn.example.com/bad.vtt' });
+        el.playerState = { subtitleTrack: 'en-US' };
+        assert.equal(el.subtitleDiagnostics.status, 'parse-error');
+
+        // 6) Native video.textTracks addtrack + cuechange -> active-native
+        const cueListeners: Array<() => void> = [];
+        const listListeners: Array<() => void> = [];
+        const nativeTrack = {
+          kind: 'captions',
+          language: 'es',
+          label: 'Spanish',
+          mode: 'showing',
+          activeCues: [{ text: 'Hola mundo' }],
+          addEventListener: (_ev: string, fn: () => void) => { cueListeners.push(fn); },
+          removeEventListener: () => {},
+        };
+        const fakeTextTracks = Object.assign([nativeTrack], {
+          addEventListener: (_ev: string, fn: () => void) => { listListeners.push(fn); },
+          removeEventListener: () => {},
+        });
+        Reflect.set(el._els.video, 'textTracks', fakeTextTracks);
+
+        await el.loadNetworkUrl('https://cdn.example.com/anime.mp4');
+        el.playerState = { subtitleTrack: 'es' };
+        listListeners.forEach((fn) => fn());
+        cueListeners.forEach((fn) => fn());
+        assert.equal(el.subtitleDiagnostics.status, 'active-native');
+        assert.equal(el._els.caption.textContent, 'Hola mundo');
+        assert.ok(assDestroyed >= 1);
+      } finally {
+        globalThis.fetch = prevFetch;
+        el.disconnectedCallback();
+      }
+    });
   });
 });
