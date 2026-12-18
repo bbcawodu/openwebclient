@@ -37,6 +37,7 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
       './pwa': './dist/pwaManager',
       './i18n': './dist/i18n',
       './router': './dist/router/index',
+      './sdui': './dist/sdui/index',
     },
   },
   {
@@ -145,5 +146,4 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   },
 ];
 
-export const COMPONENT_PACKAGE_SPECS: ReadonlyArray<ComponentPackageSpec> =
-  Object.freeze(RAW_SPECS);
+export const COMPONENT_PACKAGE_SPECS: ReadonlyArray<ComponentPackageSpec> = Object.freeze(RAW_SPECS);

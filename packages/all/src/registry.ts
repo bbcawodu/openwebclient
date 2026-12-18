@@ -37,6 +37,7 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-recycler-rail': Recycler.SbcRecyclerRail,
   'sbc-content-details': Discovery.SbcContentDetails,
   'sbc-search-view': Discovery.SbcSearchView,
+  'sbc-sdui-page': Discovery.SbcSduiPage,
   'sbc-auth-gate': Account.SbcAuthGate,
   'sbc-avatar-picker': Account.SbcAvatarPicker,
   'sbc-backdrop-picker': Account.SbcBackdropPicker,

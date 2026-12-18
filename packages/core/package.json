@@ -52,6 +52,11 @@
       "types": "./dist/router/index.d.ts",
       "import": "./dist/router/index.js"
     },
+    "./sdui": {
+      "@openclient/source": "./src/sdui/index.ts",
+      "types": "./dist/sdui/index.d.ts",
+      "import": "./dist/sdui/index.js"
+    },
     "./*": {
       "@openclient/source": "./src/*.ts",
       "types": "./dist/*.d.ts",

@@ -13,7 +13,7 @@
 
 ---
 
-**Problem Solved:** Prototyping or shipping a full-stack media client across all 13 granular `@openwebclient/*` packages can require verbose dependency lists and manual `customElements.define()` boilerplate for 64 Web Components. `@openwebclient/all` provides one convenience umbrella with domain subpaths and idempotent, SSR-safe `registerAllComponents()`.
+**Problem Solved:** Prototyping or shipping a full-stack media client across all 13 granular `@openwebclient/*` packages can require verbose dependency lists and manual `customElements.define()` boilerplate for 65 Web Components. `@openwebclient/all` provides one convenience umbrella with domain subpaths and idempotent, SSR-safe `registerAllComponents()`.
 
 - **Package Directory:** `packages/all/`
 - **Dependencies:** `@openwebclient/backend-contract`, `@openwebclient/backend-jellyfin`, `@openwebclient/backend-ott`, `@openwebclient/core`, `@openwebclient/media-ads`, `@openwebclient/media-books`, `@openwebclient/media-core`, `@openwebclient/media-shaka`, `@openwebclient/platform`, `@openwebclient/ui-catalog`, `@openwebclient/ui-ecosystem`, `@openwebclient/ui-kit`, `@openwebclient/ui-player`
@@ -45,7 +45,7 @@ npm install @openwebclient/all
 | Export | Parameter / Property | Type | Default | Valid Values / Semantics |
 | :--- | :--- | :--- | :--- | :--- |
 | `registerAllComponents(registry?)` | `registry` | `CustomElementsRegistryLike \| null` | Global `customElements` (if defined) else `null` | Defines every unregistered tag in `COMPONENT_REGISTRY` and returns `string[]` of newly registered tag names. |
-| `COMPONENT_REGISTRY` | Frozen map | `Readonly<Record<string, CustomElementConstructor>>` | 64 `sbc-*` tags | Complete tag-to-class map across `ui-kit` (19), `ui-catalog` (25), `ui-player` (6), and `ui-ecosystem` (14). |
+| `COMPONENT_REGISTRY` | Frozen map | `Readonly<Record<string, CustomElementConstructor>>` | 65 `sbc-*` tags | Complete tag-to-class map across `ui-kit` (19), `ui-catalog` (26), `ui-player` (6), and `ui-ecosystem` (14). |
 | `CustomElementsRegistryLike` | `get(name)` / `define(name, ctor)` | Structural subset of `CustomElementRegistry` | — | DI seam enabling deterministic Node/SSR registration tests without a live browser DOM. |
 
 ### Subpath-to-Package Re-Export Map

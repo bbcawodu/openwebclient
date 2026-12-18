@@ -15,3 +15,13 @@ export {
   applyVirtualKeyToQuery,
   type SearchResultItem,
 } from './SbcSearchView.ts';
+export {
+  SbcSduiPage,
+  type SduiPageRenderedDetail,
+} from './SbcSduiPage.ts';
+export {
+  DEFAULT_SDUI_TAG_ALLOWLIST,
+  SAFE_SDUI_TAG_PATTERN,
+  SDUI_FORWARDED_EVENTS,
+  buildSafeSduiTagAllowlist,
+} from './sduiAllowlist.ts';
