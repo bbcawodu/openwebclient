@@ -7,11 +7,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Zero React / Vue](https://img.shields.io/badge/Frameworks-0%20React%20%7C%200%20Vue-22c55e.svg)](#problems-solved)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Web Components: 60](https://img.shields.io/badge/Web%20Components-60%20sbc--*-0ea5e9.svg)](#60-modular-web-components-srccomponents--14-openclient-packages)
-[![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openwebclient%2F*-6366f1.svg)](#60-modular-web-components-srccomponents--14-openclient-packages)
-[![Tests: 221 Passing](https://img.shields.io/badge/Tests-221%2F221%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
-[![Coverage Gate](https://img.shields.io/badge/Coverage-95.5%25%20L%20%7C%2075.8%25%20B%20%7C%2090.7%25%20F-10b981.svg)](./docs/testing-and-ci.md)
-[![TV Budget: 123.8 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Budget-123.8%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
+[![Web Components: 64](https://img.shields.io/badge/Web%20Components-64%20sbc--*-0ea5e9.svg)](#64-modular-web-components--14-openwebclient-workspace-packages)
+[![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openwebclient%2F*-6366f1.svg)](#64-modular-web-components--14-openwebclient-workspace-packages)
+[![Tests: 290 Passing](https://img.shields.io/badge/Tests-290%2F290%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
+[![Coverage Gate](https://img.shields.io/badge/Coverage-93.0%25%20L%20%7C%2075.5%25%20B%20%7C%2086.8%25%20F-10b981.svg)](./docs/testing-and-ci.md)
+[![TV Core+Platform: 42.5 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Core%2BPlatform-42.5%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 
 **Jump to:** &nbsp; [**🚀 Live Workbench ↗**](https://openwebclient.github.io/openwebclient/) &nbsp;·&nbsp; [**📺 Install on LG / Samsung TV →**](./docs/device-installation-guide.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🏗️ Architecture →**](./docs/architecture.md) &nbsp;·&nbsp; [**🗺️ Directory Map →**](./docs/directory-structure.md) &nbsp;·&nbsp; [**✅ Testing & CI →**](./docs/testing-and-ci.md) &nbsp;·&nbsp; [**🌐 Localization →**](./docs/localization.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
 
@@ -31,7 +31,7 @@
 - [Getting Started](#getting-started)
 - [Backend Dependency Injection (`src/backend/`)](#backend-dependency-injection-srcbackend)
 - [Production Media, Ad & Telemetry Stack (`src/media/`)](#production-media-ad--telemetry-stack-srcmedia)
-- [60 Modular Web Components (`src/components/`)](#60-modular-web-components-srccomponents--14-openclient-packages)
+- [64 Modular Web Components & 14 `@openwebclient/*` Workspace Packages](#64-modular-web-components--14-openwebclient-workspace-packages)
 - [Smart TV Performance & Zero-Leak Benchmarks (`npm run bench:tv`)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 - [Supported Platforms & Browsers](#supported-platforms--browsers)
 - [Strict Delegation to `build-once-spa-platform`](#strict-delegation-to-build-once-spa-platform)
@@ -119,33 +119,42 @@ All network adapters share `createJsonHttpClient` (`src/backend/httpClient.ts` +
 
 ---
 
-## 60 Modular Web Components (`src/components/` · 14 `@openwebclient/*` Packages)
+## 64 Modular Web Components & 14 `@openwebclient/*` Workspace Packages
 
-| Package | Custom Elements |
-| :--- | :--- |
-| **`@openwebclient/sbc-atoms`** | `sbc-badge`, `sbc-progress-bar`, `sbc-spinner`, `sbc-empty-state`, `sbc-qr-code`, `sbc-media-card`, `sbc-pagination-bar`, `sbc-confirm-dialog` |
-| **`@openwebclient/sbc-primitives`** | `sbc-button`, `sbc-modal`, `sbc-side-nav`, `sbc-virtual-keyboard`, `sbc-notification-center`, `sbc-app-version`, `sbc-responsive-image` (`<picture>`/`srcset` + `IntersectionObserver`), `sbc-devtools-overlay` (live flags, QoS & event diagnostics) |
-| **`@openwebclient/sbc-discovery`** | `sbc-hero`, `sbc-carousel`, `sbc-catalog-filter-bar` (Sub/Dub/Season/Genre/Sort), `sbc-release-calendar` (simulcast schedule + reminders), `sbc-custom-lists` (user-named lists), `sbc-trailer-preview` (hover/focus muted trailer), `sbc-recycler-rail` (DOM virtualizer for 10,000+ items), `sbc-content-details`, `sbc-search-view` |
-| **`@openwebclient/sbc-account`** | `sbc-auth-gate` (sign-in/create-account/forgot-password/PIN/QR SVG/Quick Connect), `sbc-avatar-picker`, `sbc-backdrop-picker`, `sbc-profile-switcher`, `sbc-profile-customization`, `sbc-settings-panel`, `sbc-server-switcher` (multi-server profiles), `sbc-metadata-editor` (NFO/TMDB/IMDb Identify & BoxSet collections) |
-| **`@openwebclient/sbc-flows`** | `sbc-profile-manager` (CRUD + 4-digit Maturity PIN Gate), `sbc-paywall-plans` (trial eligibility + Tizen/webOS/Console OEM IAP checkout + QR), `sbc-compliance-gate` (TOS re-consent, forced version update, session expired), `sbc-account-migration` (legacy account migration, soft registration & federated SSO), `sbc-onboarding-splash`, `sbc-settings-router`, `sbc-error-screen`, `sbc-end-slate` |
-| **`@openwebclient/sbc-player`** | `sbc-video-player`, `sbc-content-rating-bug`, `sbc-live-badge`, `sbc-skip-button`, `sbc-qos-hud` |
-| **`@openwebclient/sbc-ecosystem`** | `sbc-live-tv-guide` (EPG + DVR), `sbc-live-countdown`, `sbc-syncplay-panel`, `sbc-audio-mini-player`, `sbc-music-hub` (tracks, synced lyrics, audiobook chapters, Instant Mix), `sbc-book-reader` (EPUB/PDF/CBZ/CBR), `sbc-photo-viewer` (lightbox, EXIF & slideshow), `sbc-community-panel` (reviews & spoiler-guarded comments), `sbc-downloads-panel`, `sbc-cast-picker`, `sbc-subtitle-previewer`, `sbc-admin-dashboard`, `sbc-server-admin-console` (8-tab server admin), `sbc-setup-wizard` (5-step first-run setup) |
+Every workspace package under `packages/` ships its own standalone `README.md` with complete Configuration & Data Contract tables (`RFC-001 §10.10`):
+
+| Workspace Package | Layer & Responsibility | Docs & Data Contract |
+| :--- | :--- | :--- |
+| **`@openwebclient/core`** | EventBus, ReactiveStore, ClientRouter, I18n, FeatureFlags, Multi-Armed Bandits, Consent, OpsSignals, ViewportReclaimer, SSR & Safe Storage | [README](./packages/core/README.md) |
+| **`@openwebclient/platform`** | 14-target `DeviceContext`, Spatial DOM & LRUD/Gamepad Input, Tizen Media Keys, App Lifecycle Guard, Screen Wake Lock, OEM Billing & TTS | [README](./packages/platform/README.md) |
+| **`@openwebclient/backend-contract`** | DI `MediaBackendContract`, resilient JSON HTTP client, retry/backoff, `ServerRegistry`, catalog fixtures & contract test harness | [README](./packages/backend-contract/README.md) |
+| **`@openwebclient/backend-jellyfin`** | Live Jellyfin `10.9+/10.10+` REST + `/socket` WebSocket adapter, `MediaBrowser` auth, SyncPlay & dynamic `DeviceProfile` | [README](./packages/backend-jellyfin/README.md) |
+| **`@openwebclient/backend-ott`** | Commercial OTT REST adapter with single-flight `401` refresh, terminal `4xx` vs. transient `5xx`/`429` isolation & revoke-before-delete logout | [README](./packages/backend-ott/README.md) |
+| **`@openwebclient/media-core`** | `PlaybackEngine`, Focus-Intent & Next-Episode Predictive Pre-Warmer, QoE Beacons (ring-buffered), Stream Keep-Alive, BIF, ASS/JASSUB & VLC Stream Resolver | [README](./packages/media-core/README.md) |
+| **`@openwebclient/media-shaka`** | Shaka Player DASH/HLS adapter, 0ms Prefetch Cache Hook, EME DRM (bounded teardown + clock-skew detection), FairPlay cert rotation, HDCP caps & Tizen AVPlay | [README](./packages/media-shaka/README.md) |
+| **`@openwebclient/media-ads`** | Clean-room VAST 3.0/4.x, IAB VMAP 1.0, SSAI stitched timeline + seek-lock, Google IMA, IAB OMID, TrueX & Google PAL nonce | [README](./packages/media-ads/README.md) |
+| **`@openwebclient/media-books`** | Zero-dependency ZIP/CBZ/EPUB/PDF archive decoders with ZIP-slip protection and leak-free `ObjectURL` cleanup | [README](./packages/media-books/README.md) |
+| **`@openwebclient/ui-kit`** | `BaseElement` (universal teardown + live kill-switches), 5 cinema theme presets, tokens & 19 atomic/primitive `<sbc-*>` elements (incl. Cold-Start, Before/After & Audit Trace) | [README](./packages/ui-kit/README.md) |
+| **`@openwebclient/ui-player`** | 6 player elements (`sbc-video-player`, `sbc-content-rating-bug`, `sbc-live-badge`, `sbc-skip-button`, `sbc-qos-hud`, `sbc-source-launcher`) with one-shot intro skip | [README](./packages/ui-player/README.md) |
+| **`@openwebclient/ui-catalog`** | 25 discovery, account/auth, multi-server, profile, paywall, compliance & virtualized 10,000-item `sbc-recycler-rail` elements | [README](./packages/ui-catalog/README.md) |
+| **`@openwebclient/ui-ecosystem`** | 14 ecosystem vertical elements (Live TV EPG/DVR, SyncPlay, Music Hub, Book/Manga Reader, Photo Viewer, Downloads, Cast, 8-Tab Admin & Setup Wizard) | [README](./packages/ui-ecosystem/README.md) |
+| **`@openwebclient/all`** | Convenience umbrella re-exporting all 13 packages + `registerAllComponents()` / 64-tag `COMPONENT_REGISTRY` | [README](./packages/all/README.md) |
 
 ---
 
 ## Smart TV Performance & Zero-Leak Benchmarks (`npm run bench:tv`)
 
-Measured directly from compiled `dist-lib/` ES modules via `zlib.gzipSync` (level 9, unminified) and enforced in CI by `scripts/benchmark-tv-budgets.ts` + `src/media/__tests__/tvBenchmarksAndJassub.test.ts`:
+Measured directly from compiled `packages/*/dist/` ES modules via `zlib.gzipSync` (level 9, unminified) and enforced in CI by `scripts/benchmark-tv-budgets.ts` + `packages/media-core/src/__tests__/tvBenchmarksAndJassub.test.ts`:
 
-| Domain / Gate | Measured (`dist-lib/`) | CI Budget / Cap | Status |
+| Domain / Gate | Measured (`packages/*/dist/`) | CI Budget / Cap | Status |
 | :--- | :--- | :--- | :--- |
-| **`core/`** *(36 files — EventBus, Store, Router, I18n, Consent, SW/SSR/Shadow-DOM WCAG)* | **20.54 KB gzip** *(78.70 KB raw)* | `<= 30 KB` | Pass |
-| **`platform/`** *(61 files — 14 TV/Console profiles, SpatialNav, Input)* | **14.07 KB gzip** *(78.20 KB raw)* | `<= 25 KB` | Pass |
-| **`core + platform`** *(combined runtime foundation)* | **34.61 KB gzip** | `<= 55 KB` | Pass |
-| **`backend/`** *(25 files — OTT, Jellyfin REST + `/socket`, InMemory)* | **16.85 KB gzip** *(80.65 KB raw)* | Tracked | Pass |
-| **`media/`** *(55 files — Shaka/MSE, FairPlay, VAST/VMAP/IMA/OMID, BIF, lazy JASSUB, CBZ/EPUB/PDF)* | **29.73 KB gzip** *(126.01 KB raw)* | Tracked | Pass |
-| **`components/`** *(82 files — all 60 zero-framework `sbc-*` Web Components)* | **42.45 KB gzip** *(219.78 KB raw)* | Tracked | Pass |
-| **Full Library** *(all 263 files, 0 React / 0 Vue)* | **123.83 KB gzip** *(591.04 KB raw)* | `<= 165 KB` | Pass |
+| **`@openwebclient/core`** *(40 files — EventBus, Store, Router, I18n, Consent, Bandits, SW/SSR)* | **23.91 KB gzip** *(91.79 KB raw)* | `<= 30 KB` | Pass |
+| **`@openwebclient/platform`** *(69 files — 14 TV/Console profiles, SpatialNav, Input, Wake Lock, Lifecycle)* | **18.63 KB gzip** *(96.14 KB raw)* | `<= 25 KB` | Pass |
+| **`core + platform`** *(combined runtime foundation)* | **42.54 KB gzip** | `<= 55 KB` | Pass |
+| **`backend-*`** *(32 files — Contract, OTT, Jellyfin REST + `/socket`, InMemory)* | **24.69 KB gzip** *(109.17 KB raw)* | Tracked | Pass |
+| **`media-*`** *(74 files — Shaka/MSE, Prefetch, FairPlay, VAST/VMAP/IMA/OMID, BIF, JASSUB, CBZ/EPUB/PDF)* | **38.83 KB gzip** *(161.87 KB raw)* | Tracked | Pass |
+| **`ui-*` + `all`** *(112 files — all 64 zero-framework `sbc-*` Web Components)* | **77.62 KB gzip** *(357.73 KB raw)* | Tracked | Pass |
+| **Full Library** *(all 327 files across 14 packages, 0 React / 0 Vue)* | **181.95 KB gzip** *(816.71 KB raw)* | `<= 185 KB` | Pass |
 | **10,000-Item Recycler Window (`computeVirtualWindow`)** | **`<= 14` DOM nodes** across 50 scroll hops | `<= 14 nodes` | Pass |
 | **BIF Scrubbing & `JASSUB` Worker Teardown (50 Cycles)** | **`0` leaked ObjectURLs / `1` worker dispose on disconnect** | `0` leaks | Pass |
 

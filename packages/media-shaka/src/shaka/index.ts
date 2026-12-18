@@ -13,3 +13,9 @@ export {
   createShakaStreamEngine,
   type ShakaStreamEngineOptions,
 } from './createShakaStreamEngine.ts';
+export {
+  resolvePrefetchedShakaResponse,
+  wrapShakaRequestWithPrefetchCache,
+  type PrefetchCacheLookupLike,
+  type ShakaPrefetchedResponse,
+} from './prefetchCacheHook.ts';
