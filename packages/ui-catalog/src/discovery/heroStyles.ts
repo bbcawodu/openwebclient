@@ -10,9 +10,9 @@ export const HERO_STYLES = `
 .hero-body{position:relative;z-index:2;max-width:640px}
 .eyebrow{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.7rem}
 .kind-pill{font-size:.7rem;font-weight:700;letter-spacing:var(--sbc-eyebrow-tracking,.12em);text-transform:uppercase;padding:.22rem .6rem;border-radius:4px;background:var(--sbc-primary,#e50914);color:var(--sbc-on-primary,#fff)}
-.meta{font-size:.85rem;color:var(--sbc-text-secondary,#cbd2dc);font-weight:500}
+.meta{font-size:.85rem;color:rgba(241,245,249,.88);font-weight:500;text-shadow:0 1px 12px rgba(0,0,0,.6)}
 h2{margin:0 0 .65rem;font-family:var(--sbc-font-display,system-ui,sans-serif);font-size:clamp(1.85rem,3.6vw,3.1rem);font-weight:var(--sbc-display-weight,800);letter-spacing:var(--sbc-display-tracking,-.03em);line-height:1.06;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.55)}
-p{margin:0 0 1.4rem;color:var(--sbc-text-secondary,#cbd2dc);max-width:54ch;font-size:.98rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+p{margin:0 0 1.4rem;color:rgba(241,245,249,.88);text-shadow:0 1px 14px rgba(0,0,0,.6);max-width:54ch;font-size:.98rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .actions{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
 button.cta{display:inline-flex;align-items:center;justify-content:center;gap:.48rem;padding:.72rem 1.45rem;border-radius:var(--sbc-radius-sm,8px);border:1px solid transparent;font-family:inherit;font-weight:700;font-size:.94rem;cursor:pointer;transition:transform 140ms cubic-bezier(.22,1,.36,1),background 140ms ease,border-color 140ms ease}
 button.play{background:#fff;color:#0b0c10;box-shadow:0 8px 24px rgba(0,0,0,.42)}

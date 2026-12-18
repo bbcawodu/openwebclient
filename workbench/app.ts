@@ -16,11 +16,12 @@ import { mountGuidedTourBar } from './guidedTourBar.ts';
 import { mergeWorkbenchPlayerState } from './playerCommands.ts';
 import { mountRolePerspectiveSwitcher } from './rolePerspectivePanel.ts';
 import { buildWorkbenchLoadItems, SAMPLE_ITEMS, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES, type WorkbenchSampleItem } from './sampleItems.ts';
-import { initWorkbenchTheme } from './themeBridge.ts';
+import { bindWorkbenchThemeToggle, initWorkbenchTheme } from './themeBridge.ts';
 import { handleWorkbenchKeyDown, initWorkbenchLiveTv, renderComicsPanel, renderHomeCarousels, resolveActivePanel } from './workbenchHelpers.ts';
 
 registerAllComponents();
 initWorkbenchTheme();
+bindWorkbenchThemeToggle(document.getElementById('theme-toggle'));
 
 const urlParams = new URLSearchParams(window.location.search);
 const eventBus = createEventBus();

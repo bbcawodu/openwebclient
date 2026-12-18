@@ -2,18 +2,9 @@ import { BaseElement, emitComponentEvent, ensureShadowRoot } from '../domUtils.t
 import type { ContainerDisplayMatrixController } from '../layout/containerLayoutObserver.ts';
 import { resolveDisplayLayout } from '../layout/displayMatrix.ts';
 import type { ResolvedDisplayLayout } from '../layout/displayTypes.ts';
-import {
-  measureElementBoxLeaks,
-  runContinuousSweepAudit,
-  type ContainmentNodeLike,
-  type LayoutSweepAuditReport,
-} from './layoutInspectorAudit.ts';
-import {
-  buildLayoutInspectorQuery,
-  findLayoutInspectorPreset,
-  syncLayoutInspectorUrl,
-} from './layoutInspectorPresets.ts';
-import { renderLayoutInspectorMarkup } from './layoutInspectorStyles.ts';
+import { measureElementBoxLeaks, runContinuousSweepAudit, type ContainmentNodeLike, type LayoutSweepAuditReport } from './layoutInspectorAudit.ts';
+import { buildLayoutInspectorQuery, findLayoutInspectorPreset, syncLayoutInspectorUrl } from './layoutInspectorPresets.ts';
+import { patchLayoutInspectorReadouts, renderLayoutInspectorMarkup } from './layoutInspectorStyles.ts';
 
 const readNum = (n: unknown): number => (n && typeof n === 'object' ? Number(Reflect.get(n, 'value')) : Number.NaN);
 const readChecked = (n: unknown): boolean => Boolean(n && typeof n === 'object' && Reflect.get(n, 'checked'));
@@ -56,7 +47,7 @@ export class SbcLayoutInspector extends BaseElement {
       : resolveDisplayLayout({ targetId: 'desktop-web', clientClass: 'browser' }, { width: 1280, height: 720 });
   }
 
-  private syncState(emit: boolean): ResolvedDisplayLayout {
+  private syncState(emit: boolean, patchInPlace = false, skipScaleValue = false): ResolvedDisplayLayout {
     const layout = this.currentLayout();
     const baseSearch = typeof window !== 'undefined' ? window.location?.search ?? '' : '';
 
@@ -64,7 +55,12 @@ export class SbcLayoutInspector extends BaseElement {
     this._shareableQuery = buildLayoutInspectorQuery(layout, baseSearch);
     if (this._syncUrl) syncLayoutInspectorUrl(this._shareableQuery);
 
-    this.render();
+    const patched = patchInPlace && patchLayoutInspectorReadouts(this.shadowRoot, {
+      open: this._open, layout, activePresetId: this._activePresetId,
+      boxLeaks: this._boxLeaks, shareableQuery: this._shareableQuery, lastAudit: this._lastAudit,
+    }, skipScaleValue);
+    if (!patched) this.render();
+
     if (emit) emitComponentEvent(this, 'sbc-layout-inspector-change', { layout, presetId: this._activePresetId, query: this._shareableQuery, boxLeaks: this._boxLeaks });
     return layout;
   }
@@ -73,7 +69,7 @@ export class SbcLayoutInspector extends BaseElement {
     if (!this._controller) return null;
     if (enabled) this._activePresetId = null;
     this._controller.setStrictBinding(Boolean(enabled));
-    return this.syncState(true);
+    return this.syncState(true, true);
   }
 
   applyPreset(presetId: string): ResolvedDisplayLayout | null {
@@ -84,7 +80,7 @@ export class SbcLayoutInspector extends BaseElement {
     this._controller.setDeviceContext(preset.device);
     const layout = this._controller.setOverrideDimensions({ width: preset.width, height: preset.height });
 
-    this.syncState(true);
+    this.syncState(true, true);
     emitComponentEvent(this, 'sbc-layout-inspector-preset', { preset, layout });
     return layout;
   }
@@ -93,7 +89,7 @@ export class SbcLayoutInspector extends BaseElement {
     if (!this._controller || !Number.isFinite(width) || !Number.isFinite(height) || width < 160 || height < 160) return null;
     this._activePresetId = null;
     this._controller.setOverrideDimensions({ width: Math.round(width), height: Math.round(height) });
-    return this.syncState(true);
+    return this.syncState(true, true);
   }
 
   rotateDimensions(): ResolvedDisplayLayout | null { const cur = this.currentLayout(); return this.applyDimensions(cur.containerHeight, cur.containerWidth); }
@@ -102,7 +98,7 @@ export class SbcLayoutInspector extends BaseElement {
     if (!this._controller || !Number.isFinite(scale01)) return null;
     this._activePresetId = null;
     this._controller.setOverrideScale(scale01);
-    return this.syncState(true);
+    return this.syncState(true, true, true);
   }
 
   runSweep(steps = 11): LayoutSweepAuditReport | null {

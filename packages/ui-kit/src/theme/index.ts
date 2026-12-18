@@ -5,6 +5,14 @@ export {
   resolveDeviceUiMode,
 } from './devicePresentation.ts';
 export {
+  applyDisplayTheme,
+  DEFAULT_DISPLAY_THEME_STORAGE_KEY,
+  LIGHT_THEME_CSS_VARIABLES,
+  resolveInitialTheme,
+  SBC_LIGHT_THEME_CSS,
+  toggleTheme,
+} from './displayTheme.ts';
+export {
   DEFAULT_THEME_ID,
   GOLDEN_WIND_THEME,
   MIDNIGHT_CINEMA_THEME,
@@ -29,6 +37,11 @@ export type {
   DeviceTargetOption,
   DeviceUiMode,
 } from './devicePresentation.ts';
+export type {
+  DisplayThemeRuntimeOptions,
+  DisplayThemeStorageLike,
+  SbcThemeMode,
+} from './displayTheme.ts';
 export type {
   BrandAccentMotif,
   ThemeBrand,
