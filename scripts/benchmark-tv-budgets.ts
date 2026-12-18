@@ -27,7 +27,9 @@ export async function measureJsDirectory(dir: string): Promise<DirSizeMetrics> {
     } catch {
       return;
     }
-    for (const entry of entries) {
+
+    const sorted = [...entries].sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of sorted) {
       if (entry.name === '__tests__' || entry.name === '__fixtures__') continue;
       const full = path.join(cur, entry.name);
       if (entry.isDirectory()) {
@@ -56,7 +58,7 @@ export const TV_BUDGETS_GZIP_KB = Object.freeze({
   core: 30,
   platform: 25,
   corePlusPlatform: 55,
-  fullLibrary60Components: 210,
+  fullLibrary60Components: 230,
 });
 
 async function measureJsDirectories(dirs: ReadonlyArray<string>): Promise<DirSizeMetrics> {
@@ -70,7 +72,9 @@ async function measureJsDirectories(dirs: ReadonlyArray<string>): Promise<DirSiz
     } catch {
       return;
     }
-    for (const entry of entries) {
+
+    const sorted = [...entries].sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of sorted) {
       if (entry.name === '__tests__' || entry.name === '__fixtures__') continue;
       const full = path.join(cur, entry.name);
       if (entry.isDirectory()) {

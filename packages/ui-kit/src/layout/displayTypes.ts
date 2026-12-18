@@ -56,6 +56,7 @@ export interface DisplayOverrideOptions {
   readonly strictBinding?: boolean;
   readonly overrideMode?: DisplayLayoutMode | null;
   readonly overrideScale?: number | null;
+  readonly overrideDimensions?: ContainerDimensions | null;
   readonly querySearch?: string;
   readonly scaleRange?: DisplayScaleRange;
 }

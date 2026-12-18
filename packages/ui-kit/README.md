@@ -2,9 +2,9 @@
 
 # @openwebclient/ui-kit
 
-**BaseElement/Shadow DOM utilities, granular theme/brand engine, design tokens, 8 atomic & 11 primitive `<sbc-*>` Web Components.**
+**BaseElement/Shadow DOM utilities, RFC-005 Display Matrix & `<sbc-layout-inspector>`, gated ambient preview policy, granular theme/brand engine, design tokens, and 20 `<sbc-*>` Web Components.**
 
-![Version](https://img.shields.io/badge/version-0.1.10-0ea5e9.svg)
+![Version](https://img.shields.io/badge/version-0.1.12-0ea5e9.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 **Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**📋 Configuration & Data Contracts →**](#configuration--data-contracts) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md) &nbsp;·&nbsp; [**🎬 Live Demo →**](../../DEMO.md)
@@ -13,7 +13,7 @@
 
 ---
 
-**Problem Solved:** Building multi-platform UI libraries without React or Vue requires SSR-safe `BaseElement` teardown (so `<video>`, `<img>`, timers, and observers never leak on low-RAM TVs), Shadow-DOM-piercing CSS custom properties, and responsive navigation chrome across Desktop Web, 10-foot Smart TV, and Mobile. `@openwebclient/ui-kit` supplies the foundational DOM layer, theme engine, and 19 reusable `<sbc-*>` components.
+**Problem Solved:** Building multi-platform UI libraries without React or Vue requires SSR-safe `BaseElement` teardown (so `<video>`, `<img>`, timers, and observers never leak on low-RAM TVs), Shadow-DOM-piercing CSS custom properties, deterministic container-aware Display Matrix inspection, and responsive navigation chrome across Desktop Web, 10-foot Smart TV, and Mobile. `@openwebclient/ui-kit` supplies the foundational DOM layer, theme engine, Display Matrix, ambient preview gate, and 20 reusable `<sbc-*>` components.
 
 - **Package Directory:** `packages/ui-kit/`
 - **Dependencies:** `@openwebclient/backend-contract`, `@openwebclient/core`, `@build-once-spa/runtime-base-path`
@@ -56,7 +56,7 @@ npm install @openwebclient/ui-kit
 | `<sbc-button>` | Attrs: `label`, `variant`, `disabled` | `sbc-activate` (`{ label, variant }`) | `label: 'Action'`, `variant: 'primary' \| 'secondary'` (default `'primary'`). |
 | `<sbc-confirm-dialog>` | Attrs: `prompt`, `confirm-label`, `cancel-label`, `tone` | `sbc-confirm`, `sbc-cancel` | Accessible confirmation prompt for destructive/account actions. |
 | `<sbc-empty-state>` | Attrs: `title`, `message`, `action-label` | `sbc-empty-action` | Renders CTA button only when `action-label` is non-empty. |
-| `<sbc-media-card>` | Prop: `item` (`MediaCardData \| null`) | `sbc-card-select`, `sbc-select-item` | Escapes all text and sanitizes artwork URLs via `sanitizeCssUrl()`. |
+| `<sbc-media-card>` | Props: `item` (`MediaCardData \| null`), `previewUrl`, `previewGate` (`AmbientPreviewGateInput \| null`); Attr: `preview-url` | `sbc-card-select`, `sbc-select-item` | Escapes text; on hover/focus mounts muted `playsinline loop preload="metadata"` `<video>` over poster ONLY when `canPlayAmbientPreview()` passes, and tears down `src` + `load()` + removes `<video>` on unhover/blur/disconnect. |
 | `<sbc-pagination-bar>` | Attrs: `page`, `total-pages` | `sbc-page-change` | Emits requested page index on previous/next navigation. |
 | `<sbc-progress-bar>` | Attrs: `value`, `max`, `label` | — | Computes clamped `0..100` percentage via `computeProgressPercent()`. |
 | `<sbc-qr-code>` | Attrs: `value`, `size`, `caption` | — | Renders deterministic vector SVG QR matrix (`@openwebclient/core` `renderQrSvg`). |
@@ -68,6 +68,7 @@ npm install @openwebclient/ui-kit
 | `<sbc-before-after-card>` | Prop: `contrast` (`BeforeAfterContrast`) | — | Side-by-side status-quo vs. target delta card primitive. |
 | `<sbc-audit-trace-panel>` | Attrs: `heading`, `empty-message`; Prop: `entries` (`AuditTraceEntry[]`) | `sbc-audit-clear` | Live `ALLOW`/`DENY` policy and telemetry trace inspector. |
 | `<sbc-devtools-overlay>` | Props: `snapshot` (incl. `layoutControl`), `open`, `compact` | `sbc-devtools-toggle`, `sbc-devtools-flag-toggle`, `sbc-devtools-layout-strict-change`, `sbc-devtools-layout-mode-change`, `sbc-devtools-layout-scale-change` | Progressive-disclosure telemetry, feature-flag, Display Matrix `strictBinding` & `0 -> 1` dogfood scale drawer. |
+| `<sbc-layout-inspector>` | Props: `controller` (`ContainerDisplayMatrixController \| null`), `targetElement`, `open`, `syncUrl`; Methods: `attachController()`, `setStrictBinding()`, `applyPreset()`, `applyDimensions()`, `rotateDimensions()`, `setScale()`, `runSweep()` | `sbc-layout-inspector-toggle`, `sbc-layout-inspector-change`, `sbc-layout-inspector-preset`, `sbc-layout-inspector-sweep` | 4-control progressive-disclosure RFC-005 Display Matrix inspector: (1) `Strict Binding (Auto)` flag, (2) 7 real `DeviceContext` presets (`Mobile 390×844 Touch` through `TV 1080p D-Pad`), (3) numeric `W × H` + `⇄ Rotate` + `0→1` scrub bar (`320\|640\|1024\|1440\|1920`), (4) live readout (`mode`, `navChrome`, `gridColumns`, `heroDensity`, `strictBinding`, `Box Leaks`) + 1-click `Run 0→1 Sweep` containment audit + shareable `?layout=&layoutScale=&layoutW=&layoutH=` URL sync. |
 | `<sbc-notification-center>` | Prop: `notifications` (`NotificationItem[]`) | `sbc-dismiss-notification` | Renders dismissible toast stack. |
 | `<sbc-virtual-keyboard>` | — | `sbc-key-press` | 10-foot on-screen keyboard for Smart TVs & game consoles. |
 | `<sbc-app-version>` | Method: `loadManifest()` | — | Displays build version/SHA from `version.json` resolved via `@build-once-spa/runtime-base-path`. |
@@ -90,10 +91,18 @@ Derives layout chrome, grid columns, spacing density, hero height clamping, and 
 
 | API / Symbol | Signature / Attributes | Semantics & Precedence |
 | :--- | :--- | :--- |
-| `resolveDisplayLayout` | `(device, dimensions, override?) => ResolvedDisplayLayout` | Deterministic precedence: explicit `strictBinding: true` (automatic matrix, ignores overrides) > `overrideMode` (`overrideSource: 'api'`) > `overrideScale` (`overrideSource: 'scale'`) > `?layout=<mode>` (`overrideSource: 'query'`) > `?layoutScale=<0..1>` (`overrideSource: 'query'`) > `?layout=auto` / automatic `(device, dimensions)` (`strictBinding: true`, `overrideSource: 'none'`). |
-| `parseLayoutQueryOverride` / `parseLayoutScaleQuery` | `(search) => DisplayLayoutMode \| 'auto' \| null` / `number \| null` | Parses `?layout=<mode\|auto>` and clamped `?layoutScale=<0..1>` from URL query strings. |
+| `resolveDisplayLayout` | `(device, dimensions, override?) => ResolvedDisplayLayout` | Deterministic precedence: explicit `strictBinding: true` (automatic matrix, ignores overrides) > `overrideMode` (`api`) > `overrideDimensions` (`api`) > `overrideScale` (`scale`) > `?layout=<mode>` (`query`) > `?layoutW=&layoutH=` (`query`) > `?layoutScale=<0..1>` (`query`) > `?layout=auto` / automatic `(device, dimensions)` (`strictBinding: true`, `overrideSource: 'none'`). |
+| `parseLayoutQueryOverride` / `parseLayoutScaleQuery` / `parseLayoutDimensionsQuery` | `(search) => DisplayLayoutMode \| 'auto' \| null` / `number \| null` / `ContainerDimensions \| null` | Parses `?layout=<mode\|auto>`, clamped `?layoutScale=<0..1>`, and explicit `?layoutW=<px>&layoutH=<px>` from URL query strings. |
 | `DEFAULT_SCALE_RANGE` / `scaleToContainerWidth` / `containerWidthToScale` / `sampleContinuousScaleSteps` | `{ minWidth: 320, maxWidth: 1920 }`, `(scale01, range?) => number`, `(widthPx, range?) => number`, `(steps = 11, range?) => ReadonlyArray<{ scale, width }>` | Pure continuous `0 -> 1` dogfooding scale math spanning `320px <-> 1920px` for live sliders and automated 11-step E2E breakpoint sweeps. |
-| `bindContainerDisplayMatrix` | `(containerEl, deviceContext, options?) => ContainerDisplayMatrixController` | Observes `containerEl` via `ResizeObserver` (`window.resize` fallback), stamps `data-layout-mode`, `data-nav-chrome`, `data-density`, `data-hero-density`, `data-diagram-mode`, `data-layout-strict="true\|false"`, `data-layout-override="true\|false"`, `data-layout-scale`, and CSS custom properties `--sbc-grid-cols` & `--sbc-min-hit-target`. Exposes `getLayout()`, `setStrictBinding(enabled)`, `setOverrideMode(mode)`, `setOverrideScale(scale01)`, `setDeviceContext(device)`, `refresh()`, and zero-leak `disconnect()`. |
+| `bindContainerDisplayMatrix` | `(containerEl, deviceContext, options?) => ContainerDisplayMatrixController` | Observes `containerEl` via `ResizeObserver` (`window.resize` fallback), stamps `data-layout-mode`, `data-nav-chrome`, `data-density`, `data-hero-density`, `data-diagram-mode`, `data-layout-strict="true\|false"`, `data-layout-override="true\|false"`, `data-layout-scale`, and CSS custom properties `--sbc-grid-cols` & `--sbc-min-hit-target`. Exposes `getLayout()`, `setStrictBinding(enabled)`, `setOverrideMode(mode)`, `setOverrideScale(scale01)`, `setOverrideDimensions(dims)`, `setDeviceContext(device)`, `refresh()`, and zero-leak `disconnect()`. |
+
+### Gated Muted Ambient Video Preview Policy (`canPlayAmbientPreview`)
+
+| Symbol | Signature / Input | Default / Behavior |
+| :--- | :--- | :--- |
+| `canPlayAmbientPreview` | `({ reducedMotion?, lowMemoryMode?, saveData?, clientClass?, targetId?, maxMemoryMb? }) => boolean` | Pure policy gate returning `false` whenever `reducedMotion === true`, `lowMemoryMode === true`, `saveData === true`, `maxMemoryMb <= 1024`, or `clientClass` is `'smart-tv'`/`'tv'` without explicit `lowMemoryMode: false`. |
+| `detectRuntimeAmbientPreviewGate` | `(overrides?: AmbientPreviewGateInput) => AmbientPreviewGateInput` | Merges live browser `matchMedia('(prefers-reduced-motion: reduce)')` and `navigator.connection?.saveData` with caller overrides safely in browser & SSR/Node runtimes. |
+| `teardownAmbientVideo` | `(root, selector = 'video') => number` | Deterministically calls `pause()`, `removeAttribute('src')`, clears `src = ''`, flushes decoder buffers via `load()`, and invokes `remove()` on every matched `<video>` node (`0` leaked decoders). |
 
 ### Resolution Precedence & Failure Modes
 

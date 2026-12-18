@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/media-ads",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Opt-in VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL client & server-side ad-insertion modules.",
   "type": "module",
   "sideEffects": false,
@@ -32,8 +32,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/core": "^0.1.7",
-    "@openwebclient/media-core": "^0.1.7"
+    "@openwebclient/core": "^0.1.8",
+    "@openwebclient/media-core": "^0.1.8"
   },
   "publishConfig": {
     "access": "public"

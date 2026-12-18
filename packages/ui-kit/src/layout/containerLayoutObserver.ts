@@ -23,6 +23,7 @@ export interface ContainerDisplayMatrixController {
   setStrictBinding(enabled: boolean): ResolvedDisplayLayout;
   setOverrideMode(mode: DisplayLayoutMode | null): ResolvedDisplayLayout;
   setOverrideScale(scale01: number | null): ResolvedDisplayLayout;
+  setOverrideDimensions(dimensions: ContainerDimensions | null): ResolvedDisplayLayout;
   setDeviceContext(device: DisplayDeviceInput): ResolvedDisplayLayout;
   refresh(): ResolvedDisplayLayout;
   disconnect(): void;
@@ -76,6 +77,7 @@ export function bindContainerDisplayMatrix(
   let strict = options.strictBinding;
   let mode: DisplayLayoutMode | null = options.overrideMode ?? null;
   let scale: number | null = options.overrideScale ?? null;
+  let dimsOverride: ContainerDimensions | null = options.overrideDimensions ?? null;
 
   let dead = false;
   let prev = '';
@@ -83,7 +85,7 @@ export function bindContainerDisplayMatrix(
 
   const evalLayout = (emit: boolean, dims?: ContainerDimensions): ResolvedDisplayLayout => {
     const next = resolveDisplayLayout(typeof dev === 'function' ? dev() : dev, dims ?? readDims(containerEl), {
-      strictBinding: strict, overrideMode: mode, overrideScale: scale, querySearch: q, scaleRange: options.scaleRange,
+      strictBinding: strict, overrideMode: mode, overrideScale: scale, overrideDimensions: dimsOverride, querySearch: q, scaleRange: options.scaleRange,
     });
 
     stamp(containerEl, next);
@@ -102,9 +104,10 @@ export function bindContainerDisplayMatrix(
 
   return {
     getLayout: () => cur,
-    setStrictBinding: (on) => ((strict = Boolean(on)), (cur = evalLayout(true))),
-    setOverrideMode: (m) => ((mode = m), m !== null && ((scale = null), (strict = false)), (cur = evalLayout(true))),
-    setOverrideScale: (s) => ((scale = s), s !== null && ((mode = null), (strict = false)), (cur = evalLayout(true))),
+    setStrictBinding: (on) => ((strict = Boolean(on)), on && ((mode = null), (scale = null), (dimsOverride = null)), (cur = evalLayout(true))),
+    setOverrideMode: (m) => ((mode = m), m !== null && ((scale = null), (dimsOverride = null), (strict = false)), (cur = evalLayout(true))),
+    setOverrideScale: (s) => ((scale = s), s !== null && ((mode = null), (dimsOverride = null), (strict = false)), (cur = evalLayout(true))),
+    setOverrideDimensions: (d) => ((dimsOverride = d), d !== null && ((mode = null), (scale = null), (strict = false)), (cur = evalLayout(true))),
     setDeviceContext: (d) => ((dev = d), (cur = evalLayout(true))),
     refresh: () => (cur = evalLayout(true)),
     disconnect: () => {

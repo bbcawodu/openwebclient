@@ -1,5 +1,6 @@
 import * as Account from '@openwebclient/ui-catalog/account/index';
 import * as Atoms from '@openwebclient/ui-kit/atoms/index';
+import * as Components from '@openwebclient/ui-kit/components/index';
 import * as Discovery from '@openwebclient/ui-catalog/discovery/index';
 import * as Ecosystem from '@openwebclient/ui-ecosystem';
 import * as Flows from '@openwebclient/ui-catalog/flows/index';
@@ -28,6 +29,7 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-app-version': Primitives.SbcAppVersion,
   'sbc-responsive-image': Primitives.SbcResponsiveImage,
   'sbc-devtools-overlay': Primitives.SbcDevToolsOverlay,
+  'sbc-layout-inspector': Components.SbcLayoutInspector,
   'sbc-hero': Discovery.SbcHero,
   'sbc-carousel': Discovery.SbcCarousel,
   'sbc-catalog-filter-bar': Discovery.SbcCatalogFilterBar,
