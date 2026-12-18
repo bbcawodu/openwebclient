@@ -12,6 +12,7 @@ import { loadWorkbenchBackendSnapshot, type WorkbenchBackendSnapshot } from './b
 import { bindWorkbenchEvents } from './bindWorkbenchEvents.ts';
 import { mountWorkbenchDevTools } from './catalogAndDevTools.ts';
 import { createWorkbenchDisplayBridge } from './displayMatrixBridge.ts';
+import { mountGuidedTourBar } from './guidedTourBar.ts';
 import { mergeWorkbenchPlayerState } from './playerCommands.ts';
 import { mountRolePerspectiveSwitcher } from './rolePerspectivePanel.ts';
 import { buildWorkbenchLoadItems, SAMPLE_ITEMS, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES, type WorkbenchSampleItem } from './sampleItems.ts';
@@ -54,21 +55,28 @@ const browseEl = byId<SbcRecyclerRail>('browse-carousel'), browseFiltersEl = byI
 const watchlistEl = byId<SbcCarousel>('watchlist-carousel'), watchlistEmptyEl = byId<HTMLElement>('watchlist-empty'), searchViewEl = byId<SbcSearchView>('search-view'), profilesEl = byId<SbcProfileSwitcher>('profiles');
 const playerHeadingEl = byId<HTMLElement>('player-heading'), playerSubEl = byId<HTMLElement>('player-sub'), playerSlot = byId<HTMLElement>('player-slot'), sourceLauncherEl = byId<SbcSourceLauncher>('source-launcher'), liveTvGuideEl = byId<SbcLiveTvGuide>('live-tv-guide');
 const settingsEl = byId<SbcSettingsPanel>('settings'), notifEl = byId<SbcNotificationCenter>('notifications'), devToolsEl = byId<SbcDevToolsOverlay>('devtools-overlay'), layoutInspectorEl = byId<SbcLayoutInspector>('layout-inspector');
-const rolePanelEl = byId<HTMLElement>('role-perspective-panel'), diagEl = byId<HTMLElement>('diagnostics'), deviceCapEl = byId<HTMLElement>('device-capability-summary'), backendCapEl = byId<HTMLElement>('backend-capability-summary');
+const rolePanelEl = byId<HTMLElement>('role-perspective-panel'), guidedTourEl = byId<HTMLElement>('guided-tour-bar'), diagEl = byId<HTMLElement>('diagnostics'), deviceCapEl = byId<HTMLElement>('device-capability-summary'), backendCapEl = byId<HTMLElement>('backend-capability-summary');
 const panels = Array.from(document.querySelectorAll<HTMLElement>('.panel'));
 
 if (navEl) navEl.items = [...WORKBENCH_NAV_ITEMS];
 initWorkbenchLiveTv(liveTvGuideEl);
 const displayBridge = createWorkbenchDisplayBridge({ shellEl, navEl, getDeviceContext: () => deviceContext, onSync: () => devTools.sync() });
 layoutInspectorEl?.attachController(displayBridge.controller, shellEl);
-mountRolePerspectiveSwitcher(rolePanelEl);
-document.addEventListener('sbc-layout-inspector-change', () => { displayBridge.applyCurrent(); devTools.sync(); });
+const guidedTour = mountGuidedTourBar(guidedTourEl, {
+  storage: typeof window !== 'undefined' ? window.sessionStorage : null,
+  onStepAction: (id) => {
+    if (id === 'player') { if (activeItems[0]) void playItem(activeItems[0]); else { router.navigate('/player'); renderState(); } }
+    else if (id === 'layout' && layoutInspectorEl) layoutInspectorEl.open = true;
+    else if (id === 'role') rolePanelEl?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  },
+});
+mountRolePerspectiveSwitcher(rolePanelEl, { onSelectRole: () => { guidedTour.completeStep('role'); } });
+document.addEventListener('sbc-layout-inspector-change', () => { guidedTour.completeStep('layout'); displayBridge.applyCurrent(); devTools.sync(); });
 
 function unmountPlayer(): void {
   if (playerEl) { playerEl.stop?.(); playerEl.remove(); playerEl = null; }
   if (playerSlot) playerSlot.innerHTML = '';
-  streamLoaded = false;
-  player.pause?.();
+  streamLoaded = false; player.pause?.();
 }
 
 function ensurePlayerMounted(): SbcVideoPlayer | null {
@@ -76,8 +84,7 @@ function ensurePlayerMounted(): SbcVideoPlayer | null {
   if (!playerEl || !playerSlot.contains(playerEl)) {
     playerSlot.innerHTML = '';
     playerEl = document.createElement('sbc-video-player') as SbcVideoPlayer;
-    playerEl.id = 'player';
-    playerSlot.appendChild(playerEl);
+    playerEl.id = 'player'; playerSlot.appendChild(playerEl);
   }
   return playerEl;
 }
@@ -98,6 +105,7 @@ function renderState(): void {
   if (backendCapEl && activeBackend) backendCapEl.textContent = activeBackend.capabilitiesSummary;
 
   if (activePanel === 'player') {
+    guidedTour.completeStep('player');
     const mounted = ensurePlayerMounted();
     if (mounted) mounted.playerState = mergeWorkbenchPlayerState(player.getState(), mounted.playerState, streamLoaded);
     if (playerHeadingEl && activePlayingItem) playerHeadingEl.textContent = activePlayingItem.title;
@@ -112,12 +120,8 @@ function renderState(): void {
   if (heroEl) { heroEl.previewGate = { clientClass: deviceContext.clientClass, targetId: deviceContext.targetId, lowMemoryMode: deviceContext.playbackProfile.lowMemoryMode }; heroEl.item = activeItems[0]; }
   renderHomeCarousels(activeItems, { continueEl, animeEl, combatEl, scifiEl, noirEl, docsEl, musicEl });
 
-  browseFiltersEl?.querySelectorAll<HTMLButtonElement>('button[data-category]').forEach((b) => {
-    b.classList.toggle('active', b.dataset['category'] === activeCategory);
-  });
-  browseScaleEl?.querySelectorAll<HTMLButtonElement>('button[data-scale]').forEach((b) => {
-    b.classList.toggle('active', Number(b.dataset['scale']) === activeScale);
-  });
+  browseFiltersEl?.querySelectorAll<HTMLButtonElement>('button[data-category]').forEach((b) => b.classList.toggle('active', b.dataset['category'] === activeCategory));
+  browseScaleEl?.querySelectorAll<HTMLButtonElement>('button[data-scale]').forEach((b) => b.classList.toggle('active', Number(b.dataset['scale']) === activeScale));
 
   if (browseEl) {
     const pool = activeScale > activeItems.length ? buildWorkbenchLoadItems(activeScale) : activeItems;
@@ -140,18 +144,11 @@ function renderState(): void {
 
   const saved = st.watchlist as WorkbenchSampleItem[];
   if (watchlistEmptyEl) watchlistEmptyEl.hidden = saved.length > 0;
-  if (watchlistEl) {
-    watchlistEl.hidden = saved.length === 0;
-    watchlistEl.items = saved;
-  }
+  if (watchlistEl) { watchlistEl.hidden = saved.length === 0; watchlistEl.items = saved; }
 
   if (settingsEl) {
     settingsEl.settings = st.settings;
-    settingsEl.deviceInfo = {
-      targetId: deviceContext.targetId, clientClass: deviceContext.clientClass,
-      inputMode: inputManager.getMode(), basePath: router.basePath,
-      packaged: router.packaged, playbackProfile: deviceContext.playbackProfile,
-    };
+    settingsEl.deviceInfo = { targetId: deviceContext.targetId, clientClass: deviceContext.clientClass, inputMode: inputManager.getMode(), basePath: router.basePath, packaged: router.packaged, playbackProfile: deviceContext.playbackProfile };
   }
   if (notifEl) notifEl.notifications = st.notifications;
 
@@ -211,6 +208,7 @@ const devTools = mountWorkbenchDevTools({
   }),
   onSelectTheme: (themeId) => { const t = applyTheme(themeId); store.dispatch('NOTIFICATION/PUSH', { message: `Theme: ${t.label}` }); renderState(); },
   onSelectTarget: (targetId) => {
+    guidedTour.completeStep('layout');
     deviceContext = createDeviceContext({ targetId });
     inputManager = createInputManager({ eventBus, deviceContext });
     player = createPlaybackEngine({ deviceContext, eventBus, store });
@@ -223,8 +221,8 @@ const devTools = mountWorkbenchDevTools({
   },
   onSelectBackend: (flavor) => { void applyBackendFlavor(flavor, true); },
   onToggleLayoutStrict: (enabled) => { displayBridge.toggleStrict(enabled); renderState(); },
-  onSelectLayoutMode: (mode) => { displayBridge.selectMode(mode); renderState(); },
-  onSelectLayoutScale: (scale01) => { displayBridge.selectScale(scale01); },
+  onSelectLayoutMode: (mode) => { guidedTour.completeStep('layout'); displayBridge.selectMode(mode); renderState(); },
+  onSelectLayoutScale: (scale01) => { guidedTour.completeStep('layout'); displayBridge.selectScale(scale01); },
   onToggleOpen: (open, overlay) => spatialNav.setFocusTrap(open ? overlay.shadowRoot : null),
   router, eventBus,
 });
