@@ -78,7 +78,7 @@ export function syncDevToolsLayoutReadout(root: ShadowRoot | null, ctrl: DevTool
 export const DEVTOOLS_OVERLAY_STYLES = `
 :host{display:inline-flex;align-items:center}
 .trigger{display:inline-flex;align-items:center;gap:.42rem;padding:.42rem .78rem;border-radius:var(--sbc-radius-pill,999px);border:1px solid var(--sbc-border,rgba(255,255,255,.12));background:var(--sbc-surface,rgba(20,22,29,.86));color:var(--sbc-text-secondary,#cbd2dc);font-family:var(--sbc-font-sans,system-ui,sans-serif);font-size:.78rem;font-weight:600;cursor:pointer;opacity:.88;transition:opacity 140ms ease,border-color 140ms ease,background 140ms ease}
-.trigger.compact{width:34px;height:34px;padding:0;justify-content:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.trigger.compact{width:36px;height:36px;padding:0;justify-content:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
 .trigger:hover,.trigger:focus-visible{opacity:1;border-color:var(--sbc-border-accent,#fff);color:var(--sbc-text,#f5f7fa);background:rgba(255,255,255,.12);box-shadow:var(--sbc-focus-glow,0 0 0 2px rgba(255,255,255,.85));outline:none}
 .trigger-dot{width:7px;height:7px;border-radius:50%;background:var(--sbc-primary,#e50914)}
 .kbd{font-size:.68rem;padding:.08rem .34rem;border-radius:4px;background:rgba(255,255,255,.07);color:var(--sbc-text-muted,#8b93a4)}

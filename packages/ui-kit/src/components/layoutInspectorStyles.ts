@@ -14,7 +14,7 @@ export interface LayoutInspectorRenderState {
 }
 
 const INSPECTOR_ICON =
-  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2M7 9h4M7 13h10"/></svg>';
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2M7 9h4M7 13h10"/></svg>';
 
 /** Cinema-grade glassmorphic stylesheet for `<sbc-layout-inspector>`. */
 export const LAYOUT_INSPECTOR_STYLES = `
@@ -47,6 +47,7 @@ export const LAYOUT_INSPECTOR_STYLES = `
 .ok{color:#4ade80}.warn{color:#f87171}
 .query{font:600 .72rem ui-monospace,monospace;color:#cbd2dc;background:#090a0f;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:.4rem .55rem;overflow-x:auto;white-space:nowrap}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+@media (max-width:480px){.trigger{min-width:36px;padding:0 .55rem;gap:0;justify-content:center}.trigger-label{display:none}.panel{right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 96px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (forced-colors:active){.panel,.btn,.chip{border:1px solid CanvasText}}
 `;
@@ -54,7 +55,7 @@ export const LAYOUT_INSPECTOR_STYLES = `
 /** Renders the complete shadow DOM markup for `<sbc-layout-inspector>`. */
 export function renderLayoutInspectorMarkup(state: LayoutInspectorRenderState): string {
   const { open, layout, activePresetId, boxLeaks, shareableQuery, lastAudit } = state;
-  const trigger = `<button type="button" class="trigger" data-action="toggle" aria-expanded="${open ? 'true' : 'false'}" aria-label="Toggle Layout Inspector">${INSPECTOR_ICON}<span>Inspect Layout</span></button>`;
+  const trigger = `<button type="button" class="trigger" data-action="toggle" aria-expanded="${open ? 'true' : 'false'}" aria-label="Inspect Layout" title="Inspect Layout (Shift+D)">${INSPECTOR_ICON}<span class="trigger-label">Inspect Layout</span></button>`;
   if (!open) return `<style>${LAYOUT_INSPECTOR_STYLES}</style>${trigger}`;
 
   const chips = LAYOUT_INSPECTOR_PRESETS.map(

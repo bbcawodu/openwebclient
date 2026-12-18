@@ -236,6 +236,135 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         assert.equal(ux.appliedTheme, 'golden-wind', 'Clicking Golden Wind in DevTools must apply golden-wind theme');
         assert.equal(ux.captionDisplay, 'block', 'Enabling CC on Live TV must display visible caption overlay');
         assert.ok(ux.captionText.length > 0, 'Live TV caption overlay must contain non-empty text');
+
+        // Mobile 390x844 zero-overlap assertion: .devtools-dock must sit cleanly above bottom-bar nav
+        // with zero collision against Home hero Preview pill, Player <h1> heading, player viewport, or bottom nav
+        const wsMobile = new WebSocket(pageWsUrl);
+        await new Promise<void>((resolve, reject) => {
+          wsMobile.addEventListener('open', () => resolve(), { once: true });
+          wsMobile.addEventListener('error', (e) => reject(e), { once: true });
+        });
+
+        let mobileSeq = 0;
+        const sendMobileCdp = (method: string, params: Record<string, unknown> = {}) =>
+          new Promise<Record<string, unknown>>((resolve, reject) => {
+            const id = ++mobileSeq;
+            const onMsg = (ev: MessageEvent) => {
+              const msg = JSON.parse(String(ev.data)) as { id?: number; result?: Record<string, unknown>; error?: { message?: string } };
+              if (msg.id !== id) return;
+              wsMobile.removeEventListener('message', onMsg);
+              if (msg.error) reject(new Error(msg.error.message || 'CDP error'));
+              else resolve(msg.result ?? {});
+            };
+            wsMobile.addEventListener('message', onMsg);
+            wsMobile.send(JSON.stringify({ id, method, params }));
+          });
+
+        const evalMobile = async <T>(expression: string): Promise<T> => {
+          const res = await sendMobileCdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+          return (res.result as { value?: T } | undefined)?.value as T;
+        };
+
+        await sendMobileCdp('Emulation.setDeviceMetricsOverride', {
+          width: 390,
+          height: 844,
+          deviceScaleFactor: 2,
+          mobile: true,
+        });
+        await sendMobileCdp('Page.navigate', { url: `${baseUrl}/` });
+        await new Promise((r) => setTimeout(r, 900));
+
+        const rectHelper = `const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height }; }; const hits = (a, b) => Boolean(a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);`;
+
+        const mobileHome = await evalMobile<{
+          scrollWidth: number;
+          innerWidth: number;
+          navChrome: string | null;
+          dock: { top: number; bottom: number; left: number; right: number; width: number; height: number } | null;
+          bottomNav: { top: number; bottom: number } | null;
+          previewPill: { top: number; bottom: number } | null;
+          inspectorTrigger: { width: number; height: number; ariaLabel: string | null; labelDisplay: string } | null;
+          overlapsBottomNav: boolean;
+          overlapsPreviewPill: boolean;
+        }>(`(() => {
+          ${rectHelper}
+          const dock = r(document.querySelector('.devtools-dock'));
+          const nav = document.getElementById('nav');
+          const bottomNav = r(nav?.shadowRoot?.querySelector('nav'));
+          const hero = document.getElementById('hero');
+          const previewPill = r(hero?.shadowRoot?.querySelector('button[data-preview-toggle]'));
+          const insp = document.getElementById('layout-inspector');
+          const trig = insp?.shadowRoot?.querySelector('button[data-action="toggle"]');
+          const lbl = trig?.querySelector('.trigger-label');
+          const trigRect = r(trig);
+          return {
+            scrollWidth: document.documentElement.scrollWidth,
+            innerWidth: window.innerWidth,
+            navChrome: document.querySelector('.shell')?.getAttribute('data-nav-chrome') ?? null,
+            dock,
+            bottomNav,
+            previewPill,
+            inspectorTrigger: trigRect ? { width: trigRect.width, height: trigRect.height, ariaLabel: trig?.getAttribute('aria-label') ?? null, labelDisplay: lbl ? getComputedStyle(lbl).display : 'none' } : null,
+            overlapsBottomNav: hits(dock, bottomNav),
+            overlapsPreviewPill: hits(dock, previewPill),
+          };
+        })()`);
+
+        await sendMobileCdp('Page.navigate', { url: `${baseUrl}/items/feature-001` });
+        await new Promise((r) => setTimeout(r, 900));
+
+        const mobilePlayer = await evalMobile<{
+          scrollWidth: number;
+          innerWidth: number;
+          headingText: string;
+          dock: { top: number; bottom: number } | null;
+          heading: { top: number; bottom: number } | null;
+          player: { top: number; bottom: number } | null;
+          bottomNav: { top: number; bottom: number } | null;
+          overlapsHeading: boolean;
+          overlapsPlayer: boolean;
+          overlapsBottomNav: boolean;
+        }>(`(() => {
+          ${rectHelper}
+          const dock = r(document.querySelector('.devtools-dock'));
+          const h1El = document.getElementById('player-heading');
+          const heading = r(h1El);
+          const player = r(document.getElementById('player'));
+          const bottomNav = r(document.getElementById('nav')?.shadowRoot?.querySelector('nav'));
+          return {
+            scrollWidth: document.documentElement.scrollWidth,
+            innerWidth: window.innerWidth,
+            headingText: h1El?.textContent?.trim() || '',
+            dock,
+            heading,
+            player,
+            bottomNav,
+            overlapsHeading: hits(dock, heading),
+            overlapsPlayer: hits(dock, player),
+            overlapsBottomNav: hits(dock, bottomNav),
+          };
+        })()`);
+
+        wsMobile.close();
+
+        assert.equal(mobileHome.navChrome, 'bottom-bar', 'Mobile 390x844 must resolve bottom-bar navChrome');
+        assert.ok(mobileHome.scrollWidth <= mobileHome.innerWidth, `Mobile Home must have 0px overflow (${mobileHome.scrollWidth} > ${mobileHome.innerWidth})`);
+        assert.ok(mobileHome.dock && mobileHome.bottomNav, 'Mobile Home must render .devtools-dock and bottom nav');
+        assert.ok(mobileHome.dock.bottom <= mobileHome.bottomNav.top, `Mobile .devtools-dock (${mobileHome.dock.bottom}) must sit cleanly above bottom nav (${mobileHome.bottomNav.top})`);
+        assert.equal(mobileHome.overlapsBottomNav, false, 'Mobile .devtools-dock must not overlap bottom nav on Home');
+        assert.ok(mobileHome.previewPill, 'Mobile Home hero must render Preview toggle pill');
+        assert.equal(mobileHome.overlapsPreviewPill, false, 'Mobile .devtools-dock must not overlap Hero Preview pill');
+        assert.ok(mobileHome.inspectorTrigger && mobileHome.inspectorTrigger.width >= 36 && mobileHome.inspectorTrigger.height >= 36, 'Mobile Inspect Layout button must keep >= 36px touch target');
+        assert.equal(mobileHome.inspectorTrigger?.labelDisplay, 'none', 'Mobile < 480px must collapse verbose Inspect Layout text label to crisp icon button');
+        assert.equal(mobileHome.inspectorTrigger?.ariaLabel, 'Inspect Layout');
+
+        assert.ok(mobilePlayer.scrollWidth <= mobilePlayer.innerWidth, `Mobile Player must have 0px overflow (${mobilePlayer.scrollWidth} > ${mobilePlayer.innerWidth})`);
+        assert.ok(mobilePlayer.heading && mobilePlayer.headingText.length > 0, 'Mobile Player route must render visible <h1> heading');
+        assert.ok(mobilePlayer.dock && mobilePlayer.bottomNav && mobilePlayer.player, 'Mobile Player must render dock, player, and bottom nav');
+        assert.equal(mobilePlayer.overlapsHeading, false, 'Mobile .devtools-dock must not overlap Player <h1> heading');
+        assert.equal(mobilePlayer.overlapsPlayer, false, 'Mobile .devtools-dock must not overlap <sbc-video-player>');
+        assert.equal(mobilePlayer.overlapsBottomNav, false, 'Mobile .devtools-dock must not overlap bottom nav on Player');
+        assert.ok(mobilePlayer.dock.bottom <= mobilePlayer.bottomNav.top, `Mobile Player .devtools-dock (${mobilePlayer.dock.bottom}) must sit above bottom nav (${mobilePlayer.bottomNav.top})`);
       } finally {
         chrome.kill('SIGKILL');
       }
