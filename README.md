@@ -2,14 +2,15 @@
 
 # Shared Browser Client Components
 
-**Part of the OpenClient Media Ecosystem — Zero-framework, strictly typed TypeScript Web Components, DI Backend Contract (`MediaBackendContract`), 14-target `DeviceContext` & production MSE/EME/Ad/QoE media pipeline**
+**Part of the OpenClient Media Ecosystem — Zero-framework Web Components authored in maximum-strict TypeScript (consumable by both plain JS and strict TS apps), DI Backend Contract (`MediaBackendContract`), 14-target `DeviceContext` & production MSE/EME/Ad/QoE media pipeline**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Zero React / Vue](https://img.shields.io/badge/Frameworks-0%20React%20%7C%200%20Vue-22c55e.svg)](#problems-solved)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![RFC v2.17: 42 Rules](https://img.shields.io/badge/RFC%20v2.17-42%20Rules-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
 [![Web Components: 66](https://img.shields.io/badge/Web%20Components-66%20sbc--*-0ea5e9.svg)](#66-modular-web-components--14-openwebclient-workspace-packages)
 [![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openwebclient%2F*-6366f1.svg)](#66-modular-web-components--14-openwebclient-workspace-packages)
-[![Tests: 332 Passing](https://img.shields.io/badge/Tests-332%2F332%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
+[![Tests: 336 Passing](https://img.shields.io/badge/Tests-336%2F336%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
 [![Coverage Gate](https://img.shields.io/badge/Coverage-94.0%25%20L%20%7C%2078.4%25%20B%20%7C%2087.4%25%20F-10b981.svg)](./docs/testing-and-ci.md)
 [![TV Core+Platform: 48.4 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Core%2BPlatform-48.4%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 
@@ -18,9 +19,9 @@
 </div>
 
 > [!TIP]
-> MIT-licensed, vendor-neutral ("OpenClient") library with **zero React and zero Vue** dependencies—try the **[live Workbench on GitHub Pages](https://openwebclient.github.io/openwebclient/)** or see **[`DEMO.md`](./DEMO.md)** for screenshots and 14-package `@openwebclient/*` publishing walkthroughs.
+> **Everyday Intuition First:** Think of OpenClient like **universal LEGO bricks built directly into every web browser and Smart TV**—no giant framework engine required. The library is **authored in maximum-strict TypeScript (consumable by both plain JS and strict TS apps)** under the MIT license. Try the **[live Workbench on GitHub Pages](https://openwebclient.github.io/openwebclient/)** (featuring a 1-click dismissible **3-step Interactive Guided Walkthrough**) or see **[`DEMO.md`](./DEMO.md)** for screenshots and 14-package `@openwebclient/*` walkthroughs.
 >
-> **Plain-Language Key Terms:** **Custom Elements (`sbc-*`)** = native browser HTML tags that work with zero framework runtime · **DI Backend Contract (`MediaBackendContract`)** = one shared interface letting you plug in Jellyfin, commercial OTT, or in-memory backends without touching UI code · **Zero-Platform-Awareness** = components read simple capability flags instead of checking `navigator.userAgent` or TV vendor globals · **MSE / EME / QoE** = browser adaptive video streaming (HLS/DASH), encrypted DRM playback, and playback quality telemetry.
+> **Plain-Language Key Terms:** **Custom Elements (`sbc-*`)** = native browser HTML tags with built-in style isolation (Shadow DOM) and zero React/Vue runtime · **DI Backend Contract (`MediaBackendContract`)** = Dependency Injection interface letting you plug in Jellyfin, commercial OTT, or in-memory backends without editing UI code · **LRUD** = Left/Right/Up/Down TV remote directional navigation · **SDUI** = Server-Driven UI layouts controlled remotely without waiting for app store reviews · **Zero-Platform-Awareness** = components read simple capability flags instead of checking `navigator.userAgent` or TV vendor globals · **MSE / EME / QoE** = Media Source Extensions (adaptive HLS/DASH video), Encrypted Media Extensions (DRM playback), and Quality of Experience telemetry.
 
 <details>
 <summary><b>Table of Contents</b></summary>
@@ -55,14 +56,18 @@ Multi-platform streaming clients routinely duplicate UI primitives, spatial navi
 
 ## Multi-Perspective Deep Dive & Cost-Benefit Analysis
 
-### Role-Based Evaluation Matrix (Product Designer · Staff Engineer · EM / PM · CTO)
+Different people evaluate a client platform through different lenses—a designer checks motion and breakpoints, a staff engineer checks TV memory leaks, a founder checks time-to-living-room, and a researcher checks formal invariants. In the live Workbench Home Overview, complete the 1-click dismissible **3-step Interactive Guided Walkthrough** (*Try the Cinema Player* → *Inspect Layout* → *Switch Role Perspective*) and switch across all **6 stakeholder tabs** in one calm panel:
+
+### Role-Based Evaluation Matrix (Product Designer · Staff Engineer · EM / PM · CTO · Founder / CEO · Academic / CS Researcher)
 
 | Perspective | Primary Evaluation Question | Concrete Architecture Proof in OpenClient | Live Verification Entry Point |
 | :--- | :--- | :--- | :--- |
 | **Product Designer** | *Can one design system feel cinema-grade on Desktop, Mobile, and 10ft Smart TV without broken breakpoints or motion hazards?* | 5 Shadow-DOM-piercing `--sbc-*` theme presets, RFC-005 Display Matrix (`top-bar`, `bottom-bar`, `top-bar-drawer`, `64px` TV rail), `<sbc-layout-inspector>` with 7 real `DeviceContext` chips + numeric `W×H` + `⇄ Rotate` + `0→1` scrub, and `canPlayAmbientPreview` automatically blocking video previews on `prefers-reduced-motion`, `saveData`, and low-RAM TVs. | Open Workbench → click **Inspect Layout** (or press `Shift+D`) → click **Run 0→1 Sweep** (`0` box leaks). |
-| **Staff Engineer** | *Will this survive strict TS, low-RAM Smart TV WebViews, and zero-leak multi-hour soak sessions?* | Zero React/Vue runtime, `48.43 KB` gzip `core + platform` (`<= 55 KB`), `<= 14` mounted DOM nodes on 10,000-item virtual rails, deterministic `BaseElement.disconnectedCallback()` + `teardownAmbientVideo()` (`pause` → remove `src` → `load()` → remove node), strict TS with `0` `any`/`@ts-ignore`, and ES2017 `./legacy` exports. | Run `npm run bench:tv && npm run test:coverage:gate && npm run rfc:score`. |
+| **Staff Engineer** | *Will this survive maximum-strict TS, plain JS consumers, low-RAM Smart TV WebViews, and multi-hour soak sessions?* | Authored in maximum-strict TypeScript (consumable by both plain JS and strict TS apps), zero React/Vue runtime, `48.43 KB` gzip `core + platform` (`<= 55 KB`), `<= 14` mounted DOM nodes on 10,000-item virtual rails, deterministic `BaseElement.disconnectedCallback()` + `teardownAmbientVideo()` (`pause` → remove `src` → `load()` → remove node), `0` `any`/`@ts-ignore`, and ES2017 `./legacy` exports. | Run `npm run bench:tv && npm run test:coverage:gate && npm run rfc:score`. |
 | **EM / PM** | *How fast do features ship across 14 platforms, and how do we contain regressions without 14-day TV store re-submissions?* | One codebase across Browser, Smart TV, and Console targets; Server-Driven UI (`<sbc-sdui-page>`) + live remote component kill-switches (`setComponentFeatureFlags`); shareable `?layout=&layoutW=&layoutH=` repro links; ephemeral per-PR HTTPS preview URLs (`build-once-spa`). | Switch presets in `<sbc-layout-inspector>` and copy the synced `?layout=` URL query. |
-| **CTO** | *What is the multi-year CapEx/OpEx leverage, vendor lock-in exposure, and governance posture?* | MIT-licensed W3C Custom Elements eliminate framework rewrite cycles; `MediaBackendContract` DI swaps Jellyfin, commercial OTT, or proprietary backends with `0` UI rewrites; OIDC federated npm publishing + RFC-001/005 CI compliance gates (`v2.16`) enforce org-wide standards automatically. | Run `npm run publish:plan` (`14/14` valid packages) & review `build-once-spa.config.ts`. |
+| **CTO** | *What is the multi-year CapEx/OpEx leverage, vendor lock-in exposure, and governance posture?* | MIT-licensed W3C Custom Elements eliminate framework rewrite cycles; `MediaBackendContract` DI swaps Jellyfin, commercial OTT, or proprietary backends with `0` UI rewrites; OIDC federated npm publishing + RFC `v2.17` (`42` rules) CI compliance gates enforce org-wide standards automatically. | Run `npm run publish:plan` (`14/14` valid packages) & review `build-once-spa.config.ts`. |
+| **Founder / CEO** | *Can one lean team launch Web, Mobile, Smart TV, and Console together without paying SDK taxes or 12-month TV delays?* | Single MIT codebase ships simultaneously across 14 OEM targets (`$0` proprietary SDK fees, `$252k–$396k/yr` avoided multi-OEM duplication); `< 60s` remote SDUI/kill-switch hotfixes protect retention; Sigstore npm provenance and automated CI gates de-risk enterprise due diligence. | Open the live Workbench Guided Walkthrough → test Cinema Player, Mobile/TV layout, and Role tabs in `< 30s`. |
+| **Academic / CS Researcher** | *Are the layout, virtualization, dependency-graph, and specification invariants formally bounded and reproducibly testable?* | Pure layout lattice function `f(DeviceContext, ContainerDimensions, Override) -> ResolvedDisplayLayout`; `O(1)` virtualized DOM bound (`<= 14` nodes @ `n = 10,000`); acyclic 14-package DAG (`npm run graph:impact`); deterministic 50-cycle soak proofs (`0` leaked `ObjectURL`s/decoders); `42` executable AST/semantic RFC `v2.17` rules verified in CI. | Run `npm run graph:impact -- packages/ui-kit/src/layout/displayMatrix.ts` & `npm run rfc:score`. |
 
 ### Quantitative & Qualitative Before-vs-After Cost-Benefit Analysis
 
@@ -85,7 +90,7 @@ Multi-platform streaming clients routinely duplicate UI primitives, spatial navi
 ```mermaid
 flowchart LR
     Core["Core Primitives (EventBus, Store, I18n, TCF/OneTrust Consent, Vendor Sinks, SW/SSR/WCAG, ThemeManager, Router)"] --> Media["Media & Ad Stack (Shaka MSE/EME, FairPlay/HDCP/Offline DRM, Tizen AVPlay, VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL, Trickplay, libass, QoE)"]
-    Platform["Platform Layer (14 Device Profiles, Input, SpatialNav, OEM Hooks/TTS, Tizen/webOS/Console IAP, Automation)"] --> Components["60 Modular Web Components (14 @openwebclient/* Packages)"]
+    Platform["Platform Layer (14 Device Profiles, Input, SpatialNav, OEM Hooks/TTS, Tizen/webOS/Console IAP, Automation)"] --> Components["66 Modular Web Components (14 @openwebclient/* Packages)"]
     Core --> Components
     Media --> Components
     Backend["Injected MediaBackendContract (OTT, Jellyfin REST + WebSocket /socket, InMemory + Retry/401)"] --> Components
@@ -114,8 +119,8 @@ npm run publish:packages  # Publishes new component package versions idempotentl
 npm run build           # Builds dist-lib/ + Workbench SPA + stamps version.json
 npm run bench:tv        # Enforces Smart TV gzipped bundle-size budgets across all domains & 66 Web Components
 npm run quality:check   # Enforces PR template quality contract via @build-once-spa/deploy-cli
-npm run rfc:score       # Scores PR diff against pinned RFC-001 v2.16 manifest (injectable --rfc-repo / --rfc-source)
-npm test                # Runs all 332 unit, contract, SDUI, Display Matrix/Inspector, ambient preview, TV budget & Chromium smoke tests
+npm run rfc:score       # Scores PR diff against pinned RFC v2.17 manifest (42 rules; injectable --rfc-repo / --rfc-source)
+npm test                # Runs all 336 unit, contract, SDUI, Display Matrix/Inspector, Guided Tour/6-Role, ambient preview, TV budget & Chromium smoke tests
 npm run dev:edge        # Serves Workbench SPA via build-once-spa-platform local edge simulator
 ```
 
@@ -149,7 +154,7 @@ All network adapters share `createJsonHttpClient` (`src/backend/httpClient.ts` +
 
 ## 66 Modular Web Components & 14 `@openwebclient/*` Workspace Packages
 
-Every workspace package under `packages/` ships its own standalone `README.md` with complete Configuration & Data Contract tables (`RFC-001 §10.10`):
+Every workspace package under `packages/` ships its own standalone `README.md` with complete Configuration & Data Contract tables ([RFC-001 Section 10.10 — Data Contract Hygiene](https://github.com/bbcawodu/engineering-rfcs)):
 
 | Workspace Package | Layer & Responsibility | Docs & Data Contract |
 | :--- | :--- | :--- |
