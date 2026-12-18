@@ -42,9 +42,21 @@ export function createPersistedStorage(options: {
     removeItem: (k) => { fallbackMap.delete(k); },
   };
 
-  const backend: StorageBackendLike =
-    options.backend ??
-    (typeof localStorage !== 'undefined' ? localStorage : memoryBackend);
+  function resolveSafeStorageBackend(): StorageBackendLike {
+    if (options.backend) return options.backend;
+
+    try {
+      if (typeof localStorage === 'undefined') return memoryBackend;
+      const probeKey = `${namespace}:__probe__`;
+      localStorage.setItem(probeKey, '1');
+      localStorage.removeItem(probeKey);
+      return localStorage;
+    } catch {
+      return memoryBackend;
+    }
+  }
+
+  const backend: StorageBackendLike = resolveSafeStorageBackend();
 
   const qualify = (key: string): string => `${namespace}:${key}`;
 

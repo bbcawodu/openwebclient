@@ -26,3 +26,11 @@ export {
   type AttachStreamOptions,
   type EngineFactoryFn,
 } from './streamLoader.ts';
+export {
+  attemptAutoplayWithFallback,
+  createGapJumpGuard,
+  createStallWatchdog,
+  type AutoplayAttemptResult,
+  type GapJumpGuard,
+  type StallWatchdog,
+} from './playbackResilience.ts';

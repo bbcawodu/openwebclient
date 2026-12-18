@@ -3,6 +3,13 @@ import type { DeviceContext } from '@openwebclient/platform/types';
 import type { ShakaModuleLike } from '../shaka/index.ts';
 import type { DrmConfigInput, StreamAdapterLike, VideoElementLike } from '@openwebclient/media-core/types';
 import { findBufferedGapJumpTarget } from './gapRecovery.ts';
+import {
+  attemptAutoplayWithFallback,
+  createGapJumpGuard,
+  createStallWatchdog,
+  resetVideoElementPipeline,
+  selectNativeVideoTextTrack,
+} from './playbackResilience.ts';
 import { createQosTracker } from './qosTracker.ts';
 import { attachStreamToVideo, type EngineFactoryFn } from './streamLoader.ts';
 
@@ -16,6 +23,9 @@ export interface CreateVideoElementDriverOptions {
   dashFactory?: EngineFactoryFn | null;
   hlsFactory?: EngineFactoryFn | null;
   useShakaByDefault?: boolean;
+  fallbackMutedAutoplay?: boolean;
+  maxGapJumpsPerWindow?: number;
+  stallTimeoutMs?: number;
 }
 
 export function createVideoElementDriver({
@@ -27,6 +37,9 @@ export function createVideoElementDriver({
   dashFactory = null,
   hlsFactory = null,
   useShakaByDefault = true,
+  fallbackMutedAutoplay = false,
+  maxGapJumpsPerWindow = 3,
+  stallTimeoutMs = 0,
 }: CreateVideoElementDriverOptions = {}) {
   if (!videoElement) {
     throw new Error('createVideoElementDriver requires a videoElement.');
@@ -41,7 +54,13 @@ export function createVideoElementDriver({
   };
 
   const qosTracker = createQosTracker({ eventBus });
+  const gapGuard = createGapJumpGuard({ maxJumps: maxGapJumpsPerWindow });
+  const stallWatchdog = createStallWatchdog({
+    timeoutMs: stallTimeoutMs,
+    onStallTimeout: (stalledAtSec) => eventBus?.emit('video:stall-timeout', { stalledAtSec }),
+  });
   let externalAdapter: StreamAdapterLike | null = null;
+  let lastProgressTime = -1;
 
   function checkAndRecoverGap(): number | null {
     const target = findBufferedGapJumpTarget(
@@ -49,21 +68,38 @@ export function createVideoElementDriver({
       video.currentTime || 0,
       profile.gapJumpToleranceSec,
     );
-    if (target === null) return null;
+    if (target === null || !gapGuard.allowJump()) return null;
     const from = video.currentTime || 0;
     video.currentTime = target;
     qosTracker.recordGapJump(from, target);
     return target;
   }
 
-  const onPlaying = (): void => qosTracker.recordPlaying();
-  const onWaiting = (): void => {
-    if (checkAndRecoverGap() === null) qosTracker.recordWaiting();
+  const onPlaying = (): void => {
+    stallWatchdog.clear();
+    gapGuard.reset();
+    qosTracker.recordPlaying();
   };
+
+  const onWaiting = (): void => {
+    if (checkAndRecoverGap() === null) {
+      qosTracker.recordWaiting();
+      stallWatchdog.arm(video.currentTime || 0);
+    }
+  };
+
+  const onPause = (): void => stallWatchdog.clear();
+
   const onTimeUpdate = (): void => {
+    const nowSec = video.currentTime || 0;
+    if (nowSec !== lastProgressTime) {
+      lastProgressTime = nowSec;
+      stallWatchdog.clear();
+    }
+
     if (eventBus) {
       eventBus.emit('video:timeupdate', {
-        currentTime: video.currentTime || 0,
+        currentTime: nowSec,
         duration: Number.isFinite(video.duration) ? video.duration : 0,
       });
     }
@@ -71,6 +107,8 @@ export function createVideoElementDriver({
 
   video.addEventListener?.('playing', onPlaying);
   video.addEventListener?.('waiting', onWaiting);
+  video.addEventListener?.('stalled', onWaiting);
+  video.addEventListener?.('pause', onPause);
   video.addEventListener?.('timeupdate', onTimeUpdate);
 
   async function loadStream({
@@ -101,35 +139,29 @@ export function createVideoElementDriver({
     qosTracker.setActiveEngine(attached.activeEngine);
     externalAdapter = attached.adapter;
 
-    if (autoplay && typeof video.play === 'function') {
-      await video.play().catch(() => undefined);
+    let autoplayResult = { started: false, mutedFallback: false, blockedReason: null as string | null };
+    if (autoplay) {
+      autoplayResult = await attemptAutoplayWithFallback(video, { eventBus, fallbackMutedAutoplay });
     }
-    return { activeEngine: attached.activeEngine, streamUrl, adapter: externalAdapter };
+    return { activeEngine: attached.activeEngine, streamUrl, adapter: externalAdapter, autoplay: autoplayResult };
   }
 
   function destroy(): void {
+    stallWatchdog.clear();
+    gapGuard.reset();
+
     video.removeEventListener?.('playing', onPlaying);
     video.removeEventListener?.('waiting', onWaiting);
+    video.removeEventListener?.('stalled', onWaiting);
+    video.removeEventListener?.('pause', onPause);
     video.removeEventListener?.('timeupdate', onTimeUpdate);
-
-    try {
-      video.pause?.();
-    } catch {
-      // Ignore synthetic mock video pause errors
-    }
 
     if (externalAdapter && typeof externalAdapter.destroy === 'function') {
       void externalAdapter.destroy();
       externalAdapter = null;
     }
 
-    try {
-      if ('src' in video) video.src = '';
-      (video as { removeAttribute?(name: string): void }).removeAttribute?.('src');
-      (video as { load?(): void }).load?.();
-    } catch {
-      // Ignore synthetic mock video reset errors
-    }
+    resetVideoElementPipeline(video);
   }
 
   return Object.freeze({
@@ -145,29 +177,14 @@ export function createVideoElementDriver({
     },
     selectAudioTrack: (lang: string) => externalAdapter?.selectAudioLanguage?.(lang),
     selectTextTrack: (lang: string) => {
-      if (externalAdapter?.selectTextTrack) {
-        externalAdapter.selectTextTrack(lang);
-        return;
-      }
-
-      const raw = (video as { textTracks?: ArrayLike<{ kind?: string; language?: string; label?: string; mode: string }> }).textTracks;
-      const list = Array.from(raw ?? []).filter((t) => !t.kind || t.kind === 'subtitles' || t.kind === 'captions');
-      if (!list.length) return;
-
-      const norm = (lang || '').toLowerCase();
-      const target = !norm || norm === 'off' ? null
-        : list.find((t) => String(t.language || '').toLowerCase() === norm || String(t.label || '').toLowerCase() === norm) ??
-          list.find((t) => String(t.language || '').toLowerCase().split('-')[0] === norm.split('-')[0]) ?? list[0];
-
-      for (const t of list) t.mode = t === target ? 'showing' : 'disabled';
+      if (externalAdapter?.selectTextTrack) externalAdapter.selectTextTrack(lang);
+      else selectNativeVideoTextTrack(video, lang);
     },
     getActiveAdapter: () => externalAdapter,
     async requestPictureInPicture(): Promise<boolean> {
-      if (typeof video.requestPictureInPicture === 'function') {
-        await video.requestPictureInPicture();
-        return true;
-      }
-      return false;
+      if (typeof video.requestPictureInPicture !== 'function') return false;
+      await video.requestPictureInPicture();
+      return true;
     },
     getQos: qosTracker.snapshot,
     destroy,

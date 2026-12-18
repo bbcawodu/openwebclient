@@ -26,3 +26,16 @@ export {
   type SpeechSynthesisLike,
   type TtsEngine,
 } from './ttsEngine.ts';
+export {
+  DEFAULT_TIZEN_MEDIA_KEYS,
+  registerTizenMediaKeys,
+  type TizenMediaKeyRegistration,
+  type TizenTvInputDeviceLike,
+} from './tizenKeyRegistration.ts';
+export {
+  createAppLifecycleGuard,
+  type AppLifecycleGuard,
+  type CreateAppLifecycleGuardOptions,
+  type LifecycleDocumentLike,
+  type LifecycleWindowLike,
+} from './appLifecycleGuard.ts';

@@ -8,7 +8,16 @@ export function bindVideoEvents({
   host: VideoPlayerHostLike;
   video: HTMLVideoElement;
 }): () => void {
+  const skippedSegmentKeys = new Set<string>();
+  let lastItemId = host._state.item?.id ?? null;
+
   function onTimeUpdate(): void {
+    const currentItemId = host._state.item?.id ?? null;
+    if (currentItemId !== lastItemId) {
+      skippedSegmentKeys.clear();
+      lastItemId = currentItemId;
+    }
+
     const pos = video.currentTime || 0;
     if (host._state.isLive && pos > 0 && (host._liveStartPosSec === null || host._liveStartPosSec === undefined)) {
       host._liveStartPosSec = pos;
@@ -20,10 +29,18 @@ export function bindVideoEvents({
 
     const segments = host._skipSegments ?? [];
     const activeSeg = segments.find((s) => pos >= s.startSec && pos < s.endSec) ?? null;
+    const segKey = activeSeg ? `${activeSeg.label}:${activeSeg.startSec}:${activeSeg.endSec}` : '';
 
-    if (activeSeg && host._autoSkipIntros && activeSeg.label.toLowerCase().includes('intro')) {
+    if (
+      activeSeg &&
+      host._autoSkipIntros &&
+      activeSeg.label.toLowerCase().includes('intro') &&
+      !skippedSegmentKeys.has(segKey)
+    ) {
+      skippedSegmentKeys.add(segKey);
       video.currentTime = activeSeg.endSec;
       host._state = { ...host._state, positionSec: activeSeg.endSec, durationSec: dur, activeSkipSegment: null };
+
       host.updateTimeline();
       host.updateStatusAndButtons();
       emitComponentEvent(host, 'sbc-auto-skip', { segment: activeSeg });
@@ -81,6 +98,13 @@ export function bindVideoEvents({
     });
   }
 
+  function onWaitingOrStalled(): void {
+    if (host._state.status !== 'ad-break' && host._state.status !== 'ended') {
+      host._state = { ...host._state, status: 'buffering' };
+      host.updateStatusAndButtons();
+    }
+  }
+
   function onError(): void {
     host._errorMessage =
       video.error?.message ||
@@ -91,7 +115,11 @@ export function bindVideoEvents({
   video.addEventListener('timeupdate', onTimeUpdate);
   video.addEventListener('loadedmetadata', onLoadedMetadata);
   video.addEventListener('play', onPlay);
+  video.addEventListener('playing', onPlay);
   video.addEventListener('pause', onPause);
+
+  video.addEventListener('waiting', onWaitingOrStalled);
+  video.addEventListener('stalled', onWaitingOrStalled);
   video.addEventListener('ended', onEnded);
   video.addEventListener('error', onError);
 
@@ -99,7 +127,11 @@ export function bindVideoEvents({
     video.removeEventListener('timeupdate', onTimeUpdate);
     video.removeEventListener('loadedmetadata', onLoadedMetadata);
     video.removeEventListener('play', onPlay);
+    video.removeEventListener('playing', onPlay);
     video.removeEventListener('pause', onPause);
+
+    video.removeEventListener('waiting', onWaitingOrStalled);
+    video.removeEventListener('stalled', onWaitingOrStalled);
     video.removeEventListener('ended', onEnded);
     video.removeEventListener('error', onError);
   };

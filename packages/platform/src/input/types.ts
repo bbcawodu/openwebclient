@@ -26,7 +26,8 @@ export interface FocusableEntry {
 export interface KeyEventLike {
   key?: string;
   keyCode?: number;
-  target?: EventTarget | { tagName?: string } | null;
+  isComposing?: boolean;
+  target?: EventTarget | { tagName?: string; isContentEditable?: boolean } | null;
 }
 
 /**
