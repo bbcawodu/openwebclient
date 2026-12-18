@@ -75,7 +75,8 @@ npm install @openwebclient/ui-kit
 
 - **Theme Slice Precedence (`composeTheme`):** Explicit `overrides.<slice>` fields > selected `THEME_PRESETS[themeOrId]` > `MIDNIGHT_CINEMA_THEME` (`'midnight-cinema'`). Under `@media (prefers-reduced-motion: reduce)`, `--sbc-duration-*` collapses to `1ms`, `--sbc-hover-lift` to `0px`, and `--sbc-hover-scale` to `1`.
 - **UI Mode Resolution (`resolveDeviceUiMode`):** `clientClass` in `['smart-tv', 'console']` → `'tv'` > `supportsTouch && !supportsPointer` or `targetId === 'mobile-web'` → `'mobile'` > `'desktop'`.
-- **Universal Teardown (`BaseElement.disconnectedCallback`):** Automatically runs registered cleanups, disconnects observers, clears timers, aborts `getCleanupSignal()`, pauses and clears `<video>`/`<audio>` `src` + calls `load()`, clears `<img>` textures, and decrements `getComponentMemoryStats().mountedCount`.
+- **Universal Teardown (`BaseElement.disconnectedCallback`):** Automatically runs registered cleanups, disconnects observers, clears timers, aborts `getCleanupSignal()`, strips `<video>`/`<audio>` `TextTrack` cues, pauses and clears `src` + calls `load()`, clears `<img>` textures, and decrements `getComponentMemoryStats().mountedCount`.
+- **Real-Time Component Kill-Switches (`setComponentFeatureFlags` + `BaseElement`):** Register `FeatureFlags` + `EventBus` via `setComponentFeatureFlags(flags, eventBus)` and set `kill-switch-key="<flag>"` (or static `killSwitchKey`) on any `<sbc-*>` element. Flipping the flag to `false` immediately sets `hidden = true` + `data-killed="true"`, runs `teardownMediaElements()`, emits `sbc-component-killed`, and invokes `onKillSwitchChange(killed)` with zero page reload.
 - **XSS & URL Safety:** All string interpolations pass through `escapeHtml()`, and CSS background URLs pass through `sanitizeCssUrl()`.
 
 ---
