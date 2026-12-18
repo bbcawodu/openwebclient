@@ -124,7 +124,9 @@ export interface ThemeDocumentLike {
 export interface ThemeTargetElementLike {
   readonly style?: {
     setProperty?: (name: string, value: string) => void;
+    removeProperty?: (name: string) => void;
   };
+  getAttribute?: (name: string) => string | null;
   setAttribute?: (name: string, value: string) => void;
   readonly ownerDocument?: ThemeDocumentLike | null;
 }

@@ -3,23 +3,29 @@ import { beforeEach, describe, it } from 'node:test';
 
 import {
   applyDeviceTargetPresentation,
+  applyDisplayTheme,
   applyTheme,
   composeTheme,
+  DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   DEFAULT_THEME_ID,
   DEVICE_TARGET_OPTIONS,
   formatDeviceCapabilitySummary,
   getActiveTheme,
   GOLDEN_WIND_THEME,
+  LIGHT_THEME_CSS_VARIABLES,
   listThemePresets,
   MIDNIGHT_CINEMA_THEME,
   OBSIDIAN_SKY_THEME,
   renderThemeStyleSheet,
   resetThemeManager,
   resolveDeviceUiMode,
+  resolveInitialTheme,
   resolveTheme,
+  SBC_LIGHT_THEME_CSS,
   SOLAR_ANIME_THEME,
   subscribeTheme,
   themeToCssVariables,
+  toggleTheme,
 } from '../theme/index.ts';
 
 describe('Granular Styling & Brand Theme Layer', () => {
@@ -143,5 +149,83 @@ describe('Granular Styling & Brand Theme Layer', () => {
     assert.equal(attrs.get('data-device-target'), 'tizen');
     assert.equal(props.get('--sbc-safe-area-inset'), '32px');
     assert.ok(formatDeviceCapabilitySummary({ targetId: 'tizen', label: 'Samsung Tizen', clientClass: 'smart-tv', safeAreaInsetPx: 32 }).includes('32px overscan'));
+  });
+
+  it('should resolve, apply, persist, and toggle Dark <-> Light display themes cleanly', () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+    };
+    const props = new Map<string, string>();
+    const attrs = new Map<string, string>();
+    const styles = new Map<string, { id: string; textContent: string }>();
+    const fakeRoot = {
+      style: {
+        setProperty: (k: string, v: string) => { props.set(k, v); },
+        removeProperty: (k: string) => { props.delete(k); },
+      },
+      getAttribute: (k: string) => attrs.get(k) ?? null,
+      setAttribute: (k: string, v: string) => { attrs.set(k, v); },
+      ownerDocument: {
+        getElementById: (id: string) => styles.get(id) ?? null,
+        createElement: () => ({ id: '', textContent: '' }),
+        head: { appendChild: (el: { id: string; textContent: string }) => { styles.set(el.id, el); } },
+      },
+    };
+
+    assert.equal(DEFAULT_DISPLAY_THEME_STORAGE_KEY, 'openclient-theme');
+    assert.ok(SBC_LIGHT_THEME_CSS.includes(':root[data-theme="light"], :host([data-theme="light"])'));
+    assert.equal(LIGHT_THEME_CSS_VARIABLES['--sbc-canvas'], '#f8fafc');
+    assert.equal(LIGHT_THEME_CSS_VARIABLES['--sbc-surface'], '#ffffff');
+    assert.equal(LIGHT_THEME_CSS_VARIABLES['--sbc-text'], '#0f172a');
+    assert.equal(LIGHT_THEME_CSS_VARIABLES['--sbc-glass'], 'rgba(255, 255, 255, 0.88)');
+    assert.equal(LIGHT_THEME_CSS_VARIABLES['--sbc-rim'], 'inset 0 1px 0 rgba(255, 255, 255, 0.9)');
+
+    // Fallback to prefers-color-scheme when storage is empty or blocked
+    assert.equal(resolveInitialTheme('custom-theme', { storage, matchMedia: () => ({ matches: false }) }), 'dark');
+    assert.equal(resolveInitialTheme('custom-theme', { storage, matchMedia: () => ({ matches: true }) }), 'light');
+    assert.equal(
+      resolveInitialTheme('custom-theme', {
+        storage: { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } },
+        matchMedia: () => ({ matches: true }),
+      }),
+      'light',
+    );
+
+    // Apply light display theme via both applyDisplayTheme and overloaded applyTheme
+    const lightMode = applyTheme('light', 'custom-theme', { storage, targetRoot: fakeRoot });
+    assert.equal(lightMode, 'light');
+    assert.equal(attrs.get('data-theme'), 'light');
+    assert.equal(props.get('color-scheme'), 'light');
+    assert.equal(props.get('--sbc-canvas'), '#f8fafc');
+    assert.equal(store.get('custom-theme'), 'light');
+    assert.equal(resolveInitialTheme('custom-theme', { storage, matchMedia: () => ({ matches: false }) }), 'light');
+    assert.ok(styles.get('sbc-display-theme-sheet')?.textContent?.includes('--sbc-canvas: #f8fafc;'));
+
+    // Switching brand preset while in light display mode preserves light surface tokens
+    applyTheme('solar-anime', undefined, fakeRoot);
+    assert.equal(props.get('--sbc-primary'), '#ff6b00');
+    assert.equal(props.get('--sbc-canvas'), '#f8fafc');
+
+    // Toggle light -> dark removes light inline overrides and persists dark
+    const toggledDark = toggleTheme('custom-theme', { storage, targetRoot: fakeRoot });
+    assert.equal(toggledDark, 'dark');
+    assert.equal(attrs.get('data-theme'), 'dark');
+    assert.equal(props.get('color-scheme'), 'dark');
+    assert.equal(props.has('--sbc-canvas'), false);
+    assert.equal(store.get('custom-theme'), 'dark');
+
+    // Toggle dark -> light and applyDisplayTheme dark with explicit darkFallbackVariables
+    assert.equal(toggleTheme('custom-theme', { storage, targetRoot: fakeRoot }), 'light');
+    assert.equal(
+      applyDisplayTheme('dark', 'custom-theme', {
+        storage,
+        targetRoot: fakeRoot,
+        darkFallbackVariables: { '--sbc-canvas': '#0b0c10' },
+      }),
+      'dark',
+    );
+    assert.equal(props.get('--sbc-canvas'), '#0b0c10');
   });
 });

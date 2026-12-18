@@ -18,23 +18,23 @@ nav::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
 .nav-links{display:flex;flex-direction:column;gap:.2rem;min-width:0}
 nav button[data-path],.more-toggle{position:relative;display:inline-flex;align-items:center;gap:.62rem;text-align:start;padding:.6rem .78rem;border-radius:var(--sbc-radius-sm,8px);background:transparent;color:var(--sbc-text-secondary,#cbd2dc);border:1px solid transparent;cursor:pointer;font-family:inherit;font-weight:500;font-size:.88rem;white-space:nowrap;transition:background 140ms ease,color 140ms ease,border-color 140ms ease}
 nav button[data-path] .ico{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;opacity:.82}
-nav button[data-path].active{background:rgba(255,255,255,.1);color:var(--sbc-text,#f5f7fa);font-weight:700;border-color:rgba(255,255,255,.14)}
+nav button[data-path].active{background:var(--sbc-surface-hover,rgba(255,255,255,.1));color:var(--sbc-text,#f5f7fa);font-weight:700;border-color:var(--sbc-border-strong,rgba(255,255,255,.14))}
 nav button[data-path].active .ico{opacity:1;color:var(--sbc-primary,#e50914)}
-nav button[data-path]:hover,.more-toggle:hover{background:rgba(255,255,255,.06);color:var(--sbc-text,#f5f7fa)}
+nav button[data-path]:hover,.more-toggle:hover{background:var(--sbc-surface-hover,rgba(255,255,255,.06));color:var(--sbc-text,#f5f7fa)}
 nav button[data-path]:active,.more-toggle:active,.menu-btn:active,.close-btn:active{transform:scale(.975)}
 nav button[data-path]:focus-visible,.more-toggle:focus-visible{outline:none;border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px rgba(255,255,255,.85))}
 .more-wrap{position:relative;display:none}
-.more-panel{display:none;position:absolute;top:calc(100% + 8px);inset-inline-start:0;min-width:210px;padding:.42rem;border-radius:12px;background:rgba(16,18,25,.96);border:1px solid rgba(255,255,255,.12);box-shadow:0 22px 48px rgba(0,0,0,.72);backdrop-filter:blur(18px);flex-direction:column;gap:.18rem;z-index:60}
+.more-panel{display:none;position:absolute;top:calc(100% + 8px);inset-inline-start:0;min-width:210px;padding:.42rem;border-radius:12px;background:var(--sbc-surface,rgba(16,18,25,.96));border:1px solid var(--sbc-border-strong,rgba(255,255,255,.12));box-shadow:0 22px 48px rgba(0,0,0,.35);backdrop-filter:blur(18px);flex-direction:column;gap:.18rem;z-index:60}
 .more-wrap[data-open="true"] .more-panel{display:flex}
 .actions-slot{display:none;align-items:center;gap:.55rem;margin-inline-start:auto;flex-shrink:0}
 :host([layout="top-bar"]){position:sticky;top:0;z-index:50;width:100%}
-:host([layout="top-bar"]) nav{flex-direction:row;align-items:center;gap:1rem;height:62px;min-width:0;width:100%;padding:0 2rem;border-inline-end:none;border-bottom:1px solid var(--sbc-border,rgba(255,255,255,.08));background:linear-gradient(180deg,rgba(11,12,16,.92) 0%,rgba(11,12,16,.74) 100%)}
+:host([layout="top-bar"]) nav{flex-direction:row;align-items:center;gap:1rem;height:62px;min-width:0;width:100%;padding:0 2rem;border-inline-end:none;border-bottom:1px solid var(--sbc-border,rgba(255,255,255,.08));background:var(--sbc-surface-glass,linear-gradient(180deg,rgba(11,12,16,.92) 0%,rgba(11,12,16,.74) 100%))}
 :host([layout="top-bar"]) .brand{padding:0;margin:0 .5rem 0 0;border-bottom:none}
 :host([layout="top-bar"]) .brand-sub{display:none}
 :host([layout="top-bar"]) .nav-links{flex-direction:row;align-items:center;gap:.18rem}
 :host([layout="top-bar"]) .nav-links>button[data-path]{padding:.46rem .72rem;border-radius:999px;font-size:.86rem}
 :host([layout="top-bar"]) .nav-links>button[data-path] .ico{display:none}
-:host([layout="top-bar"]) .nav-links>button[data-path].active{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16)}
+:host([layout="top-bar"]) .nav-links>button[data-path].active{background:var(--sbc-surface-hover,rgba(255,255,255,.12));border-color:var(--sbc-border-strong,rgba(255,255,255,.16))}
 :host([layout="top-bar"]) .more-wrap{display:inline-flex}
 :host([layout="top-bar"]) .actions-slot{display:inline-flex}
 :host([layout="rail"]){width:72px;flex-shrink:0}

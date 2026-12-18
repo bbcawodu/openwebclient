@@ -98,13 +98,28 @@ describe('[SPEC-LAY-002] <sbc-layout-inspector> 4-Control Display Matrix DevTool
       assert.equal(ctrl.getLayout().containerHeight, 390);
       assert.equal(ctrl.getLayout().mode, 'mobile-landscape');
 
-      // Control 3: Continuous 0 -> 1 scrub bar
+      // Control 3: Continuous 0 -> 1 scrub bar preserves exact <input> node reference across sequential drags
       const scaleInput = mounted.root.querySelector('input[data-control="scale"]');
       assert.ok(scaleInput);
+      scaleInput.value = '0.1';
+      scaleInput.dispatchEvent({ type: 'input' });
+      assert.equal(mounted.root.querySelector('input[data-control="scale"]'), scaleInput, 'First input event must NOT destroy slider node');
+      assert.equal(ctrl.getLayout().mode, 'mobile-compact');
+      assert.equal(mounted.root.querySelector('[data-readout="mode"]')?.textContent, 'mobile-compact');
+
+      scaleInput.value = '0.5';
+      scaleInput.dispatchEvent({ type: 'input' });
+      assert.equal(mounted.root.querySelector('input[data-control="scale"]'), scaleInput, 'Mid-drag input event must preserve slider node');
+      assert.equal(ctrl.getLayout().mode, 'desktop-standard');
+      assert.equal(mounted.root.querySelector('[data-readout="mode"]')?.textContent, 'desktop-standard');
+
       scaleInput.value = '0.95';
       scaleInput.dispatchEvent({ type: 'input' });
+      assert.equal(mounted.root.querySelector('input[data-control="scale"]'), scaleInput, 'Final drag input event must preserve slider node');
       assert.equal(ctrl.getLayout().mode, 'desktop-wide');
       assert.equal(ctrl.getLayout().overrideSource, 'scale');
+      assert.equal(mounted.root.querySelector('[data-readout="mode"]')?.textContent, 'desktop-wide');
+      assert.match(mounted.root.querySelector('[data-readout="scale"]')?.textContent ?? '', /^0\.95 · /);
 
       // Control 1: Toggle Strict Binding (Auto) back on
       const strictInput = mounted.root.querySelector('input[data-control="strict"]');
