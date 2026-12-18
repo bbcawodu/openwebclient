@@ -8,6 +8,7 @@ export * from './jellyfin/index.ts';
 export * from './network/index.ts';
 export * from './playback/index.ts';
 export * from './plugins/index.ts';
+export * from './prefetch/index.ts';
 export * from './selectors/index.ts';
 export * from './subtitleParser.ts';
 export * from './syncPlayController.ts';

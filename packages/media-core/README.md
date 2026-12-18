@@ -62,6 +62,8 @@ npm install @openwebclient/media-core
 | `buildBifBuffer(frames, options)` | `timestampMultiplierMs` | `number` | `1000` | Milliseconds per frame index in generated binary `.bif` header. |
 | `ResolveNetworkStreamOptions` | `streamGatewayUrl` | `string \| null` | `undefined` | HTTP(S) HLS/DASH remux gateway template (replaces `{url}` or appends `?source=<encoded>`). |
 | `ResolveNetworkStreamOptions` | `autoplay` / `origin` | `boolean` / `string \| null` | `false` / `undefined` | Controls YouTube privacy-enhanced iframe embed parameters. |
+| `PrefetchCoordinatorOptions` (`createPrefetchCoordinator`) | `dwellMs` / `ttlMs` / `maxPreconnectOrigins` | `number` / `number` / `number` | `180` / `30000` / `6` | Dwell debounce before focus-intent prefetching (zero fetches during fast D-pad scrolling), LRU freshness TTL, and deduplicated `<link rel="preconnect">` origin cap. |
+| `PrefetchCoordinatorOptions` (`createPrefetchCoordinator`) | `lowMemoryMode` / `maxBytes` | `boolean` / `number` | `false` / `4 MB` (TV) or `16 MB` (desktop) | Strictly bounds LRU cache bytes (`createBoundedPrefetchCache`) evicting oldest entries on overflow and cancelling in-flight focus fetches via `AbortController` on blur/destroy. |
 
 ### Resolution Precedence & Failure Modes
 
