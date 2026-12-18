@@ -33,7 +33,7 @@
 - [Getting Started](#getting-started)
 - [Backend Dependency Injection (`src/backend/`)](#backend-dependency-injection-srcbackend)
 - [Production Media, Ad & Telemetry Stack (`src/media/`)](#production-media-ad--telemetry-stack-srcmedia)
-- [66 Modular Web Components & 14 `@openwebclient/*` Workspace Packages](#66-modular-web-components--14-openwebclient-workspace-packages)
+- [67 Modular Web Components & 14 `@openwebclient/*` Workspace Packages](#67-modular-web-components--14-openwebclient-workspace-packages)
 - [Smart TV Performance & Zero-Leak Benchmarks (`npm run bench:tv`)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 - [Supported Platforms & Browsers](#supported-platforms--browsers)
 - [Strict Delegation to `build-once-spa-platform`](#strict-delegation-to-build-once-spa-platform)
@@ -47,7 +47,7 @@
 
 Multi-platform streaming clients routinely duplicate UI primitives, spatial navigation, DRM/MSE recovery, ad tracking, and API adapters across separate Web, Smart TV, and Console codebases:
 
-- **Framework lock-in & TV memory overhead:** Heavy virtual-DOM frameworks inflate bundle size and heap usage on low-RAM Smart TV WebViews (Tizen, webOS, VIDAA). This library ships **66 small, composable zero-framework Web Components** across **14 independently installable npm packages**, including a virtualized `sbc-recycler-rail` for 10,000+ item catalogs, live `<sbc-layout-inspector>` RFC-005 container debugging, and strictly gated muted ambient video previews (`canPlayAmbientPreview`).
+- **Framework lock-in & TV memory overhead:** Heavy virtual-DOM frameworks inflate bundle size and heap usage on low-RAM Smart TV WebViews (Tizen, webOS, VIDAA). This library ships **67 small, composable zero-framework Web Components** across **14 independently installable npm packages**, including a virtualized `sbc-recycler-rail` for 10,000+ item catalogs, mount-once `PatchableElement` + `<sbc-slider>`, live `<sbc-layout-inspector>` RFC-005 container debugging, and strictly gated muted ambient video previews (`canPlayAmbientPreview`).
 - **Vendor-coupled backend calls:** Components hardcoding a single REST API cannot run against both commercial SVOD/OTT backends and self-hosted Jellyfin servers. Every controller consumes an injected `MediaBackendContract`.
 - **Fragmented playback, ad & QoE stacks:** Unifying DASH/HLS playback, Widevine/PlayReady/FairPlay EME, VAST/SSAI ad guardrails, BIF thumbnail scrubbing, concurrent-stream leases, and unload-safe QoE beacons prevents regressions across 14 target devices.
 - **Re-implemented deployment plumbing:** Rather than duplicating base-path routing, subpath deep links, or PR preview gates, all runtime and CI/CD platform concerns delegate directly to [`build-once-spa-platform`](https://github.com/build-once-spa/Build-Once-SPA-Platform).
@@ -90,7 +90,7 @@ Different people evaluate a client platform through different lenses—a designe
 ```mermaid
 flowchart LR
     Core["Core Primitives (EventBus, Store, I18n, TCF/OneTrust Consent, Vendor Sinks, SW/SSR/WCAG, ThemeManager, Router)"] --> Media["Media & Ad Stack (Shaka MSE/EME, FairPlay/HDCP/Offline DRM, Tizen AVPlay, VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL, Trickplay, libass, QoE)"]
-    Platform["Platform Layer (14 Device Profiles, Input, SpatialNav, OEM Hooks/TTS, Tizen/webOS/Console IAP, Automation)"] --> Components["66 Modular Web Components (14 @openwebclient/* Packages)"]
+    Platform["Platform Layer (14 Device Profiles, Input, SpatialNav, OEM Hooks/TTS, Tizen/webOS/Console IAP, Automation)"] --> Components["67 Modular Web Components (14 @openwebclient/* Packages)"]
     Core --> Components
     Media --> Components
     Backend["Injected MediaBackendContract (OTT, Jellyfin REST + WebSocket /socket, InMemory + Retry/401)"] --> Components
@@ -117,7 +117,7 @@ npm run publish:plan      # Topologically plans component package publishing via
 npm run publish:dry-run   # Runs npm publish --dry-run against an injectable registry (NPM_REGISTRY_URL)
 npm run publish:packages  # Publishes new component package versions idempotently to NPM_REGISTRY_URL
 npm run build           # Builds dist-lib/ + Workbench SPA + stamps version.json
-npm run bench:tv        # Enforces Smart TV gzipped bundle-size budgets across all domains & 66 Web Components
+npm run bench:tv        # Enforces Smart TV gzipped bundle-size budgets across all domains & 67 Web Components
 npm run quality:check   # Enforces PR template quality contract via @build-once-spa/deploy-cli
 npm run rfc:score       # Scores PR diff against pinned RFC v2.17 manifest (42 rules; injectable --rfc-repo / --rfc-source)
 npm test                # Runs all 336 unit, contract, SDUI, Display Matrix/Inspector, Guided Tour/6-Role, ambient preview, TV budget & Chromium smoke tests
@@ -152,7 +152,7 @@ All network adapters share `createJsonHttpClient` (`src/backend/httpClient.ts` +
 
 ---
 
-## 66 Modular Web Components & 14 `@openwebclient/*` Workspace Packages
+## 67 Modular Web Components & 14 `@openwebclient/*` Workspace Packages
 
 Every workspace package under `packages/` ships its own standalone `README.md` with complete Configuration & Data Contract tables ([RFC-001 Section 10.10 — Data Contract Hygiene](https://github.com/bbcawodu/engineering-rfcs)):
 
@@ -186,7 +186,7 @@ Measured directly from compiled `packages/*/dist/` ES modules via `zlib.gzipSync
 | **`core + platform`** *(combined runtime foundation)* | **48.43 KB gzip** | `<= 55 KB` | Pass |
 | **`backend-*`** *(32 files — Contract, OTT, Jellyfin REST + `/socket`, InMemory)* | **24.69 KB gzip** *(109.17 KB raw)* | Tracked | Pass |
 | **`media-*`** *(81 files — Shaka/MSE, Multi-CDN/ABR, Prefetch, FairPlay, VAST/VMAP/IMA/OMID, BIF, JASSUB, CBZ/EPUB/PDF)* | **42.99 KB gzip** *(178.68 KB raw)* | Tracked | Pass |
-| **`ui-*` + `all`** *(132 files — all 66 zero-framework `sbc-*` Web Components + Display Matrix + Layout Inspector)* | **102.97 KB gzip** *(457.55 KB raw)* | Tracked | Pass |
+| **`ui-*` + `all`** *(134 files — all 67 zero-framework `sbc-*` Web Components + Display Matrix + Layout Inspector)* | **102.97 KB gzip** *(457.55 KB raw)* | Tracked | Pass |
 | **Full Library** *(all 363 files across 14 packages, 0 React / 0 Vue)* | **217.39 KB gzip** *(956.27 KB raw)* | `<= 230 KB` | Pass |
 | **10,000-Item Recycler Window (`computeVirtualWindow`)** | **`<= 14` DOM nodes** across 50 scroll hops | `<= 14 nodes` | Pass |
 | **BIF Scrubbing & `JASSUB` Worker Teardown (50 Cycles)** | **`0` leaked ObjectURLs / `1` worker dispose on disconnect** | `0` leaks | Pass |

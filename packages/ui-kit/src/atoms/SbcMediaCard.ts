@@ -23,13 +23,13 @@ export interface MediaCardData {
 const CARD_STYLES = `
 .card{position:relative;overflow:hidden;width:100%;text-align:start;background:var(--sbc-surface,#14161d);border:1px solid var(--sbc-border,rgba(255,255,255,.08));border-radius:var(--sbc-radius-md,10px);padding:.9rem;color:var(--sbc-text,#f5f7fa);cursor:pointer;font-family:var(--sbc-font-sans,system-ui,sans-serif);display:grid;gap:.32rem;transition:transform var(--sbc-duration-fast,140ms) var(--sbc-ease-spring,ease),border-color var(--sbc-duration-fast,140ms) ease,box-shadow var(--sbc-duration-fast,140ms) ease}
 .card:focus-visible,.card:hover{border-color:var(--sbc-border-accent,#fff);outline:none;transform:translateY(-3px);box-shadow:var(--sbc-card-hover-shadow,0 18px 36px rgba(0,0,0,.72))}
-.media-box{position:relative;aspect-ratio:16/9;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.04);margin-bottom:.35rem}
+.media-box{position:relative;aspect-ratio:16/9;border-radius:7px;overflow:hidden;background:var(--sbc-tint-subtle, rgba(255,255,255,.04));margin-bottom:.35rem}
 .poster,.preview-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .preview-video{z-index:1;opacity:.96}
-.badge{display:inline-block;width:fit-content;font-size:.68rem;font-weight:700;letter-spacing:.08em;background:rgba(255,255,255,.06);color:var(--sbc-text-secondary,#cbd2dc);border:1px solid var(--sbc-border,rgba(255,255,255,.1));padding:.14rem .48rem;border-radius:4px}
+.badge{display:inline-block;width:fit-content;font-size:.68rem;font-weight:700;letter-spacing:.08em;background:var(--sbc-tint-subtle, rgba(255,255,255,.06));color:var(--sbc-text-secondary,#cbd2dc);border:1px solid var(--sbc-border,rgba(255,255,255,.1));padding:.14rem .48rem;border-radius:4px}
 .title{font-weight:700;font-size:.94rem}
 .meta{font-size:.78rem;color:var(--sbc-text-muted,#8b93a4)}
-.bar{height:3px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden;margin-top:.25rem}
+.bar{height:3px;background:var(--sbc-tint-hover, rgba(255,255,255,.14));border-radius:999px;overflow:hidden;margin-top:.25rem}
 .fill{height:100%;background:var(--sbc-primary,#e50914)}
 `;
 

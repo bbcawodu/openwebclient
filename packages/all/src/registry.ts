@@ -15,6 +15,7 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-spinner': Atoms.SbcSpinner,
   'sbc-empty-state': Atoms.SbcEmptyState,
   'sbc-qr-code': Atoms.SbcQrCode,
+  'sbc-slider': Atoms.SbcSlider,
   'sbc-media-card': Atoms.SbcMediaCard,
   'sbc-pagination-bar': Atoms.SbcPaginationBar,
   'sbc-confirm-dialog': Atoms.SbcConfirmDialog,

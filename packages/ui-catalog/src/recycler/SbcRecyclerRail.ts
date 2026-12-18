@@ -86,7 +86,7 @@ h3{margin:0;font-size:1rem;color:var(--sbc-text)}
 .track{position:relative;height:100%;width:${win.totalWidthPx}px}
 .window{position:absolute;top:0;inset-inline-start:${win.offsetPx}px;display:flex;gap:12px}
 .card{width:${this._itemWidth - 12}px;height:96px;text-align:start;background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:10px;padding:.75rem;color:var(--sbc-text);cursor:pointer;flex-shrink:0}
-.card:hover{background:var(--sbc-surface-alt);border-color:rgba(255,255,255,.28);transform:translateY(-1px)}
+.card:hover{background:var(--sbc-surface-alt);border-color:var(--sbc-border-hover, rgba(255,255,255,.28));transform:translateY(-1px)}
 .title{font-weight:700;font-size:.86rem;margin-bottom:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta{font-size:.74rem;color:var(--sbc-text-muted)}
 </style><section><div class="head"><h3>${escapeHtml(this._title)}</h3><span class="stats">Mounted ${slice.length} / ${this._items.length} nodes${this._reclaimed ? ' (reclaimed)' : ''}</span></div><div class="viewport"><div class="track"><div class="window">${slice.map((item) => `<button type="button" class="card" data-focusable="true" data-id="${escapeHtml(item.id)}"><div class="title">${escapeHtml(item.title)}</div><div class="meta">${escapeHtml(item.kind || 'MEDIA')} · ${escapeHtml(item.rating || 'NR')}</div></button>`).join('')}</div></div></div></section>`;

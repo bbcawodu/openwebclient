@@ -29,13 +29,13 @@ const SEARCH_CSS = `${SBC_INTERACTIVE_CSS}
 .ico{position:absolute;inset-inline-start:.85rem;display:inline-flex;color:var(--sbc-text-muted);pointer-events:none}
 input{width:100%;padding:.65rem 2.5rem;border-radius:999px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface);color:var(--sbc-text);font:500 .92rem/1.3 inherit}
 .kbd-hint,.clear-btn{position:absolute;inset-inline-end:.6rem;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font:700 .72rem/1 var(--sbc-font-mono,monospace)}
-.kbd-hint{padding:.2rem .4rem;color:var(--sbc-text-muted);background:rgba(255,255,255,.06);border:1px solid var(--sbc-border);pointer-events:none}
-.clear-btn{width:24px;height:24px;border:1px solid var(--sbc-border);background:rgba(255,255,255,.08);color:var(--sbc-text-secondary);cursor:pointer}
-.clear-btn:hover{background:rgba(255,255,255,.18);color:#fff}
+.kbd-hint{padding:.2rem .4rem;color:var(--sbc-text-muted);background:var(--sbc-tint-subtle, rgba(255,255,255,.06));border:1px solid var(--sbc-border);pointer-events:none}
+.clear-btn{width:24px;height:24px;border:1px solid var(--sbc-border);background:var(--sbc-tint-subtle, rgba(255,255,255,.08));color:var(--sbc-text-secondary);cursor:pointer}
+.clear-btn:hover{background:var(--sbc-tint-hover, rgba(255,255,255,.18));color:#fff}
 .meta{font-size:.76rem;font-weight:600;color:var(--sbc-text-muted);font-variant-numeric:tabular-nums}
 .results{display:flex;flex-wrap:wrap;gap:.55rem}
 button.item{padding:.55rem .9rem;border-radius:10px;border:1px solid var(--sbc-border);background:var(--sbc-surface-alt);color:var(--sbc-text);font:600 .86rem/1.2 inherit;cursor:pointer}
-button.item:hover{background:var(--sbc-surface-elevated);border-color:rgba(255,255,255,.28);transform:translateY(-1px)}
+button.item:hover{background:var(--sbc-surface-elevated);border-color:var(--sbc-border-hover, rgba(255,255,255,.28));transform:translateY(-1px)}
 `;
 
 export class SbcSearchView extends BaseElement {

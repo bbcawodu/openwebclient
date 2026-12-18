@@ -73,6 +73,7 @@ export function bindContainerDisplayMatrix(
   deviceContext: DisplayDeviceInput | (() => DisplayDeviceInput),
   options: ContainerDisplayMatrixOptions = {},
 ): ContainerDisplayMatrixController {
+  const initialDev = deviceContext;
   let dev = deviceContext;
   let strict = options.strictBinding;
   let mode: DisplayLayoutMode | null = options.overrideMode ?? null;
@@ -104,9 +105,9 @@ export function bindContainerDisplayMatrix(
 
   return {
     getLayout: () => cur,
-    setStrictBinding: (on) => ((strict = Boolean(on)), on && ((mode = null), (scale = null), (dimsOverride = null)), (cur = evalLayout(true))),
+    setStrictBinding: (on) => ((strict = Boolean(on)), on && ((mode = null), (scale = null), (dimsOverride = null), (dev = initialDev)), (cur = evalLayout(true))),
     setOverrideMode: (m) => ((mode = m), m !== null && ((scale = null), (dimsOverride = null), (strict = false)), (cur = evalLayout(true))),
-    setOverrideScale: (s) => ((scale = s), s !== null && ((mode = null), (dimsOverride = null), (strict = false)), (cur = evalLayout(true))),
+    setOverrideScale: (s) => ((scale = s), (dev = initialDev), s !== null && ((mode = null), (dimsOverride = null), (strict = false)), (cur = evalLayout(true))),
     setOverrideDimensions: (d) => ((dimsOverride = d), d !== null && ((mode = null), (scale = null), (strict = false)), (cur = evalLayout(true))),
     setDeviceContext: (d) => ((dev = d), (cur = evalLayout(true))),
     refresh: () => (cur = evalLayout(true)),

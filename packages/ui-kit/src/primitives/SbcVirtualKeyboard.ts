@@ -13,7 +13,7 @@ export class SbcVirtualKeyboard extends BaseElement {
     root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
 .grid{display:grid;grid-template-columns:repeat(9,minmax(30px,1fr));gap:4px;max-width:420px;font-family:var(--sbc-font-sans,system-ui,sans-serif)}
 button{padding:.45rem;border-radius:6px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);cursor:pointer;font-weight:600}
-button:hover{background:var(--sbc-surface-elevated);border-color:rgba(255,255,255,.28)}
+button:hover{background:var(--sbc-surface-elevated);border-color:var(--sbc-border-hover, rgba(255,255,255,.28))}
 .wide{grid-column:span 3;background:var(--sbc-surface)}
 </style><div class="grid">${KEYBOARD_CHARS.map((k) => `<button type="button" data-key="${k}">${k}</button>`).join('')}<button type="button" class="wide" data-key="SPACE">Space</button><button type="button" class="wide" data-key="BACKSPACE">Delete</button><button type="button" class="wide" data-key="CLEAR">Clear</button></div>`;
 
