@@ -2,12 +2,12 @@
 
 # Visual Walkthrough & Demo Guide
 
-**`shared-browser-client-components` — Zero-framework Web Components (60 `sbc-*`), dual-backend DI (OTT & Jellyfin), 14 granular `@openwebclient/*` packages & build-once subpath verification**
+**`shared-browser-client-components` — Zero-framework Web Components (66 `sbc-*`), RFC-005 Display Matrix & `<sbc-layout-inspector>`, gated ambient previews, dual-backend DI (OTT & Jellyfin), 14 granular `@openwebclient/*` packages & build-once subpath verification**
 
 [![Library README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](./README.md)
-[![Web Components: 64](https://img.shields.io/badge/Web%20Components-64%20sbc--*-22c55e.svg)](#demo-1--workbench-spa-on--vs-subpath-pr-preview)
-[![Packages: 15](https://img.shields.io/badge/Packages-15%20%40openwebclient%2F*-6366f1.svg)](#demo-3--14-granular-openwebclient-packages--topological-publishing)
-[![Tests: 263 Passing](https://img.shields.io/badge/Tests-263%2F263%20Passing-22c55e.svg)](#optional-live-runbook)
+[![Web Components: 66](https://img.shields.io/badge/Web%20Components-66%20sbc--*-22c55e.svg)](#demo-1--workbench-spa-on--vs-subpath-pr-preview)
+[![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openwebclient%2F*-6366f1.svg)](#demo-3--14-granular-openwebclient-packages--topological-publishing)
+[![Tests: 332 Passing](https://img.shields.io/badge/Tests-332%2F332%20Passing-22c55e.svg)](#optional-live-runbook)
 
 **Jump to:** &nbsp; [**🏠 README →**](./README.md) &nbsp;·&nbsp; [**☁️ Sky-High Boundary Matrix →**](#sky-high-control-plane-overview-boundary-proof-matrix) &nbsp;·&nbsp; [**✅ Coverage Matrix →**](#coverage-matrix-happy-paths--sad-paths) &nbsp;·&nbsp; [**🧩 Demo 1: Workbench →**](#demo-1--workbench-spa-on--vs-subpath-pr-preview) &nbsp;·&nbsp; [**🛠 Live Runbook →**](#optional-live-runbook)
 
@@ -18,14 +18,18 @@
 
 ## Sky-High Control-Plane Overview (Boundary Proof Matrix)
 
-To make architectural boundaries immediately verifiable rather than abstract, inspect all **4 isolation planes** across the 61 `sbc-*` components from a system-wide view first, then isolate any individual boundary via the live Workbench (`https://openwebclient.github.io/openwebclient/`) or automated probes:
+To make architectural boundaries immediately verifiable rather than abstract, inspect all **4 isolation planes** across the 66 `sbc-*` components from a system-wide view first, then isolate any individual boundary via the live Workbench (`https://openwebclient.github.io/openwebclient/`), the progressive-disclosure **`<sbc-layout-inspector>`** (`Shift+D` / **Inspect Layout**), or automated probes:
 
 | Boundary Plane | Stage 1: Sky-High Baseline (All Targets / Roles) | Stage 2: Isolated Scope Projection | Stage 3: Active Adversarial Probe (`ALLOW` vs. `DENY`) | Stage 4: Plain-Language Blast-Radius Contrast |
 | :--- | :--- | :--- | :--- | :--- |
 | **Zero-Platform-Awareness (`platform/` vs. `components/`)** | All 7 device profiles (`Desktop`, `Mobile`, `Tizen`, `webOS`, `VIDAA`, `PlayStation`, `Xbox`) declared in one capability matrix | Switch active `DeviceContext` in Dev Tools → UI adapts LRUD focus, layout, and codecs via capability flags only | AST lint rejects `navigator.userAgent` / vendor globals outside `platform/` (`0` violations) | Naive `if (isTizen)` scattered across UI breaks SSR, unit tests, and every new OEM port |
 | **Dual-Backend DI (`MediaBackendContract`)** | Both `Jellyfin REST + /socket` and `Commercial OTT / SVOD` + `InMemory` share identical UI components | Swap backend adapter via Dev Tools → navigation rail, paywall/plans, Admin Console, and playback dynamically project allowed capabilities | `assertMediaBackendContract()` fails fast on missing adapter methods; `409` stream-limit eviction blocks unauthorized concurrent playback | Hardcoded vendor API calls inside UI views lock teams into one backend forever |
 | **Shadow-DOM & Consent Security** | All 61 components share strict Shadow-DOM templates + TCF v2.2/OneTrust consent registry | Toggle consent/theme/focus state per component family (`sbc-atoms`..`sbc-ecosystem`) | Inject `<img src=x onerror=alert(1)>` or disable telemetry consent → Shadow DOM escapes XSS & consent gate drops unconsented analytics | Unescaped DOM templates or ungated telemetry leak sessions and violate GDPR/HIPAA |
-| **Constrained-Device Memory & Subpath Mounts** | 10,000-item rails + BIF/CBZ/JASSUB decoders + `/` vs `/previews/pr-142/` mounts | Drop into constrained TV rail or subpath preview → `createViewportReclaimer` caps DOM at `<= 14` nodes while pinning focused element | `bench:tv` runs 50 scrub/disconnect cycles asserting `0` leaked `ObjectURL`s and `<= 165 KB` gzip; missing chunks return `404` (never HTML) | Unbounded media DOM lists OOM-crash low-RAM Smart TVs after 15 minutes of browsing |
+| **Constrained-Device Memory & Subpath Mounts** | 10,000-item rails + BIF/CBZ/JASSUB decoders + gated ambient previews + `/` vs `/previews/pr-142/` mounts | Drop into Low-RAM TV preset in `<sbc-layout-inspector>` → `createViewportReclaimer` caps DOM at `<= 14` nodes & `canPlayAmbientPreview` blocks `<video>` previews | `bench:tv` asserts `core+platform <= 55 KB`, full 66-component library `217.39 KB <= 230 KB`, `0` leaked `ObjectURL`s/`<video>` decoders, and `0` box leaks on `0→1` sweep | Unbounded media DOM lists & ungated preview decoders OOM-crash low-RAM Smart TVs after 15 minutes of browsing |
+
+### Multi-Perspective Role Deep Dive & Cost-Benefit Summary
+
+In the live Workbench Home Overview, switch between **Product Designer · Staff Engineer · EM / PM · CTO** in one calm single-panel switcher to verify role-specific metrics (`$252k–$396k/yr` / `140–220 eng-hrs/mo` multi-OEM savings vs. separate Web/TV forks, `48.43 KB` gzip `core+platform`, `<= 14` TV DOM nodes, `< 60s` SDUI/kill-switch incident mitigation, and `0` box leaks across the 11-step `320px–1920px` sweep). See the full before-vs-after assumptions and trade-off table in [`README.md`](./README.md#multi-perspective-deep-dive--cost-benefit-analysis).
 
 <details>
 <summary><b>Table of Contents</b></summary>
@@ -109,9 +113,9 @@ npm run publish:plan
 
 - **Runtime `dependencies`:** Strictly `@build-once-spa/runtime-base-path` and `shaka-player` (zero build tools, zero CI CLIs, zero React/Vue).
 - **Tooling `devDependencies`:** `@build-once-spa/vite`, `@build-once-spa/deploy-cli`, `@build-once-spa/npm-publisher`, `typescript`, `@types/node`.
-- **Executable RFC PR Compliance Gate (`npm run rfc:score`):** `.github/workflows/rfc-compliance.yml` evaluates PR diffs against the pinned `bbcawodu/engineering-rfcs@v2.6` manifest (overrideable via `vars.RFC_REPO` / `--rfc-source`), enforcing deterministic `MUST` rules (`FM-1`..`FM-4`), posting a `0–100` Markdown scorecard with copy-paste fix suggestions, and uploading SARIF inline PR annotations.
+- **Executable RFC PR Compliance Gate (`npm run rfc:score`):** `.github/workflows/rfc-compliance.yml` evaluates PR diffs against the pinned `bbcawodu/engineering-rfcs@v2.16` manifest (overrideable via `vars.RFC_REPO` / `--rfc-source`), enforcing deterministic `MUST` rules (`FM-1`..`FM-5`), posting a `0–100` Markdown scorecard with copy-paste fix suggestions, and uploading SARIF inline PR annotations.
 - **Dual Exports (`exports`):** Modern ES2022 subpaths (`.`, `./core`, `./platform`, `./backend`, `./media`, `./components`) plus ES2017 `./legacy` (`dist-legacy/index.js`) for Chromium 53–70 Smart TV WebViews, paired with `"sideEffects": false` for clean bundler tree-shaking.
-- **Smart TV Performance & Zero-Leak Gate (`npm run bench:tv`):** Enforces gzipped unminified size ceilings across `dist-lib/` (`core` **20.54 KB**, `platform` **14.07 KB**, all 60 `sbc-*` components **42.45 KB**, full 263-file library **123.83 KB** `<= 165 KB`), caps 10,000-item `computeVirtualWindow` renders at `<= 14` DOM nodes, and asserts `0` leaked BIF/CBZ `ObjectURL`s across 50 scrub cycles and component disconnects.
+- **Smart TV Performance & Zero-Leak Gate (`npm run bench:tv`):** Enforces deterministic sorted gzipped unminified size ceilings across `packages/*/dist/` (`core` **29.77 KB** `<= 30 KB`, `platform` **18.66 KB** `<= 25 KB`, `core+platform` **48.43 KB** `<= 55 KB`, all 66 `sbc-*` components **102.97 KB**, full 363-file library **217.39 KB** `<= 230 KB`), caps 10,000-item `computeVirtualWindow` renders at `<= 14` DOM nodes, and asserts `0` leaked BIF/CBZ `ObjectURL`s and `0` leaked `<video>` preview decoders across disconnect and unhover cycles.
 - **Lazy `JASSUB` (`libass`), Binary Book Decoders & Shadow-DOM WCAG:** `createLazyJassubBridge` adds `0 KB` to initial boot (falls back cleanly to `dom-fallback` when WASM/worker assets are absent) and destroys the worker on `SbcVideoPlayer.disconnectedCallback()`. `decodeBookArchive` (`decodeCbzArchive`, `decodeEpubArchive`, `decodePdfDocument`) parses raw `.cbz`/`.epub`/`.pdf` binaries with ZIP-slip rejection, natural page sorting, DI `epubjsAdapter`/`pdfjsAdapter` hooks, and leak-free `SbcBookReader.loadArchive()` teardown. `runA11yAudit` recursively inspects every nested ShadowRoot with per-scope duplicate-ID checks.
 
 ---

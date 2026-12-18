@@ -103,6 +103,7 @@ export function handleWorkbenchKeyDown(
     spatialNav: SpatialDomNavigator;
     router: ClientRouter;
     devTools: { toggle(): void; isOpen(): boolean; close(): void };
+    layoutInspectorEl?: { open: boolean } | null;
     navEl?: { menuOpen: boolean; closeMenu(): void } | null;
     searchViewEl?: { focusInput?(): void } | null;
   },
@@ -122,6 +123,13 @@ export function handleWorkbenchKeyDown(
   if ((e.key === 'F2' || (e.shiftKey && e.key.toLowerCase() === 'd')) && !isTyping) {
     e.preventDefault();
     deps.devTools.toggle();
+    if (deps.layoutInspectorEl) deps.layoutInspectorEl.open = deps.devTools.isOpen();
+    return;
+  }
+
+  if (e.key === 'Escape' && deps.layoutInspectorEl?.open) {
+    e.preventDefault();
+    deps.layoutInspectorEl.open = false;
     return;
   }
 

@@ -61,7 +61,7 @@ export function applyWorkbenchDisplayLayout(
 
   if (!shellEl) return;
 
-  if (!layout.strictBinding && layout.overrideSource === 'scale') {
+  if (!layout.strictBinding && (layout.overrideSource === 'scale' || layout.overrideSource === 'api' || layout.overrideSource === 'query') && layout.containerWidth > 0) {
     shellEl.style.maxWidth = `${layout.containerWidth}px`;
     shellEl.style.marginInline = 'auto';
     shellEl.setAttribute('data-dogfood-preview', 'true');

@@ -69,6 +69,16 @@ export function parseLayoutScaleQuery(search: string | null | undefined): number
   return Number.isFinite(num) ? Number(clamp01(num).toFixed(4)) : null;
 }
 
+/** Parses explicit `?layoutW=<px>&layoutH=<px>` dimensions from URL search string. */
+export function parseLayoutDimensionsQuery(search: string | null | undefined): ContainerDimensions | null {
+  if (!search) return null;
+  const params = new URLSearchParams(search);
+  const w = Number(params.get('layoutW') ?? '');
+  const h = Number(params.get('layoutH') ?? '');
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w < 160 || h < 160) return null;
+  return Object.freeze({ width: Math.round(w), height: Math.round(h) });
+}
+
 function autoMode(d: DisplayDeviceInput, w: number, h: number): DisplayLayoutMode {
   if (isTv(d)) return w >= 1280 ? 'tv-10ft' : 'tv-compact';
   if (h > 0 && h < 520 && w < 900) return 'mobile-landscape';
@@ -101,6 +111,13 @@ export function resolveDisplayLayout(
   if (override?.strictBinding !== true) {
     if (isMode(override?.overrideMode)) return build(override.overrideMode, w, h, false, 'api', s);
 
+    const od = override?.overrideDimensions;
+    if (od && Number.isFinite(od.width) && Number.isFinite(od.height) && od.width > 0 && od.height > 0) {
+      const ow = Math.round(od.width);
+      const oh = Math.round(od.height);
+      return build(autoMode(device, ow, oh), ow, oh, false, 'api', containerWidthToScale(ow, range));
+    }
+
     if (typeof override?.overrideScale === 'number' && Number.isFinite(override.overrideScale)) {
       const sc = Number(clamp01(override.overrideScale).toFixed(4));
       const sw = scaleToContainerWidth(sc, range);
@@ -109,6 +126,11 @@ export function resolveDisplayLayout(
 
     const qMode = parseLayoutQueryOverride(override?.querySearch);
     if (qMode && qMode !== 'auto') return build(qMode, w, h, false, 'query', s);
+
+    const qDims = qMode === 'auto' ? null : parseLayoutDimensionsQuery(override?.querySearch);
+    if (qDims) {
+      return build(autoMode(device, qDims.width, qDims.height), qDims.width, qDims.height, false, 'query', containerWidthToScale(qDims.width, range));
+    }
 
     const qScale = qMode === 'auto' ? null : parseLayoutScaleQuery(override?.querySearch);
     if (qScale !== null) {

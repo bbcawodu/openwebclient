@@ -16,6 +16,6 @@ jobs:
     with:
       config-path: build-once-spa.config.ts
       build-command: npm run build && npm run build:legacy
-      test-command: npm run test:coverage:gate
+      test-command: npm test && npm run test:coverage:gate
       extra-command: npm run bench:tv && npm run publish:plan
       gov-cli: npx build-once-gov
