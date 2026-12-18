@@ -1,23 +1,16 @@
-import { fetchTextWithTimeout } from '@openwebclient/backend-contract/httpErrors';
 import type { SkipSegment } from '@openwebclient/backend-contract/types';
 import type { EventBus } from '@openwebclient/core/types';
 import { parseBif } from '@openwebclient/media-core/bifParser';
-import {
-  createLazyJassubBridge,
-  type JassubConstructorLike,
-} from '@openwebclient/media-core/jellyfin/lazyJassubLoader';
-import {
-  resolveNetworkStream,
-  type ParsedNetworkStream,
-} from '@openwebclient/media-core/network/index';
-import { parseSubtitles } from '@openwebclient/media-core/subtitleParser';
+import type { JassubConstructorLike } from '@openwebclient/media-core/jellyfin/lazyJassubLoader';
+import { resolveNetworkStream, type ParsedNetworkStream } from '@openwebclient/media-core/network/index';
 import type { DrmConfigInput, VideoElementLike } from '@openwebclient/media-core/types';
 import { createVideoElementDriver } from '@openwebclient/media-shaka/driver/index';
 import type { ShakaModuleLike } from '@openwebclient/media-shaka/shaka/index';
 import type { DeviceContext } from '@openwebclient/platform/types';
-import type { VideoPlayerHostLike } from './bindControlEvents.ts';
+import type { VideoPlayerHostLike } from './constants.ts';
 import { extractTextTrackLabels, type PlayerDriverLike } from './playerViewSync.ts';
 import { readStoredGatewayUrl } from './sourceLauncherHelpers.ts';
+import { bindNativeTextTrackListeners, loadPlayerSubtitles } from './subtitleLoader.ts';
 
 /** Stream URL, format, DRM, subtitle, ASS/JASSUB, MediaSegments, and `.bif` options passed to `loadMedia()`. */
 export interface LoadPlayerMediaOptions {
@@ -44,54 +37,27 @@ function resolveOptionalNetworkSource(
   options: { streamGatewayUrl?: string | null; autoplay: boolean },
 ): ParsedNetworkStream | null {
   if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(streamUrl.trim())) return null;
-
-  return resolveNetworkStream(streamUrl, {
-    streamGatewayUrl: options.streamGatewayUrl,
-    autoplay: options.autoplay,
-  });
-}
-
-async function hydrateAssSubtitles(
-  host: VideoPlayerHostLike,
-  assSubtitleUrl: string,
-  fontAttachmentUrls: ReadonlyArray<string>,
-  jassubLoader?: () => Promise<JassubConstructorLike | null>,
-): Promise<void> {
-  const rawAss = await fetchTextWithTimeout(assSubtitleUrl, { timeoutMs: 8000 });
-  if (!rawAss) return;
-
-  host._cues = parseSubtitles(rawAss);
-  host._assBridge?.destroy();
-  const bridge = await createLazyJassubBridge({
-    video: host._els?.video ?? null,
-    fonts: fontAttachmentUrls,
-    loadConstructor: jassubLoader,
-  });
-  bridge.loadAssTrack(rawAss);
-  host._assBridge = bridge;
+  return resolveNetworkStream(streamUrl, { streamGatewayUrl: options.streamGatewayUrl, autoplay: options.autoplay });
 }
 
 export async function loadPlayerMedia(
   host: VideoPlayerHostLike,
-  {
+  opts: LoadPlayerMediaOptions = {},
+) {
+  const {
     streamUrl,
     format = 'direct',
     drm = null,
     deviceContext = null,
     eventBus = null,
     shakaModule = null,
-    subtitlesText = null,
-    subtitlesUrl = null,
-    assSubtitleUrl = null,
-    fontAttachmentUrls = [],
-    jassubLoader,
     skipSegments = [],
     autoSkipIntros,
     bifBuffer = null,
     autoplay = false,
     streamGatewayUrl = null,
-  }: LoadPlayerMediaOptions = {},
-) {
+  } = opts;
+
   host.ensureDom();
   if (!host._els?.video || !streamUrl) return null;
 
@@ -107,10 +73,7 @@ export async function loadPlayerMedia(
 
   let resolved: ParsedNetworkStream | null = null;
   try {
-    resolved = resolveOptionalNetworkSource(streamUrl, {
-      streamGatewayUrl: effectiveGateway,
-      autoplay,
-    });
+    resolved = resolveOptionalNetworkSource(streamUrl, { streamGatewayUrl: effectiveGateway, autoplay });
   } catch (err: unknown) {
     host._errorMessage = err instanceof Error ? err.message : String(err);
     host.updateView();
@@ -123,23 +86,10 @@ export async function loadPlayerMedia(
     return null;
   }
 
-  if (assSubtitleUrl) {
-    await hydrateAssSubtitles(host, assSubtitleUrl, fontAttachmentUrls, jassubLoader);
-  } else if (subtitlesText) {
-    host._cues = parseSubtitles(subtitlesText);
-  } else if (subtitlesUrl) {
-    const rawSubtitles = await fetchTextWithTimeout(subtitlesUrl, { timeoutMs: 8000 });
-    host._cues = rawSubtitles ? parseSubtitles(rawSubtitles) : [];
-  } else {
-    host._cues = [];
-  }
+  await loadPlayerSubtitles(host, opts);
 
   if (bifBuffer) {
-    try {
-      host._bif = parseBif(bifBuffer);
-    } catch {
-      host._bif = null;
-    }
+    try { host._bif = parseBif(bifBuffer); } catch { host._bif = null; }
   }
 
   if (!host._driver) {
@@ -169,14 +119,12 @@ export async function loadPlayerMedia(
       host._streamTextTracks = textLabels;
 
       const nextAudio = Array.isArray(shakaLangs) && shakaLangs.length > 0 ? shakaLangs : host._state.audioTracks;
-      const mergedSubs = Array.from(
-        new Set([
-          'off',
-          ...textLabels,
-          ...(host._cues.length > 0 ? ['en-US'] : []),
-          ...(textLabels.length === 0 ? host._state.subtitleTracks : []),
-        ]),
-      );
+      const mergedSubs = Array.from(new Set([
+        'off',
+        ...textLabels,
+        ...(host._cues.length > 0 ? ['en-US'] : []),
+        ...(textLabels.length === 0 ? host._state.subtitleTracks : []),
+      ]));
 
       host._state = { ...host._state, audioTracks: nextAudio, subtitleTracks: mergedSubs };
       if (host._state.subtitleTrack && host._state.subtitleTrack !== 'off') {
@@ -185,13 +133,22 @@ export async function loadPlayerMedia(
     };
 
     syncDiscoveredTracks();
-    host._unbindTracks = eventBus?.on('player:tracks-changed', () => {
+    const unbindBus = eventBus?.on('player:tracks-changed', () => {
       syncDiscoveredTracks();
       host.updateView();
     }) ?? null;
 
-    host.updateView();
+    const unbindNative = bindNativeTextTrackListeners(host, () => {
+      syncDiscoveredTracks();
+      host.updateView();
+    });
 
+    host._unbindTracks = () => {
+      unbindBus?.();
+      unbindNative();
+    };
+
+    host.updateView();
     return resolved ? { ...result, resolved } : result;
   } catch (err: unknown) {
     host._errorMessage = err instanceof Error ? err.message : String(err);

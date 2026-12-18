@@ -1,6 +1,7 @@
 import { getDefaultViewportReclaimer } from '@openwebclient/core/memory';
 import {
   BaseElement,
+  bindRovingFocusRow,
   emitComponentEvent,
   ensureShadowRoot,
   escapeHtml,
@@ -107,6 +108,7 @@ export class SbcCarousel extends BaseElement {
     if (this._reclaimed) return;
 
     const railEl = root.querySelector('.rail') as HTMLElement | null;
+    this.registerCleanup(bindRovingFocusRow(railEl, '.card', { orientation: 'horizontal' }));
     root.querySelectorAll('.rail-nav').forEach((btn) => {
       btn.addEventListener('click', () => {
         const dir = Number(btn.getAttribute('data-scroll') || '1');

@@ -1,5 +1,5 @@
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
-import type { VideoPlayerHostLike } from './bindControlEvents.ts';
+import type { VideoPlayerHostLike } from './constants.ts';
 
 export function bindVideoEvents({
   host,

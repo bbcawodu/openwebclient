@@ -14,8 +14,26 @@ import {
   type ComponentFeatureFlagsLike,
   type ComponentFlagBusLike,
 } from './killSwitch.ts';
+import {
+  bindRovingFocusRow,
+  isEditableEventTarget,
+  isNativeArrowControl,
+  resolveEventOrigin,
+  trapModalFocusKeyDown,
+  type ComposedEventLike,
+  type RovingFocusOptions,
+} from './interactionUtils.ts';
 
 export { emitComponentEvent, escapeHtml, sanitizeCssUrl, setComponentTranslator, tComponent, type ComponentTranslator };
+export {
+  bindRovingFocusRow,
+  isEditableEventTarget,
+  isNativeArrowControl,
+  resolveEventOrigin,
+  trapModalFocusKeyDown,
+  type ComposedEventLike,
+  type RovingFocusOptions,
+};
 export {
   bindComponentKillSwitch,
   isComponentKilled,

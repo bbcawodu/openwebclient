@@ -53,7 +53,6 @@ export interface ShakaConfig extends Record<string, unknown> {
     rebufferingGoal: number;
     bufferBehind: number;
     safeSeekOffset: number;
-    jumpLargeGaps: boolean;
     gapDetectionThreshold: number;
     retryParameters: { maxAttempts: number; baseDelay: number; backoffFactor: number };
   };
@@ -86,7 +85,6 @@ export function buildShakaConfig(
       rebufferingGoal: lowMemory ? 2 : 3,
       bufferBehind: lowMemory ? 12 : 30,
       safeSeekOffset: 5,
-      jumpLargeGaps: true,
       gapDetectionThreshold: gapTolSec,
       retryParameters,
     },

@@ -2,6 +2,8 @@ import {
   DEFAULT_EPG,
   DEFAULT_LIVE_CHANNELS,
   OPEN_COMICS_AND_MANGA_LIBRARY,
+  isEditableEventTarget,
+  isNativeArrowControl,
   type ClientRouter,
   type InputManager,
   type SbcBookReader,
@@ -63,6 +65,8 @@ export function resolveActivePanel(routePath: string): string {
   return 'home';
 }
 
+let lastRenderedComicId: string | null = null;
+
 /** Renders the selectable Comics & Manga volume pills and hydrates `<sbc-book-reader>`. */
 export function renderComicsPanel(
   comicPickerEl: HTMLElement | null,
@@ -75,11 +79,12 @@ export function renderComicsPanel(
   if (comicPickerEl) {
     comicPickerEl.innerHTML = OPEN_COMICS_AND_MANGA_LIBRARY.map(
       (v) =>
-        `<button type="button" class="filter-pill${v.id === activeVol?.id ? ' active' : ''}" data-comic="${v.id}" data-focusable="true">${v.kind} · ${v.title.split('—')[0]?.trim()} (${v.pages.length}p)</button>`,
+        `<button type="button" class="filter-pill${v.id === activeVol?.id ? ' active' : ''}" aria-pressed="${v.id === activeVol?.id ? 'true' : 'false'}" data-comic="${v.id}" data-focusable="true">${v.kind} · ${v.title.split('—')[0]?.trim()} (${v.pages.length}p)</button>`,
     ).join('');
   }
 
-  if (bookReaderEl && activeVol) {
+  if (bookReaderEl && activeVol && lastRenderedComicId !== activeVol.id) {
+    lastRenderedComicId = activeVol.id;
     bookReaderEl.bookState = {
       title: activeVol.title,
       format: activeVol.format,
@@ -104,8 +109,8 @@ export function handleWorkbenchKeyDown(
 ): void {
   if (e.defaultPrevented) return;
 
-  const tag = (e.target as HTMLElement | null)?.tagName;
-  const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  const isTyping = isEditableEventTarget(e);
+  if (isTyping || isNativeArrowControl(e)) return;
 
   if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !isTyping) {
     e.preventDefault();

@@ -121,7 +121,7 @@ export function createOpsSignalsClient(options: CreateOpsSignalsClientOptions = 
 
     try {
       const beacon = options.sendBeaconImpl ?? (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function'
-        ? (u: string, d: string) => navigator.sendBeacon(u, new Blob([d], { type: 'application/json' }))
+        ? (u: string, d: string) => navigator.sendBeacon(u, new Blob([d], { type: 'text/plain;charset=UTF-8' }))
         : null);
 
       if (preferBeacon && beacon && beacon(endpointUrl, body)) {

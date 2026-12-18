@@ -94,11 +94,10 @@ export function createInputManager({
 
   function handleKeyEvent(event: KeyEventLike): DispatchedInputAction | null {
     if (event?.isComposing) return null;
-
-    const target = event?.target as { tagName?: string; isContentEditable?: boolean } | null | undefined;
+    const ev = event as KeyEventLike & { composedPath?: () => ReadonlyArray<unknown> };
+    const target = (ev.composedPath?.()[0] ?? event?.target) as { tagName?: string; isContentEditable?: boolean } | null | undefined;
     const targetTag = (target?.tagName || '').toUpperCase();
-    const isTextInput =
-      targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT' || Boolean(target?.isContentEditable);
+    const isTextInput = targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT' || Boolean(target?.isContentEditable);
 
     const action =
       (event.key ? KEY_TO_ACTION[event.key] : undefined) ??
