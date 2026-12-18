@@ -68,6 +68,13 @@ export async function createShakaEngineAdapter({
       };
       eventBus.emit('player:shaka-error', payload);
       eventBus.emit('playback:error', payload);
+
+      const codeNum = Number(payload.code);
+      if (codeNum === 3016 || /QuotaExceededError/i.test(payload.message)) {
+        eventBus.emit('playback:quota-exceeded', payload);
+      } else if (codeNum === 3015 || /MEDIA_ERR_DECODE/i.test(payload.message)) {
+        eventBus.emit('playback:decode-error', payload);
+      }
     }
   };
 

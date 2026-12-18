@@ -120,8 +120,18 @@ export function selectNativeVideoTextTrack(video: VideoElementLike, lang: string
   for (const t of list) t.mode = t === target ? 'showing' : 'disabled';
 }
 
-/** Releases `<video>` media pipeline (`pause`, `src=''`, `removeAttribute('src')`, `load()`) safely. */
+/** Releases `<video>` media pipeline (`TextTrack` cues, `pause`, `src=''`, `removeAttribute('src')`, `load()`) safely. */
 export function resetVideoElementPipeline(video: VideoElementLike): void {
+  try {
+    const rawTracks = (video as { textTracks?: ArrayLike<{ mode: string; cues?: ArrayLike<unknown> | null; removeCue?(c: unknown): void }> }).textTracks;
+    for (const track of Array.from(rawTracks ?? [])) {
+      track.mode = 'disabled';
+      if (track.cues && typeof track.removeCue === 'function') {
+        for (const cue of Array.from(track.cues)) track.removeCue(cue);
+      }
+    }
+  } catch { /* ignore synthetic textTrack cleanup errors */ }
+
   try { video.pause?.(); } catch { /* ignore synthetic mock pause errors */ }
   try {
     if ('src' in video) video.src = '';

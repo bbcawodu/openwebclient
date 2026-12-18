@@ -39,3 +39,11 @@ export {
   type LifecycleDocumentLike,
   type LifecycleWindowLike,
 } from './appLifecycleGuard.ts';
+export {
+  createScreenWakeLockController,
+  type NavigatorWakeLockLike,
+  type ScreenWakeLockController,
+  type TizenAppCommonLike,
+  type WakeLockDocumentLike,
+  type WakeLockSentinelLike,
+} from './screenWakeLock.ts';

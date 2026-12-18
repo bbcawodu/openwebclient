@@ -88,6 +88,14 @@ export class BaseElement extends NativeHtmlElement {
     root.querySelectorAll('video, audio').forEach((node) => {
       const media = node as HTMLMediaElement;
       try {
+        const tracks = media.textTracks ? Array.from(media.textTracks) : [];
+        for (const track of tracks) {
+          track.mode = 'disabled';
+          if (track.cues && typeof track.removeCue === 'function') {
+            for (const cue of Array.from(track.cues)) track.removeCue(cue);
+          }
+        }
+
         media.pause?.();
         media.removeAttribute?.('src');
         if ('src' in media) media.src = '';
