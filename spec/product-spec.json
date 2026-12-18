@@ -23,9 +23,17 @@
       "id": "SPEC-VIS-003",
       "category": "visual",
       "surface": "ui-kit",
-      "promise": "All shared sbc-* components inherit semantic z-index tokens, specular surface elevation, balanced typography, dual-halo focus-visible rings, forced-colors, and prefers-reduced-motion rules.",
-      "testFile": "tests/videoPlayerCinemaAndLrud.test.ts",
+      "promise": "All shared sbc-* components inherit semantic z-index tokens, specular surface elevation, balanced typography, dual-halo focus-visible rings, forced-colors, prefers-reduced-motion rules, Display Matrix custom properties (--sbc-grid-cols, --sbc-min-hit-target), and zero element-level HTML/SVG box-containment overflow.",
+      "testFile": "tests/displayMatrix.test.ts",
       "testTag": "[SPEC-VIS-003]"
+    },
+    {
+      "id": "SPEC-LAY-001",
+      "category": "layout",
+      "surface": "ui-kit / workbench",
+      "promise": "Deterministic container-aware Display Matrix (DeviceContext x ContainerDimensions) drives live bidirectional chrome transitions (top-bar <-> drawer <-> bottom-bar <-> rail), continuous 0->1 dogfood scale, and toggleable strictBinding/query/API overrides with zero ResizeObserver leaks.",
+      "testFile": "tests/displayMatrix.test.ts",
+      "testTag": "[SPEC-LAY-001]"
     },
     {
       "id": "SPEC-INT-001",

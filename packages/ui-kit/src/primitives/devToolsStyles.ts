@@ -6,6 +6,19 @@ export interface DevToolsOptionItem {
   readonly label: string;
 }
 
+/** Live Display Matrix & continuous `0 -> 1` dogfooding controls surfaced inside `<sbc-devtools-overlay>`. */
+export interface DevToolsLayoutControl {
+  readonly activeMode: string;
+  readonly navChrome: string;
+  readonly strictBinding: boolean;
+  readonly isOverridden: boolean;
+  readonly overrideMode: string;
+  readonly scale01: number;
+  readonly containerWidth: number;
+  readonly containerHeight: number;
+  readonly modeOptions: ReadonlyArray<DevToolsOptionItem>;
+}
+
 /** Monochrome sliders icon rendered inside compact `<sbc-devtools-overlay compact>` triggers. */
 export const DEVTOOLS_SLIDERS_SVG =
   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
@@ -16,7 +29,7 @@ export const DEVTOOLS_SLIDERS_SVG =
 
 /** Renders an LRUD-safe radiogroup pill selector inside `<sbc-devtools-overlay>`. */
 export function renderDevToolsPillGroup(
-  kind: 'theme' | 'target' | 'source',
+  kind: 'theme' | 'target' | 'source' | 'layout',
   label: string,
   activeId: string | undefined,
   options: ReadonlyArray<DevToolsOptionItem> | undefined,
@@ -31,6 +44,34 @@ export function renderDevToolsPillGroup(
     .join('');
 
   return `<div class="sec"><span class="sec-label">${escapeHtml(label)}</span><div class="pill-grid" role="radiogroup" aria-label="${escapeHtml(label)}">${buttons}</div></div>`;
+}
+
+/** Renders the Display Matrix `strictBinding` toggle, layout override pills, and continuous `0 -> 1` dogfood slider. */
+export function renderDevToolsLayoutSection(ctrl: DevToolsLayoutControl | undefined): string {
+  if (!ctrl) return '';
+
+  const scaleVal = Math.min(1, Math.max(0, Number(ctrl.scale01) || 0)).toFixed(2);
+  const modeGroup = renderDevToolsPillGroup('layout', 'Layout Override', ctrl.overrideMode, ctrl.modeOptions);
+
+  return `<div class="sec"><span class="sec-label">Display Matrix &amp; Dogfood Scale</span><div class="meta-box"><div class="row"><strong data-layout-readout="true">${escapeHtml(ctrl.activeMode)} · ${escapeHtml(ctrl.navChrome)}</strong><span data-layout-dims="true">${ctrl.containerWidth}×${ctrl.containerHeight}px (${scaleVal})</span></div><label class="toggle-row"><input type="checkbox" data-layout-strict="true" ${ctrl.strictBinding ? 'checked' : ''} /><span>strictBinding (auto ResizeObserver)</span></label><div class="slider-wrap"><div class="row"><span>Dogfood Scale 0 → 1</span><span data-scale-readout="true">${scaleVal} (${ctrl.containerWidth}px)</span></div><input type="range" min="0" max="1" step="0.01" value="${scaleVal}" data-layout-scale="true" aria-label="Dogfood Scale 0 to 1" /></div></div></div>${modeGroup}`;
+}
+
+/** Updates DevTools layout readout elements in-place without destroying focus during slider scrubbing. */
+export function syncDevToolsLayoutReadout(root: ShadowRoot | null, ctrl: DevToolsLayoutControl | undefined): boolean {
+  if (!ctrl || !root) return false;
+  const readout = root.querySelector('[data-layout-readout]');
+  const dims = root.querySelector('[data-layout-dims]');
+  const scaleTxt = root.querySelector('[data-scale-readout]');
+  if (!readout || !dims || !scaleTxt) return false;
+
+  const sVal = Math.min(1, Math.max(0, Number(ctrl.scale01) || 0)).toFixed(2);
+  readout.textContent = `${ctrl.activeMode} · ${ctrl.navChrome}`;
+  dims.textContent = `${ctrl.containerWidth}×${ctrl.containerHeight}px (${sVal})`;
+  scaleTxt.textContent = `${sVal} (${ctrl.containerWidth}px)`;
+
+  const strictInput = root.querySelector('[data-layout-strict]') as HTMLInputElement | null;
+  if (strictInput) strictInput.checked = ctrl.strictBinding;
+  return true;
 }
 
 /** Stylesheet for the production-blended, LRUD-navigable `<sbc-devtools-overlay>` component. */
@@ -54,5 +95,9 @@ export const DEVTOOLS_OVERLAY_STYLES = `
 .pill:hover,.pill:focus-visible,.close-btn:hover,.close-btn:focus-visible,.flag-btn:hover,.flag-btn:focus-visible{border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px rgba(255,255,255,.85));outline:none}
 .row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 .meta-box{background:rgba(255,255,255,.04);border:1px solid var(--sbc-border,rgba(255,255,255,.08));border-radius:8px;padding:.6rem .75rem;font-size:.74rem;line-height:1.45}
+.toggle-row{display:flex;align-items:center;gap:.5rem;margin-top:.5rem;cursor:pointer;font-weight:600;color:var(--sbc-text,#f5f7fa)}
+.toggle-row input{accent-color:var(--sbc-primary,#e50914);width:16px;height:16px;cursor:pointer}
+.slider-wrap{display:flex;flex-direction:column;gap:.3rem;margin-top:.55rem}
+.slider-wrap input[type="range"]{width:100%;accent-color:var(--sbc-primary,#e50914);cursor:pointer}
 pre{margin:.35rem 0 0;padding:.55rem;border-radius:6px;background:rgba(0,0,0,.38);color:var(--sbc-text-secondary,#cbd2dc);font-family:ui-monospace,monospace;font-size:.71rem;white-space:pre-wrap;overflow-x:auto}
 `;

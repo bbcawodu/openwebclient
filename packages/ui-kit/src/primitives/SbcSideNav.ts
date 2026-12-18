@@ -18,8 +18,8 @@ import { SIDE_NAV_STYLES } from './sideNavStyles.ts';
 
 export type { SideNavItem } from './sideNavIcons.ts';
 
-/** Adaptive navigation layout mode for desktop web, 10-foot TV, mobile, and classic sidebar shells. */
-export type SideNavLayout = 'top-bar' | 'rail' | 'drawer' | 'sidebar';
+/** Adaptive navigation layout mode for desktop web, 10-foot TV, mobile bottom bar/drawer, and classic sidebar shells. */
+export type SideNavLayout = 'top-bar' | 'rail' | 'drawer' | 'bottom-bar' | 'sidebar';
 
 const TOP_BAR_PRIMARY_LIMIT = 5;
 
@@ -57,7 +57,9 @@ export class SbcSideNav extends BaseElement {
 
   set layout(value: SideNavLayout) {
     const next: SideNavLayout =
-      value === 'top-bar' || value === 'rail' || value === 'drawer' ? value : 'sidebar';
+      value === 'top-bar' || value === 'rail' || value === 'drawer' || value === 'bottom-bar'
+        ? value
+        : 'sidebar';
     if (this._layout === next) return;
 
     this._layout = next;
@@ -122,7 +124,7 @@ export class SbcSideNav extends BaseElement {
 
   connectedCallback(): void {
     const attrLayout = this.getAttribute?.('layout');
-    if (attrLayout === 'top-bar' || attrLayout === 'rail' || attrLayout === 'drawer') {
+    if (attrLayout === 'top-bar' || attrLayout === 'rail' || attrLayout === 'drawer' || attrLayout === 'bottom-bar') {
       this._layout = attrLayout;
     }
     this.registerCleanup(subscribeTheme(() => this.render()));
@@ -139,7 +141,12 @@ export class SbcSideNav extends BaseElement {
     const { brand } = getActiveTheme();
 
     const useTopBarOverflow = this._layout === 'top-bar' && items.length > TOP_BAR_PRIMARY_LIMIT;
-    const primaryItems = useTopBarOverflow ? items.slice(0, TOP_BAR_PRIMARY_LIMIT) : items;
+    const primaryItems =
+      this._layout === 'bottom-bar'
+        ? items.slice(0, TOP_BAR_PRIMARY_LIMIT)
+        : useTopBarOverflow
+          ? items.slice(0, TOP_BAR_PRIMARY_LIMIT)
+          : items;
     const overflowItems = useTopBarOverflow ? items.slice(TOP_BAR_PRIMARY_LIMIT) : [];
     const overflowHasActive = overflowItems.some((item) => item.path === active);
 
@@ -192,7 +199,7 @@ export class SbcSideNav extends BaseElement {
     const navLinks = root.querySelector('.nav-links') as HTMLElement | null;
     this.registerCleanup(
       bindRovingFocusRow(navLinks, 'button[data-path]', {
-        orientation: this._layout === 'top-bar' ? 'horizontal' : 'vertical',
+        orientation: this._layout === 'top-bar' || this._layout === 'bottom-bar' ? 'horizontal' : 'vertical',
       }),
     );
 

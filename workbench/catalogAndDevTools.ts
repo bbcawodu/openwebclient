@@ -5,6 +5,7 @@ import {
   installAutomationBridge,
   listThemePresets,
   type ClientRouter,
+  type DevToolsLayoutControl,
   type DeviceContext,
   type EventBus,
   type InputManager,
@@ -21,10 +22,14 @@ export interface WorkbenchDevToolsContext {
   getBackendFlavor(): string;
   getBackendId(): string;
   getCapabilitySummary(): string;
+  getLayoutControl?(): DevToolsLayoutControl;
   getTelemetrySnapshot(): Record<string, unknown>;
   onSelectTheme(themeId: string): void;
   onSelectTarget(targetId: string): void;
   onSelectBackend(flavor: string): void;
+  onToggleLayoutStrict?(enabled: boolean): void;
+  onSelectLayoutMode?(mode: string): void;
+  onSelectLayoutScale?(scale01: number): void;
   onToggleOpen?(open: boolean, overlay: SbcDevToolsOverlay): void;
   router: ClientRouter;
   eventBus: EventBus;
@@ -62,6 +67,9 @@ export function mountWorkbenchDevTools(ctx: WorkbenchDevToolsContext): {
   });
 
   function sync(): void {
+    const layoutControl = ctx.getLayoutControl?.();
+    if (layoutControl) flags['strictBinding'] = layoutControl.strictBinding;
+
     overlay.snapshot = {
       targetId: ctx.getDeviceContext().targetId,
       targetOptions: DEVICE_TARGET_OPTIONS.map((t) => ({ id: t.id, label: t.label })),
@@ -71,6 +79,7 @@ export function mountWorkbenchDevTools(ctx: WorkbenchDevToolsContext): {
       backendFlavor: ctx.getBackendFlavor(),
       backendOptions: BACKEND_OPTIONS,
       capabilitySummary: ctx.getCapabilitySummary(),
+      layoutControl,
       route: ctx.router.getCurrent().path,
       basePath: ctx.router.basePath,
       flags: { ...flags },
@@ -87,6 +96,29 @@ export function mountWorkbenchDevTools(ctx: WorkbenchDevToolsContext): {
     const detail = (e as CustomEvent<{ key?: string; value?: unknown }>).detail;
     if (detail?.key) {
       flags[detail.key] = Boolean(detail.value);
+      if (detail.key === 'strictBinding') ctx.onToggleLayoutStrict?.(Boolean(detail.value));
+      sync();
+    }
+  });
+
+  document.addEventListener('sbc-devtools-layout-strict-change', (e) => {
+    const enabled = Boolean((e as CustomEvent<{ strictBinding?: boolean }>).detail?.strictBinding);
+    ctx.onToggleLayoutStrict?.(enabled);
+    sync();
+  });
+
+  document.addEventListener('sbc-devtools-layout-mode-change', (e) => {
+    const mode = (e as CustomEvent<{ mode?: string }>).detail?.mode;
+    if (mode) {
+      ctx.onSelectLayoutMode?.(mode);
+      sync();
+    }
+  });
+
+  document.addEventListener('sbc-devtools-layout-scale-change', (e) => {
+    const scale01 = Number((e as CustomEvent<{ scale01?: number }>).detail?.scale01);
+    if (Number.isFinite(scale01)) {
+      ctx.onSelectLayoutScale?.(scale01);
       sync();
     }
   });
